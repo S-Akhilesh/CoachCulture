@@ -12,10 +12,11 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@formfit/ui/sheet"
-import {
-  type ExerciseLibraryItem,
-  exerciseLibrary,
-} from "@formfit/shared/workouts-data"
+import type { ExerciseLibraryItem } from "@formfit/shared/workouts-data"
+import type { ExerciseLibraryEntry } from "@formfit/shared/coach/libraries"
+
+import { LibraryStatus } from "@/components/library-status"
+import { useLibrary } from "@/lib/use-library"
 
 type ExerciseLibrarySheetProps = {
   open: boolean
@@ -29,25 +30,40 @@ export function ExerciseLibrarySheet({
   onSelect,
 }: ExerciseLibrarySheetProps) {
   const [search, setSearch] = useState("")
+  const [group, setGroup] = useState<string>("All")
+  const { items, isLoading, error, retry } = useLibrary<ExerciseLibraryEntry>(
+    "/api/library/exercises",
+    open
+  )
+
+  const groups = useMemo(
+    () => ["All", ...Array.from(new Set(items.map((item) => item.muscleGroup)))],
+    [items]
+  )
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase()
-    if (!query) return exerciseLibrary
 
-    return exerciseLibrary.filter(
-      (exercise) =>
+    return items.filter((exercise) => {
+      if (group !== "All" && exercise.muscleGroup !== group) return false
+      if (!query) return true
+      return (
         exercise.name.toLowerCase().includes(query) ||
         exercise.muscleGroup.toLowerCase().includes(query) ||
         exercise.equipment.toLowerCase().includes(query)
-    )
-  }, [search])
+      )
+    })
+  }, [items, search, group])
 
   return (
     <Sheet
       open={open}
       onOpenChange={(next) => {
         onOpenChange(next)
-        if (!next) setSearch("")
+        if (!next) {
+          setSearch("")
+          setGroup("All")
+        }
       }}
     >
       <SheetContent side="right" className="w-full sm:max-w-md">
@@ -69,14 +85,44 @@ export function ExerciseLibrarySheet({
             />
           </div>
 
-          <div className="max-h-[calc(100svh-12rem)] space-y-2 overflow-y-auto pr-1">
+          {groups.length > 1 ? (
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Muscle group">
+              {groups.map((name) => (
+                <Button
+                  key={name}
+                  size="sm"
+                  variant={group === name ? "default" : "outline"}
+                  aria-pressed={group === name}
+                  onClick={() => setGroup(name)}
+                >
+                  {name}
+                </Button>
+              ))}
+            </div>
+          ) : null}
+
+          <LibraryStatus
+            isLoading={isLoading}
+            error={error}
+            onRetry={retry}
+            label="exercises"
+          />
+
+          <div className="max-h-[calc(100svh-16rem)] space-y-2 overflow-y-auto pr-1">
             {filtered.map((exercise) => (
               <div
                 key={exercise.id}
                 className="flex items-start justify-between gap-3 rounded-lg border border-border p-3"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium">{exercise.name}</p>
+                  <p className="text-sm font-medium">
+                    {exercise.name}
+                    {exercise.source === "mine" ? (
+                      <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[0.7rem] font-normal text-primary">
+                        Yours
+                      </span>
+                    ) : null}
+                  </p>
                   <p className="text-xs text-muted-foreground">
                     {exercise.muscleGroup} · {exercise.equipment}
                   </p>
@@ -95,7 +141,7 @@ export function ExerciseLibrarySheet({
               </div>
             ))}
 
-            {filtered.length === 0 ? (
+            {!isLoading && !error && filtered.length === 0 ? (
               <div className="rounded-lg border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
                 No exercises match your search.
               </div>
