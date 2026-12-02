@@ -1,6 +1,6 @@
 "use client"
 
-import { MoreHorizontal, Search, Users } from "lucide-react"
+import { MailPlus, MoreHorizontal, Search, Users } from "lucide-react"
 
 import { ClientStatusBadge } from "@/components/clients/client-status-badge"
 import { Avatar, AvatarFallback } from "@formfit/ui/avatar"
@@ -45,6 +45,9 @@ export type StatusFilter = "all" | ClientStatus
 
 type ClientsTableProps = {
   clients: Client[]
+  /** True when the coach has no clients at all (not just none matching filters). */
+  rosterEmpty: boolean
+  onInvite: () => void
   search: string
   statusFilter: StatusFilter
   onSearchChange: (value: string) => void
@@ -55,6 +58,8 @@ type ClientsTableProps = {
 
 export function ClientsTable({
   clients,
+  rosterEmpty,
+  onInvite,
   search,
   statusFilter,
   onSearchChange,
@@ -122,11 +127,21 @@ export function ClientsTable({
               <Users className="size-5" />
             </div>
             <div className="space-y-1">
-              <p className="text-sm font-medium">No clients found</p>
+              <p className="text-sm font-medium">
+                {rosterEmpty ? "No clients yet" : "No clients found"}
+              </p>
               <p className="text-sm text-muted-foreground">
-                Try a different search term or status filter.
+                {rosterEmpty
+                  ? "Invite your first client. They'll appear here once they accept."
+                  : "Try a different search term or status filter."}
               </p>
             </div>
+            {rosterEmpty ? (
+              <Button size="sm" onClick={onInvite}>
+                <MailPlus className="size-4" />
+                Invite client
+              </Button>
+            ) : null}
           </div>
         ) : (
           <Table>
@@ -164,7 +179,9 @@ export function ClientsTable({
                     <span className="text-muted-foreground">{client.email}</span>
                   </TableCell>
                   <TableCell className="hidden lg:table-cell">
-                    {client.fitnessGoal}
+                    {client.fitnessGoal || (
+                      <span className="text-muted-foreground">Not set</span>
+                    )}
                   </TableCell>
                   <TableCell>
                     <ClientStatusBadge status={client.status} />
@@ -185,7 +202,7 @@ export function ClientsTable({
                           View
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => onEdit(client)}>
-                          Edit
+                          Edit details
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
