@@ -94,7 +94,9 @@ File: `supabase/migrations/20261110140000_client_invitations.sql`
 
 **Status (CoachConnect `tnbwxcguzhibqtegkiqa`):** applied. Do not recreate or push again.
 
-## Migration: `auth_rate_limits` (pending apply)
+## Migration: `auth_rate_limits`
+
+**Status (CoachConnect `tnbwxcguzhibqtegkiqa`):** applied 2026-12-02.
 
 File: `supabase/migrations/20261110150000_auth_rate_limits.sql`
 
