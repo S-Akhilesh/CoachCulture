@@ -1,0 +1,66 @@
+# FormFit roadmap
+
+_Last updated: 2026-12-02_
+
+## Where we are
+
+**Phase 0 — Deploy & auth: done.** All three apps are live on Vercel, sign-in runs on Supabase, and coach signup and client invites work end to end in production.
+
+| App | Live URL |
+|---|---|
+| Coach | https://coach-two-black.vercel.app |
+| Client | https://client-phi-one-11.vercel.app |
+
+**The gap:** the database schema (25 tables, row-level security, plan revisions, logs) is in place, but **no screen reads or writes it yet**. Every coach and client screen still runs on sample data in `packages/shared/src/*-data.ts` plus the browser's localStorage. A coach who signs up today sees made-up clients, and nothing they create is saved to the server.
+
+Closing that gap is what stands between us and a product real coaches can use.
+
+## Phase 1 — Coach app on real data (launch blocker)
+
+| # | Milestone | What "done" means |
+|---|---|---|
+| 1.1 | Data layer | Typed server-side queries and server actions in `@formfit/shared`, built on `database.generated.ts`. Errors surface in the UI, not the console. |
+| 1.2 | Clients | The list comes from `coach_clients` + `profiles`, and pending invitations appear alongside. Status toggle and the detail sheet persist. New columns (`fitness_goal`, `start_date`, `notes`) go on `coach_clients`. Adding a client happens only through an invite. |
+| 1.3 | Libraries | The exercise and food pickers read the global library seeded in `20261202120000`, plus the coach's own items. |
+| 1.4 | Workout plans | Create, edit and delete plans with days and exercises. Saving writes a revision, and assigning pins each client to a revision (`workout_assignments`). |
+| 1.5 | Diet plans | Same as workouts, using the `diet_*` tables. |
+| 1.6 | Dashboard | KPI cards, today's schedule, recent activity and the chart are computed from real rows, with honest empty states for a new coach. |
+
+## Phase 2 — Client portal on real data
+
+| # | Milestone | What "done" means |
+|---|---|---|
+| 2.1 | My plan | The client sees the workout and diet revisions they're assigned to. |
+| 2.2 | Workout logging | Starting or finishing a session writes `workout_sessions` and `exercise_set_logs`. |
+| 2.3 | Meal logging | `meal_logs` and `meal_log_items` against the assigned diet. |
+| 2.4 | Progress | Weight and measurements go in `progress_entries`, with a chart. |
+| 2.5 | Coach sees it | Client activity feeds the coach dashboard and the client detail sheet. |
+
+## Phase 3 — Launch hardening
+
+- **Email:** set up custom SMTP (for example Resend or Postmark) in Supabase. The built-in sender is rate-limited to a few emails an hour and will fail as soon as real invites go out.
+- **Security:** remove or rotate `COACH_ONBOARDING_SECRET` and run a review of the row-level security policies, including the Supabase security advisor.
+- **Sample data:** remove the mock data from production bundles. The demo portal stays development-only.
+- **Tests:** unit tests for the data layer, plus a Playwright smoke test covering signup → invite → assign plan → client logs a workout.
+- **CI:** GitHub Actions running lint, typecheck and build on every PR.
+- **Monitoring:** error tracking (Sentry) and Vercel analytics.
+- **Domains:** custom domains for the three apps, followed by updates to the Supabase redirect list and the `NEXT_PUBLIC_*_APP_URL` variables.
+- **Legal:** a privacy policy and terms on the landing site.
+
+## Phase 4 — After launch
+
+Payments (Stripe), coach–client messaging, reminders and notifications, an installable mobile app (PWA), and multi-coach studios.
+
+## Decisions
+
+| Date | Decision |
+|---|---|
+| 2026-12-02 | **Clients are invite-only.** The manual "Add client" form goes away; every client has a login. |
+| 2026-12-02 | **Plan edits move everyone.** Saving an assigned plan creates a new revision and moves all its active assignments to it. Old revisions stay for history and past logs. |
+| 2026-12-02 | **One PR per milestone**, each reviewed on its Vercel preview before the next starts. |
+
+## Working agreement
+
+- One branch and one PR per milestone, each deployable on its own. `main` always stays live.
+- Each PR passes `npm run lint` and `npm run build` and gets checked on a Vercel preview before merge.
+- Schema changes go in as new migrations in `supabase/migrations/`, never edits to applied ones, followed by regenerating `database.generated.ts`.

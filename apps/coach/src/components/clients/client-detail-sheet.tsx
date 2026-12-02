@@ -1,7 +1,6 @@
 "use client"
 
-import { getClientPortalUrl } from "@/lib/app-urls"
-import { Apple, Dumbbell, Eye, Mail, Phone } from "lucide-react"
+import { Apple, Dumbbell, Mail, Phone } from "lucide-react"
 
 import { ClientStatusBadge } from "@/components/clients/client-status-badge"
 import { Avatar, AvatarFallback } from "@formfit/ui/avatar"
@@ -82,15 +81,20 @@ export function ClientDetailSheet({
                       {client.email}
                     </a>
                   </div>
-                  <div className="flex items-center gap-2 text-sm">
-                    <Phone className="size-4 text-muted-foreground" />
-                    <span>{client.phone}</span>
-                  </div>
+                  {client.phone ? (
+                    <div className="flex items-center gap-2 text-sm">
+                      <Phone className="size-4 text-muted-foreground" />
+                      <span>{client.phone}</span>
+                    </div>
+                  ) : null}
                 </div>
               </section>
 
               <section className="grid gap-4 sm:grid-cols-2">
-                <DetailRow label="Fitness goal" value={client.fitnessGoal} />
+                <DetailRow
+                  label="Fitness goal"
+                  value={client.fitnessGoal || "Not set"}
+                />
                 <DetailRow
                   label="Start date"
                   value={formatDisplayDate(client.startDate)}
@@ -140,22 +144,7 @@ export function ClientDetailSheet({
               </section>
             </div>
 
-            <SheetFooter className="border-t border-border sm:flex-row sm:justify-between">
-              <Button
-                nativeButton={false}
-                variant="outline"
-                render={
-                  <a
-                    href={getClientPortalUrl(client.id)}
-                    target="_blank"
-                    rel="noreferrer"
-                  />
-                }
-                onClick={() => onOpenChange(false)}
-              >
-                <Eye data-icon="inline-start" />
-                View as Client
-              </Button>
+            <SheetFooter className="border-t border-border sm:flex-row sm:justify-end">
               <Button
                 variant="outline"
                 onClick={() => {
@@ -163,7 +152,7 @@ export function ClientDetailSheet({
                   onEdit(client)
                 }}
               >
-                Edit client
+                Edit details
               </Button>
             </SheetFooter>
           </>

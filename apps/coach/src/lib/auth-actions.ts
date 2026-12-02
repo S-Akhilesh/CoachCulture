@@ -1,5 +1,6 @@
 "use server"
 
+import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
 import { requireCoachProfile } from "@formfit/shared/supabase/auth"
@@ -332,6 +333,7 @@ export async function inviteClient(
     })
 
     const inviteUrl = `${getClientAppUrl()}/invite/${token}`
+    revalidatePath("/clients")
 
     return {
       success:

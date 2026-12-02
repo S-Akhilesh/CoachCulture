@@ -79,7 +79,10 @@ export type Database = {
           client_id: string
           coach_id: string
           created_at: string
+          fitness_goal: string
           id: string
+          notes: string
+          start_date: string
           status: Database["public"]["Enums"]["relationship_status"]
           updated_at: string
         }
@@ -87,7 +90,10 @@ export type Database = {
           client_id: string
           coach_id: string
           created_at?: string
+          fitness_goal?: string
           id?: string
+          notes?: string
+          start_date?: string
           status?: Database["public"]["Enums"]["relationship_status"]
           updated_at?: string
         }
@@ -95,7 +101,10 @@ export type Database = {
           client_id?: string
           coach_id?: string
           created_at?: string
+          fitness_goal?: string
           id?: string
+          notes?: string
+          start_date?: string
           status?: Database["public"]["Enums"]["relationship_status"]
           updated_at?: string
         }

@@ -13,16 +13,6 @@ export type Client = {
   assignedDietPlan: string | null
 }
 
-export type ClientFormValues = {
-  fullName: string
-  email: string
-  phone: string
-  fitnessGoal: string
-  status: ClientStatus
-  startDate: string
-  notes: string
-}
-
 export const fitnessGoals = [
   "Build Muscle",
   "Lose Weight",
@@ -151,28 +141,49 @@ export const initialClients: Client[] = [
   },
 ]
 
-export function createEmptyClientFormValues(
-  startDate = ""
-): ClientFormValues {
-  return {
-    fullName: "",
-    email: "",
-    phone: "",
-    fitnessGoal: "General Fitness",
-    status: "active",
-    startDate,
-    notes: "",
-  }
+/** Coach-editable details on the coach–client relationship (stored on coach_clients). */
+export type ClientDetailsValues = {
+  fitnessGoal: string
+  status: ClientStatus
+  startDate: string
+  notes: string
 }
 
-export function clientToFormValues(client: Client): ClientFormValues {
+export type PendingInvitation = {
+  id: string
+  fullName: string
+  email: string
+  createdAt: string
+  expiresAt: string
+}
+
+export function clientToDetailsValues(client: Client): ClientDetailsValues {
   return {
-    fullName: client.fullName,
-    email: client.email,
-    phone: client.phone,
     fitnessGoal: client.fitnessGoal,
     status: client.status,
     startDate: client.startDate,
     notes: client.notes,
   }
+}
+
+export type ClientDetailsErrors = Partial<Record<keyof ClientDetailsValues, string>>
+
+/** Shared by the edit dialog and the server action, so both enforce the same rules. */
+export function validateClientDetails(values: ClientDetailsValues): ClientDetailsErrors {
+  const errors: ClientDetailsErrors = {}
+
+  if (values.fitnessGoal.length > 100) {
+    errors.fitnessGoal = "Keep the goal under 100 characters"
+  }
+  if (values.status !== "active" && values.status !== "inactive") {
+    errors.status = "Choose active or inactive"
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(values.startDate)) {
+    errors.startDate = "Start date is required"
+  }
+  if (values.notes.length > 5000) {
+    errors.notes = "Keep notes under 5,000 characters"
+  }
+
+  return errors
 }
