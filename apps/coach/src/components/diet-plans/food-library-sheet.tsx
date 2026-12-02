@@ -15,9 +15,12 @@ import {
 } from "@formfit/ui/sheet"
 import {
   type FoodLibraryItem,
-  foodLibrary,
   scaleNutrition,
 } from "@formfit/shared/diet-plans-data"
+import type { FoodLibraryEntry } from "@formfit/shared/coach/libraries"
+
+import { LibraryStatus } from "@/components/library-status"
+import { useLibrary } from "@/lib/use-library"
 
 type FoodLibrarySheetProps = {
   open: boolean
@@ -35,17 +38,21 @@ export function FoodLibrarySheet({
     null
   )
   const [quantity, setQuantity] = useState(1)
+  const { items, isLoading, error, retry } = useLibrary<FoodLibraryEntry>(
+    "/api/library/foods",
+    open
+  )
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase()
-    if (!query) return foodLibrary
+    if (!query) return items
 
-    return foodLibrary.filter(
+    return items.filter(
       (food) =>
         food.name.toLowerCase().includes(query) ||
         food.servingSize.toLowerCase().includes(query)
     )
-  }, [search])
+  }, [items, search])
 
   const preview = selectedFood
     ? scaleNutrition(
@@ -141,13 +148,27 @@ export function FoodLibrarySheet({
             </div>
           ) : (
             <div className="max-h-[calc(100svh-12rem)] space-y-2 overflow-y-auto pr-1">
+              <LibraryStatus
+                isLoading={isLoading}
+                error={error}
+                onRetry={retry}
+                label="foods"
+              />
+
               {filtered.map((food) => (
                 <div
                   key={food.id}
                   className="flex items-start justify-between gap-3 rounded-lg border border-border p-3"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium">{food.name}</p>
+                    <p className="text-sm font-medium">
+                      {food.name}
+                      {food.source === "mine" ? (
+                        <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[0.7rem] font-normal text-primary">
+                          Yours
+                        </span>
+                      ) : null}
+                    </p>
                     <p className="text-xs text-muted-foreground">
                       {food.servingSize}
                     </p>
@@ -169,7 +190,7 @@ export function FoodLibrarySheet({
                 </div>
               ))}
 
-              {filtered.length === 0 ? (
+              {!isLoading && !error && filtered.length === 0 ? (
                 <div className="rounded-lg border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
                   No foods match your search.
                 </div>
