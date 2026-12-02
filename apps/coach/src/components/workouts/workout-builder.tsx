@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
@@ -12,10 +12,9 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
-import { AssignClientsDialog } from "@/components/workouts/assign-clients-dialog"
 import { ExerciseEditDialog } from "@/components/workouts/exercise-edit-dialog"
 import { ExerciseLibrarySheet } from "@/components/workouts/exercise-library-sheet"
-import { useWorkouts } from "@/components/workouts/workouts-context"
+import { saveWorkoutPlan } from "@/lib/workout-actions"
 import { Badge } from "@formfit/ui/badge"
 import { Button } from "@formfit/ui/button"
 import {
@@ -46,6 +45,7 @@ import {
   createExerciseFromLibrary,
   createWorkoutDay,
   dayFocusOptions,
+  validateWorkoutPlanDraft,
   workoutGoals,
 } from "@formfit/shared/workouts-data"
 
@@ -65,7 +65,9 @@ function moveItem<T>(items: T[], from: number, to: number) {
 
 export function WorkoutBuilder({ initialPlan }: WorkoutBuilderProps) {
   const router = useRouter()
-  const { savePlan, assignClients } = useWorkouts()
+  const [isSaving, startSaving] = useTransition()
+  const isPublished = initialPlan?.status === "active"
+  const assignedCount = initialPlan?.assignedClientIds.length ?? 0
   const [step, setStep] = useState<BuilderStep>(1)
   const [draft, setDraft] = useState<WorkoutPlanDraft>(() =>
     initialPlan
@@ -87,10 +89,6 @@ export function WorkoutBuilder({ initialPlan }: WorkoutBuilderProps) {
   const [libraryOpen, setLibraryOpen] = useState(false)
   const [editingExercise, setEditingExercise] =
     useState<WorkoutExercise | null>(null)
-  const [assignOpen, setAssignOpen] = useState(false)
-  const [savedPlan, setSavedPlan] = useState<WorkoutPlan | null>(
-    initialPlan ?? null
-  )
   const [errors, setErrors] = useState<{ name?: string; days?: string }>({})
 
   const activeDay = useMemo(
@@ -125,34 +123,45 @@ export function WorkoutBuilder({ initialPlan }: WorkoutBuilderProps) {
     setStep(nextStep)
   }
 
-  function handleSave(status: "draft" | "active") {
+  function handleSave(publish: boolean) {
     if (!validateDetails()) {
       setStep(1)
       toast.error("Add a plan name before saving")
       return
     }
 
-    const saved = savePlan(
-      {
-        ...draft,
-        name: draft.name.trim(),
-        description: draft.description.trim(),
-        daysPerWeek: Math.max(
-          countTrainingDays(draft),
-          draft.daysPerWeek || 1
-        ),
-      },
-      status
-    )
+    const cleaned: WorkoutPlanDraft = {
+      ...draft,
+      name: draft.name.trim(),
+      description: draft.description.trim(),
+      daysPerWeek: Math.min(
+        7,
+        Math.max(countTrainingDays(draft), draft.daysPerWeek || 1)
+      ),
+    }
+    const problem = validateWorkoutPlanDraft(cleaned)
+    if (problem) {
+      toast.error(problem)
+      return
+    }
 
-    setSavedPlan(saved)
-    setDraft((current) => ({ ...current, id: saved.id, status: saved.status }))
-    toast.success(
-      status === "active"
-        ? `Published “${saved.name}”`
-        : `Saved “${saved.name}” as draft`
-    )
-    router.push("/workouts")
+    startSaving(async () => {
+      const result = await saveWorkoutPlan(initialPlan?.id ?? null, cleaned, publish)
+      if (!result.ok) {
+        toast.error(result.error)
+        return
+      }
+      toast.success(
+        isPublished
+          ? assignedCount > 0
+            ? `Saved “${cleaned.name}”. ${assignedCount} client${assignedCount === 1 ? "" : "s"} now see${assignedCount === 1 ? "s" : ""} the new version.`
+            : `Saved “${cleaned.name}”`
+          : publish
+            ? `Published “${cleaned.name}”`
+            : `Saved “${cleaned.name}” as draft`
+      )
+      router.push(`/workouts/${result.data.id}`)
+    })
   }
 
   return (
@@ -647,35 +656,31 @@ export function WorkoutBuilder({ initialPlan }: WorkoutBuilderProps) {
               <Button variant="outline" onClick={() => goToStep(2)}>
                 Back to builder
               </Button>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    if (!savedPlan && !draft.id) {
-                      const saved = savePlan(
-                        {
-                          ...draft,
-                          name: draft.name.trim() || "Untitled plan",
-                        },
-                        "draft"
-                      )
-                      setSavedPlan(saved)
-                      setDraft((current) => ({ ...current, id: saved.id }))
-                      setAssignOpen(true)
-                      return
-                    }
-                    setAssignOpen(true)
-                  }}
-                >
-                  Assign to Clients
-                </Button>
-                <Button variant="outline" onClick={() => handleSave("draft")}>
-                  Save as Draft
-                </Button>
-                <Button onClick={() => handleSave("active")}>
-                  Publish Workout
-                </Button>
-              </div>
+              {isPublished ? (
+                <div className="flex flex-col items-start gap-2 sm:items-end">
+                  <Button onClick={() => handleSave(true)} disabled={isSaving}>
+                    {isSaving ? "Saving..." : "Save changes"}
+                  </Button>
+                  <p className="text-xs text-muted-foreground">
+                    {assignedCount > 0
+                      ? `Publishes a new version. ${assignedCount} assigned client${assignedCount === 1 ? "" : "s"} move${assignedCount === 1 ? "s" : ""} to it; past workouts keep the old one.`
+                      : "Publishes a new version of this plan."}
+                  </p>
+                </div>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => handleSave(false)}
+                    disabled={isSaving}
+                  >
+                    Save as Draft
+                  </Button>
+                  <Button onClick={() => handleSave(true)} disabled={isSaving}>
+                    {isSaving ? "Saving..." : "Publish Workout"}
+                  </Button>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -712,55 +717,6 @@ export function WorkoutBuilder({ initialPlan }: WorkoutBuilderProps) {
         }}
       />
 
-      <AssignClientsDialog
-        open={assignOpen}
-        onOpenChange={setAssignOpen}
-        plan={
-          savedPlan ??
-          (draft.id
-            ? {
-                ...(draft as WorkoutPlan),
-                id: draft.id,
-                updatedAt: "",
-              }
-            : null)
-        }
-        onConfirm={(clientIds) => {
-          const planId = savedPlan?.id ?? draft.id
-          if (!planId) {
-            const saved = savePlan(
-              {
-                ...draft,
-                name: draft.name.trim() || "Untitled plan",
-                assignedClientIds: clientIds,
-              },
-              draft.status
-            )
-            setSavedPlan(saved)
-            setDraft((current) => ({
-              ...current,
-              id: saved.id,
-              assignedClientIds: clientIds,
-            }))
-          } else {
-            assignClients(planId, clientIds)
-            setDraft((current) => ({
-              ...current,
-              assignedClientIds: clientIds,
-            }))
-            setSavedPlan((current) =>
-              current
-                ? { ...current, assignedClientIds: clientIds }
-                : current
-            )
-          }
-          toast.success(
-            clientIds.length > 0
-              ? `Assigned to ${clientIds.length} client${clientIds.length === 1 ? "" : "s"}`
-              : "Cleared client assignments"
-          )
-        }}
-      />
     </div>
   )
 }

@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
@@ -15,8 +15,9 @@ import {
 import { toast } from "sonner"
 
 import { AssignClientsDialog } from "@/components/workouts/assign-clients-dialog"
+import { DeleteWorkoutDialog } from "@/components/workouts/delete-workout-dialog"
 import { WorkoutStatusBadge } from "@/components/workouts/workout-status-badge"
-import { useWorkouts } from "@/components/workouts/workouts-context"
+import { duplicateWorkoutPlan } from "@/lib/workout-actions"
 import { Badge } from "@formfit/ui/badge"
 import { Button } from "@formfit/ui/button"
 import {
@@ -41,7 +42,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@formfit/ui/select"
-import { initialClients } from "@formfit/shared/clients-data"
+import type { Client } from "@formfit/shared/clients-data"
 import {
   type WorkoutPlan,
   type WorkoutStatus,
@@ -51,12 +52,27 @@ import {
 
 type StatusFilter = "all" | WorkoutStatus
 
-export function WorkoutsList() {
+export function WorkoutsList({
+  plans,
+  clients,
+}: {
+  plans: WorkoutPlan[]
+  clients: Client[]
+}) {
   const router = useRouter()
-  const { plans, duplicatePlan, deletePlan, assignClients } = useWorkouts()
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all")
-  const [assignPlan, setAssignPlan] = useState<WorkoutPlan | null>(null)
+  const [assignPlanId, setAssignPlanId] = useState<string | null>(null)
+  const [deletePlanId, setDeletePlanId] = useState<string | null>(null)
+  const [, startTransition] = useTransition()
+
+  // Look plans up by id so dialogs see fresh data after a server refresh.
+  const assignPlan = plans.find((plan) => plan.id === assignPlanId) ?? null
+  const deletePlan = plans.find((plan) => plan.id === deletePlanId) ?? null
+  const clientNames = useMemo(
+    () => new Map(clients.map((client) => [client.id, client.fullName])),
+    [clients]
+  )
 
   const filteredPlans = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -74,14 +90,19 @@ export function WorkoutsList() {
   }, [plans, search, statusFilter])
 
   function handleDuplicate(planId: string) {
-    const copy = duplicatePlan(planId)
-    if (!copy) return
-    toast.success(`Duplicated as “${copy.name}”`)
-  }
-
-  function handleDelete(plan: WorkoutPlan) {
-    deletePlan(plan.id)
-    toast.success(`Deleted “${plan.name}”`)
+    startTransition(async () => {
+      const result = await duplicateWorkoutPlan(planId)
+      if (!result.ok) {
+        toast.error(result.error)
+        return
+      }
+      toast.success(`Duplicated as “${result.data.name}”`, {
+        action: {
+          label: "Edit",
+          onClick: () => router.push(`/workouts/${result.data.id}/edit`),
+        },
+      })
+    })
   }
 
   return (
@@ -148,20 +169,27 @@ export function WorkoutsList() {
                 <Users className="size-5" />
               </div>
               <div className="space-y-1">
-                <p className="text-sm font-medium">No workout plans found</p>
+                <p className="text-sm font-medium">
+                  {plans.length === 0 ? "No workout plans yet" : "No workout plans found"}
+                </p>
                 <p className="text-sm text-muted-foreground">
-                  Try a different search term or status filter.
+                  {plans.length === 0
+                    ? "Build your first program, then assign it to clients."
+                    : "Try a different search term or status filter."}
                 </p>
               </div>
+              {plans.length === 0 ? (
+                <Button size="sm" render={<Link href="/workouts/new" />}>
+                  Create a workout plan
+                </Button>
+              ) : null}
             </div>
           ) : (
             <div className="grid gap-4 lg:grid-cols-2">
               {filteredPlans.map((plan) => {
-                const assignedNames = initialClients
-                  .filter((client) =>
-                    plan.assignedClientIds.includes(client.id)
-                  )
-                  .map((client) => client.fullName)
+                const assignedNames = plan.assignedClientIds
+                  .map((id) => clientNames.get(id))
+                  .filter((name): name is string => Boolean(name))
 
                 return (
                   <div
@@ -211,7 +239,7 @@ export function WorkoutsList() {
                             Duplicate
                           </DropdownMenuItem>
                           <DropdownMenuItem
-                            onClick={() => setAssignPlan(plan)}
+                            onClick={() => setAssignPlanId(plan.id)}
                           >
                             <UserPlus className="size-4" />
                             Assign to Clients
@@ -219,7 +247,7 @@ export function WorkoutsList() {
                           <DropdownMenuSeparator />
                           <DropdownMenuItem
                             variant="destructive"
-                            onClick={() => handleDelete(plan)}
+                            onClick={() => setDeletePlanId(plan.id)}
                           >
                             <Trash2 className="size-4" />
                             Delete
@@ -272,7 +300,7 @@ export function WorkoutsList() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => setAssignPlan(plan)}
+                        onClick={() => setAssignPlanId(plan.id)}
                       >
                         Assign
                       </Button>
@@ -288,17 +316,16 @@ export function WorkoutsList() {
       <AssignClientsDialog
         open={Boolean(assignPlan)}
         onOpenChange={(open) => {
-          if (!open) setAssignPlan(null)
+          if (!open) setAssignPlanId(null)
         }}
         plan={assignPlan}
-        onConfirm={(clientIds) => {
-          if (!assignPlan) return
-          assignClients(assignPlan.id, clientIds)
-          toast.success(
-            clientIds.length > 0
-              ? `Assigned “${assignPlan.name}” to ${clientIds.length} client${clientIds.length === 1 ? "" : "s"}`
-              : `Cleared assignments for “${assignPlan.name}”`
-          )
+        clients={clients}
+      />
+
+      <DeleteWorkoutDialog
+        plan={deletePlan}
+        onOpenChange={(open) => {
+          if (!open) setDeletePlanId(null)
         }}
       />
     </>
