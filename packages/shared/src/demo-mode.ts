@@ -1,12 +1,15 @@
 import { initialClients } from "./clients-data"
 
 /**
- * Demo / mock-client portal access.
- * Temporarily enabled in all environments for early previews.
- * Set ALLOW_DEMO_PORTAL=false to disable (server/proxy only; prefer redeploying with this off later).
+ * Demo / mock-client portal access (localStorage prototype UI).
+ * Off in production by default; on in local development.
+ * Override with ALLOW_DEMO_PORTAL=true|false (server/proxy env).
  */
 export function isDemoModeEnabled(): boolean {
-  return process.env.ALLOW_DEMO_PORTAL !== "false"
+  const override = process.env.ALLOW_DEMO_PORTAL
+  if (override === "true") return true
+  if (override === "false") return false
+  return process.env.NODE_ENV !== "production"
 }
 
 export function getMockClientIds(): string[] {
