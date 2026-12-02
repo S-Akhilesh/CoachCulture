@@ -1,7 +1,9 @@
 import { Suspense } from "react"
+import { redirect } from "next/navigation"
+import { connection } from "next/server"
 
 import { listCoachClients, listPendingInvitations } from "@formfit/shared/coach/clients"
-import { requireCoachProfile } from "@formfit/shared/supabase/auth"
+import { getAuthenticatedProfile } from "@formfit/shared/supabase/auth"
 
 import { ClientsView } from "@/components/clients/clients-view"
 
@@ -17,10 +19,17 @@ export default function ClientsPage() {
 }
 
 async function ClientsData() {
-  const coach = await requireCoachProfile()
+  // Always request-time: without Supabase env (CI/preview builds) the session
+  // helper returns early without reading cookies, which would let Next try to
+  // prerender this at build time.
+  await connection()
+
+  const session = await getAuthenticatedProfile()
+  if (!session || session.profile.role !== "coach") redirect("/login")
+
   const [clients, invitations] = await Promise.all([
-    listCoachClients(coach.user.id),
-    listPendingInvitations(coach.user.id),
+    listCoachClients(session.user.id),
+    listPendingInvitations(session.user.id),
   ])
 
   return <ClientsView clients={clients} invitations={invitations} />
