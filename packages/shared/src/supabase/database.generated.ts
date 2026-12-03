@@ -198,6 +198,7 @@ export type Database = {
       }
       diet_food_items: {
         Row: {
+          item_order: number
           coach_notes: string
           created_at: string
           diet_meal_id: string
@@ -208,6 +209,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          item_order?: number
           coach_notes?: string
           created_at?: string
           diet_meal_id: string
@@ -218,6 +220,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          item_order?: number
           coach_notes?: string
           created_at?: string
           diet_meal_id?: string
@@ -246,6 +249,7 @@ export type Database = {
       }
       diet_meals: {
         Row: {
+          timing: string
           created_at: string
           diet_plan_id: string
           id: string
@@ -256,6 +260,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          timing?: string
           created_at?: string
           diet_plan_id: string
           id?: string
@@ -266,6 +271,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          timing?: string
           created_at?: string
           diet_plan_id?: string
           id?: string
@@ -347,6 +353,7 @@ export type Database = {
       }
       diet_plans: {
         Row: {
+          archived_at: string | null
           carbs_target: number | null
           coach_id: string
           created_at: string
@@ -362,6 +369,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          archived_at?: string | null
           carbs_target?: number | null
           coach_id: string
           created_at?: string
@@ -377,6 +385,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          archived_at?: string | null
           carbs_target?: number | null
           coach_id?: string
           created_at?: string
@@ -403,6 +412,7 @@ export type Database = {
       }
       diet_revision_food_items: {
         Row: {
+          item_order: number
           coach_notes: string
           food_id: string
           id: string
@@ -411,6 +421,7 @@ export type Database = {
           serving_multiplier: number
         }
         Insert: {
+          item_order?: number
           coach_notes?: string
           food_id: string
           id?: string
@@ -419,6 +430,7 @@ export type Database = {
           serving_multiplier: number
         }
         Update: {
+          item_order?: number
           coach_notes?: string
           food_id?: string
           id?: string
@@ -445,6 +457,7 @@ export type Database = {
       }
       diet_revision_meals: {
         Row: {
+          timing: string
           id: string
           meal_order: number
           meal_time: string | null
@@ -453,6 +466,7 @@ export type Database = {
           revision_id: string
         }
         Insert: {
+          timing?: string
           id?: string
           meal_order: number
           meal_time?: string | null
@@ -461,6 +475,7 @@ export type Database = {
           revision_id: string
         }
         Update: {
+          timing?: string
           id?: string
           meal_order?: number
           meal_time?: string | null
@@ -1419,6 +1434,15 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      delete_diet_plan: { Args: { p_plan_id: string }; Returns: string }
+      save_diet_plan: {
+        Args: { p_plan: Json; p_plan_id: string | null; p_publish: boolean }
+        Returns: string
+      }
+      set_diet_plan_clients: {
+        Args: { p_client_ids: string[]; p_plan_id: string }
+        Returns: undefined
       }
       delete_workout_plan: { Args: { p_plan_id: string }; Returns: string }
       save_workout_plan: {

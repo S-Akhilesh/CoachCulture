@@ -3,7 +3,7 @@ import { Suspense } from "react"
 import { listCoachClients } from "@formfit/shared/coach/clients"
 import { listWorkoutPlans } from "@formfit/shared/coach/workouts"
 
-import { WorkoutsSkeleton } from "@/components/workouts/workout-page-states"
+import { PlansSkeleton } from "@/components/plans/plan-page-states"
 import { WorkoutsView } from "@/components/workouts/workouts-view"
 import { getPageCoachId } from "@/lib/coach-session"
 
@@ -12,7 +12,7 @@ export const instant = false
 
 export default function WorkoutsPage() {
   return (
-    <Suspense fallback={<WorkoutsSkeleton />}>
+    <Suspense fallback={<PlansSkeleton kind="workout" />}>
       <WorkoutsData />
     </Suspense>
   )

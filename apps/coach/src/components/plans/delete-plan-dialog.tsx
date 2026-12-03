@@ -13,16 +13,24 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@formfit/ui/dialog"
-import type { WorkoutPlan } from "@formfit/shared/workouts-data"
 
+import type { PlanKind, PlanSummary } from "@/components/plans/assign-plan-dialog"
+import { deleteDietPlan } from "@/lib/diet-actions"
 import { deleteWorkoutPlan } from "@/lib/workout-actions"
 
-export function DeleteWorkoutDialog({
+const KIND = {
+  workout: { title: "Delete workout plan?", history: "workout", remove: deleteWorkoutPlan },
+  diet: { title: "Delete diet plan?", history: "meal", remove: deleteDietPlan },
+} as const
+
+export function DeletePlanDialog({
+  kind,
   plan,
   onOpenChange,
   redirectTo,
 }: {
-  plan: WorkoutPlan | null
+  kind: PlanKind
+  plan: PlanSummary | null
   onOpenChange: (open: boolean) => void
   /** Where to go after deleting (e.g. from the plan's own page). */
   redirectTo?: string
@@ -41,7 +49,7 @@ export function DeleteWorkoutDialog({
     if (!plan) return
     setError(null)
     startTransition(async () => {
-      const result = await deleteWorkoutPlan(plan.id)
+      const result = await KIND[kind].remove(plan.id)
       if (!result.ok) {
         setError(result.error)
         return
@@ -56,7 +64,7 @@ export function DeleteWorkoutDialog({
     <Dialog open={Boolean(plan)} onOpenChange={(next) => !isPending && !next && close()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Delete workout plan?</DialogTitle>
+          <DialogTitle>{KIND[kind].title}</DialogTitle>
           <DialogDescription>
             {plan ? `“${plan.name}” will be removed from your plans.` : null}
           </DialogDescription>
@@ -69,7 +77,7 @@ export function DeleteWorkoutDialog({
           </p>
         ) : (
           <p className="text-sm text-muted-foreground">
-            Clients who followed it before keep their workout history.
+            Clients who followed it before keep their {KIND[kind].history} history.
           </p>
         )}
 

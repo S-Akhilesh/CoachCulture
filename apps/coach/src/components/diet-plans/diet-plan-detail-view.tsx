@@ -2,14 +2,13 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, Pencil, UserPlus } from "lucide-react"
+import { ArrowLeft, Pencil, Trash2, UserPlus } from "lucide-react"
 import { useState } from "react"
-import { toast } from "sonner"
 
-import { AssignClientsDialog } from "@/components/diet-plans/assign-clients-dialog"
 import { DietStatusBadge } from "@/components/diet-plans/diet-status-badge"
 import { NutritionSummary } from "@/components/diet-plans/nutrition-summary"
-import { useDietPlans } from "@/components/diet-plans/diet-plans-context"
+import { AssignPlanDialog } from "@/components/plans/assign-plan-dialog"
+import { DeletePlanDialog } from "@/components/plans/delete-plan-dialog"
 import { Badge } from "@formfit/ui/badge"
 import { Button } from "@formfit/ui/button"
 import {
@@ -19,7 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@formfit/ui/card"
-import { initialClients } from "@formfit/shared/clients-data"
+import type { Client } from "@formfit/shared/clients-data"
 import {
   type DietPlan,
   countMeals,
@@ -28,14 +27,20 @@ import {
   getPlanNutrition,
 } from "@formfit/shared/diet-plans-data"
 
-export function DietPlanDetailView({ plan }: { plan: DietPlan }) {
+export function DietPlanDetailView({
+  plan,
+  clients,
+}: {
+  plan: DietPlan
+  clients: Client[]
+}) {
   const router = useRouter()
-  const { assignClients, getPlan } = useDietPlans()
   const [assignOpen, setAssignOpen] = useState(false)
-  const currentPlan = getPlan(plan.id) ?? plan
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const currentPlan = plan
   const dailyNutrition = getPlanNutrition(currentPlan)
 
-  const assignedClients = initialClients.filter((client) =>
+  const assignedClients = clients.filter((client) =>
     currentPlan.assignedClientIds.includes(client.id)
   )
 
@@ -64,6 +69,14 @@ export function DietPlanDetailView({ plan }: { plan: DietPlan }) {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            className="text-destructive"
+            onClick={() => setDeleteOpen(true)}
+          >
+            <Trash2 className="size-4" />
+            Delete
+          </Button>
           <Button variant="outline" onClick={() => setAssignOpen(true)}>
             <UserPlus className="size-4" />
             Assign to Clients
@@ -76,6 +89,13 @@ export function DietPlanDetailView({ plan }: { plan: DietPlan }) {
           </Button>
         </div>
       </div>
+
+      {currentPlan.status === "draft" ? (
+        <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+          This plan is a draft, so clients can&apos;t see it yet. Open the builder and
+          publish it to assign it.
+        </p>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Card className="shadow-none">
@@ -188,18 +208,19 @@ export function DietPlanDetailView({ plan }: { plan: DietPlan }) {
         })}
       </div>
 
-      <AssignClientsDialog
+      <AssignPlanDialog
+        kind="diet"
         open={assignOpen}
         onOpenChange={setAssignOpen}
         plan={currentPlan}
-        onConfirm={(clientIds) => {
-          assignClients(currentPlan.id, clientIds)
-          toast.success(
-            clientIds.length > 0
-              ? `Assigned to ${clientIds.length} client${clientIds.length === 1 ? "" : "s"}`
-              : "Cleared client assignments"
-          )
-        }}
+        clients={clients}
+      />
+
+      <DeletePlanDialog
+        kind="diet"
+        plan={deleteOpen ? currentPlan : null}
+        onOpenChange={setDeleteOpen}
+        redirectTo="/diet-plans"
       />
     </div>
   )

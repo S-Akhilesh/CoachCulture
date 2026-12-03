@@ -4,10 +4,7 @@ import { listCoachClients } from "@formfit/shared/coach/clients"
 import { getWorkoutPlan } from "@formfit/shared/coach/workouts"
 
 import { WorkoutDetailView } from "@/components/workouts/workout-detail-view"
-import {
-  WorkoutPlanNotFound,
-  WorkoutPlanSkeleton,
-} from "@/components/workouts/workout-page-states"
+import { PlanNotFound, PlanSkeleton } from "@/components/plans/plan-page-states"
 import { getPageCoachId } from "@/lib/coach-session"
 
 export const instant = false
@@ -18,7 +15,7 @@ export default function WorkoutDetailPage({
   params: Promise<{ id: string }>
 }) {
   return (
-    <Suspense fallback={<WorkoutPlanSkeleton />}>
+    <Suspense fallback={<PlanSkeleton kind="workout" />}>
       <WorkoutDetailData params={params} />
     </Suspense>
   )
@@ -31,6 +28,6 @@ async function WorkoutDetailData({ params }: { params: Promise<{ id: string }> }
     getWorkoutPlan(coachId, id),
     listCoachClients(coachId),
   ])
-  if (!plan) return <WorkoutPlanNotFound />
+  if (!plan) return <PlanNotFound kind="workout" />
   return <WorkoutDetailView plan={plan} clients={clients} />
 }
