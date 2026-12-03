@@ -154,6 +154,65 @@ function makeExercise(
   }
 }
 
+/** Limits shared by the builder, the server action and the database checks. */
+export const WORKOUT_LIMITS = {
+  name: 120,
+  goal: 60,
+  description: 2000,
+  dayName: 60,
+  focus: 60,
+  maxDays: 14,
+  maxExercisesPerDay: 30,
+  maxSets: 50,
+  reps: 40,
+  maxRestSeconds: 3600,
+  notes: 1000,
+} as const
+
+/** Returns a user-facing problem with the plan, or null when it can be saved. */
+export function validateWorkoutPlanDraft(
+  draft: Pick<WorkoutPlanDraft, "name" | "goal" | "description" | "daysPerWeek" | "days">
+): string | null {
+  const name = draft.name.trim()
+  if (!name) return "Give the plan a name."
+  if (name.length > WORKOUT_LIMITS.name)
+    return `Keep the plan name under ${WORKOUT_LIMITS.name} characters.`
+  if (draft.goal.length > WORKOUT_LIMITS.goal) return "Pick a shorter goal."
+  if (draft.description.length > WORKOUT_LIMITS.description)
+    return `Keep the description under ${WORKOUT_LIMITS.description} characters.`
+  if (!Number.isInteger(draft.daysPerWeek) || draft.daysPerWeek < 1 || draft.daysPerWeek > 7)
+    return "Training days per week must be between 1 and 7."
+  if (draft.days.length === 0) return "Add at least one training day."
+  if (draft.days.length > WORKOUT_LIMITS.maxDays)
+    return `A plan can have up to ${WORKOUT_LIMITS.maxDays} days.`
+
+  for (const day of draft.days) {
+    const label = day.name.trim() || "A day"
+    if (day.name.length > WORKOUT_LIMITS.dayName)
+      return `Keep day names under ${WORKOUT_LIMITS.dayName} characters.`
+    if (day.focus.length > WORKOUT_LIMITS.focus) return `${label} has too long a focus.`
+    if (day.isRestDay) continue
+    if (day.exercises.length > WORKOUT_LIMITS.maxExercisesPerDay)
+      return `${label} has more than ${WORKOUT_LIMITS.maxExercisesPerDay} exercises.`
+    for (const exercise of day.exercises) {
+      if (!Number.isInteger(exercise.sets) || exercise.sets < 1 || exercise.sets > WORKOUT_LIMITS.maxSets)
+        return `${exercise.name} on ${label}: sets must be between 1 and ${WORKOUT_LIMITS.maxSets}.`
+      if (exercise.reps.length > WORKOUT_LIMITS.reps)
+        return `${exercise.name} on ${label}: reps is too long.`
+      if (
+        !Number.isInteger(exercise.restSeconds) ||
+        exercise.restSeconds < 0 ||
+        exercise.restSeconds > WORKOUT_LIMITS.maxRestSeconds
+      )
+        return `${exercise.name} on ${label}: rest must be between 0 and ${WORKOUT_LIMITS.maxRestSeconds} seconds.`
+      if (exercise.notes.length > WORKOUT_LIMITS.notes)
+        return `${exercise.name} on ${label}: notes are too long.`
+    }
+  }
+
+  return null
+}
+
 export function countExercises(plan: Pick<WorkoutPlan, "days">) {
   return plan.days.reduce((total, day) => total + day.exercises.length, 0)
 }

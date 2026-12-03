@@ -898,6 +898,7 @@ export type Database = {
       }
       workout_days: {
         Row: {
+          focus: string
           created_at: string
           day_name: string
           day_order: number
@@ -907,6 +908,7 @@ export type Database = {
           workout_plan_id: string
         }
         Insert: {
+          focus?: string
           created_at?: string
           day_name: string
           day_order?: number
@@ -916,6 +918,7 @@ export type Database = {
           workout_plan_id: string
         }
         Update: {
+          focus?: string
           created_at?: string
           day_name?: string
           day_order?: number
@@ -1041,6 +1044,8 @@ export type Database = {
       }
       workout_plans: {
         Row: {
+          archived_at: string | null
+          days_per_week: number
           coach_id: string
           created_at: string
           current_revision: number
@@ -1052,6 +1057,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          archived_at?: string | null
+          days_per_week?: number
           coach_id: string
           created_at?: string
           current_revision?: number
@@ -1063,6 +1070,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          archived_at?: string | null
+          days_per_week?: number
           coach_id?: string
           created_at?: string
           current_revision?: number
@@ -1085,6 +1094,7 @@ export type Database = {
       }
       workout_revision_days: {
         Row: {
+          focus: string
           day_name: string
           day_order: number
           id: string
@@ -1092,6 +1102,7 @@ export type Database = {
           revision_id: string
         }
         Insert: {
+          focus?: string
           day_name: string
           day_order: number
           id?: string
@@ -1099,6 +1110,7 @@ export type Database = {
           revision_id: string
         }
         Update: {
+          focus?: string
           day_name?: string
           day_order?: number
           id?: string
@@ -1407,6 +1419,15 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      delete_workout_plan: { Args: { p_plan_id: string }; Returns: string }
+      save_workout_plan: {
+        Args: { p_plan: Json; p_plan_id: string | null; p_publish: boolean }
+        Returns: string
+      }
+      set_workout_plan_clients: {
+        Args: { p_client_ids: string[]; p_plan_id: string }
+        Returns: undefined
       }
       workout_day_plan_id: { Args: { p_day_id: string }; Returns: string }
       workout_revision_day_revision_id: {
