@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation"
 import { ArrowLeft, Pencil, Trash2, UserPlus } from "lucide-react"
 import { useState } from "react"
 
-import { AssignClientsDialog } from "@/components/workouts/assign-clients-dialog"
-import { DeleteWorkoutDialog } from "@/components/workouts/delete-workout-dialog"
+import { AssignPlanDialog } from "@/components/plans/assign-plan-dialog"
+import { DeletePlanDialog } from "@/components/plans/delete-plan-dialog"
 import { WorkoutStatusBadge } from "@/components/workouts/workout-status-badge"
 import { Badge } from "@formfit/ui/badge"
 import { Button } from "@formfit/ui/button"
@@ -190,14 +190,16 @@ export function WorkoutDetailView({
         ))}
       </div>
 
-      <AssignClientsDialog
+      <AssignPlanDialog
+        kind="workout"
         open={assignOpen}
         onOpenChange={setAssignOpen}
         plan={currentPlan}
         clients={clients}
       />
 
-      <DeleteWorkoutDialog
+      <DeletePlanDialog
+        kind="workout"
         plan={deleteOpen ? currentPlan : null}
         onOpenChange={setDeleteOpen}
         redirectTo="/workouts"

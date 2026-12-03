@@ -235,6 +235,84 @@ export function getNutritionDelta(
   }
 }
 
+/** Limits shared by the builder, the server action and the database checks. */
+export const DIET_LIMITS = {
+  name: 120,
+  goal: 60,
+  description: 2000,
+  maxCalories: 20000,
+  maxMacro: 2000,
+  maxMeals: 12,
+  mealName: 60,
+  timing: 40,
+  mealNotes: 1000,
+  maxFoodsPerMeal: 30,
+  maxQuantity: 100,
+  foodNotes: 500,
+} as const
+
+/** Returns a user-facing problem with the plan, or null when it can be saved. */
+export function validateDietPlanDraft(
+  draft: Pick<
+    DietPlanDraft,
+    | "name"
+    | "goal"
+    | "description"
+    | "calorieTarget"
+    | "proteinTarget"
+    | "carbsTarget"
+    | "fatTarget"
+    | "meals"
+  >
+): string | null {
+  const name = draft.name.trim()
+  if (!name) return "Give the plan a name."
+  if (name.length > DIET_LIMITS.name)
+    return `Keep the plan name under ${DIET_LIMITS.name} characters.`
+  if (draft.goal.length > DIET_LIMITS.goal) return "Pick a shorter goal."
+  if (draft.description.length > DIET_LIMITS.description)
+    return `Keep the description under ${DIET_LIMITS.description} characters.`
+
+  const inRange = (value: number, max: number) =>
+    Number.isFinite(value) && value >= 0 && value <= max
+  if (!inRange(draft.calorieTarget, DIET_LIMITS.maxCalories))
+    return `Daily calories must be between 0 and ${DIET_LIMITS.maxCalories}.`
+  if (
+    !inRange(draft.proteinTarget, DIET_LIMITS.maxMacro) ||
+    !inRange(draft.carbsTarget, DIET_LIMITS.maxMacro) ||
+    !inRange(draft.fatTarget, DIET_LIMITS.maxMacro)
+  )
+    return `Macro targets must be between 0 and ${DIET_LIMITS.maxMacro} g.`
+
+  if (draft.meals.length === 0) return "Add at least one meal."
+  if (draft.meals.length > DIET_LIMITS.maxMeals)
+    return `A plan can have up to ${DIET_LIMITS.maxMeals} meals.`
+
+  for (const meal of draft.meals) {
+    const label = meal.name.trim() || "A meal"
+    if (meal.name.length > DIET_LIMITS.mealName)
+      return `Keep meal names under ${DIET_LIMITS.mealName} characters.`
+    if (meal.timing.length > DIET_LIMITS.timing)
+      return `${label}: keep the timing under ${DIET_LIMITS.timing} characters.`
+    if (meal.notes.length > DIET_LIMITS.mealNotes)
+      return `${label}: notes are too long.`
+    if (meal.foods.length > DIET_LIMITS.maxFoodsPerMeal)
+      return `${label} has more than ${DIET_LIMITS.maxFoodsPerMeal} foods.`
+    for (const food of meal.foods) {
+      if (
+        !Number.isFinite(food.quantity) ||
+        food.quantity <= 0 ||
+        food.quantity > DIET_LIMITS.maxQuantity
+      )
+        return `${food.name} in ${label}: quantity must be above 0 and at most ${DIET_LIMITS.maxQuantity}.`
+      if (food.notes.length > DIET_LIMITS.foodNotes)
+        return `${food.name} in ${label}: notes are too long.`
+    }
+  }
+
+  return null
+}
+
 export function countMeals(plan: { meals: DietMeal[] }) {
   return plan.meals.length
 }

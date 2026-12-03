@@ -18,6 +18,7 @@ Hardened in place (never previously pushed):
 | `20261202120000_*` | Global exercise & food library seed (applied 2026-12-02) |
 | `20261202150000_*` | Coach-owned client details on `coach_clients`; lock coach/client pair (applied 2026-12-02) |
 | `20261203120000_*` | Workout plan save/publish/assign/delete functions, day focus, days per week, archiving (applied 2026-12-03) |
+| `20261203150000_*` | Diet plan save/publish/assign/delete functions, meal timing, food item order, archiving (**not yet applied**) |
 
 ## Tests
 

@@ -16,23 +16,50 @@ import {
   DialogTitle,
 } from "@formfit/ui/dialog"
 import { type Client, getInitials } from "@formfit/shared/clients-data"
-import type { WorkoutPlan } from "@formfit/shared/workouts-data"
 
+import { setDietPlanClients } from "@/lib/diet-actions"
 import { setWorkoutPlanClients } from "@/lib/workout-actions"
 
-type AssignClientsDialogProps = {
+export type PlanKind = "workout" | "diet"
+
+/** The fields the plan dialogs need from a workout or diet plan. */
+export type PlanSummary = {
+  id: string
+  name: string
+  status: "draft" | "active"
+  assignedClientIds: string[]
+}
+
+const KIND = {
+  workout: {
+    noun: "workout plan",
+    editHref: (id: string) => `/workouts/${id}/edit`,
+    currentPlan: (client: Client) => client.assignedWorkoutPlan,
+    assign: setWorkoutPlanClients,
+  },
+  diet: {
+    noun: "diet plan",
+    editHref: (id: string) => `/diet-plans/${id}/edit`,
+    currentPlan: (client: Client) => client.assignedDietPlan,
+    assign: setDietPlanClients,
+  },
+} as const
+
+type AssignPlanDialogProps = {
+  kind: PlanKind
   open: boolean
   onOpenChange: (open: boolean) => void
-  plan: WorkoutPlan | null
+  plan: PlanSummary | null
   clients: Client[]
 }
 
-export function AssignClientsDialog({
+export function AssignPlanDialog({
+  kind,
   open,
   onOpenChange,
   plan,
   clients,
-}: AssignClientsDialogProps) {
+}: AssignPlanDialogProps) {
   const [isPending, setIsPending] = useState(false)
 
   return (
@@ -42,8 +69,8 @@ export function AssignClientsDialog({
           <DialogTitle>Assign to clients</DialogTitle>
           <DialogDescription>
             {plan
-              ? `Choose who should follow “${plan.name}”. Each client follows one workout plan at a time.`
-              : "Choose clients for this workout plan."}
+              ? `Choose who should follow “${plan.name}”. Each client follows one ${KIND[kind].noun} at a time.`
+              : `Choose clients for this ${KIND[kind].noun}.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -51,6 +78,7 @@ export function AssignClientsDialog({
           // Keyed so the selection resets each time the dialog opens for a plan.
           <AssignClientsForm
             key={plan.id}
+            kind={kind}
             plan={plan}
             clients={clients}
             onPendingChange={setIsPending}
@@ -63,12 +91,14 @@ export function AssignClientsDialog({
 }
 
 function AssignClientsForm({
+  kind,
   plan,
   clients,
   onPendingChange,
   onDone,
 }: {
-  plan: WorkoutPlan
+  kind: PlanKind
+  plan: PlanSummary
   clients: Client[]
   onPendingChange: (pending: boolean) => void
   onDone: () => void
@@ -90,7 +120,7 @@ function AssignClientsForm({
     setError(null)
     onPendingChange(true)
     startTransition(async () => {
-      const result = await setWorkoutPlanClients(plan.id, selectedIds)
+      const result = await KIND[kind].assign(plan.id, selectedIds)
       onPendingChange(false)
       if (!result.ok) {
         setError(result.error)
@@ -115,7 +145,7 @@ function AssignClientsForm({
           <Button variant="outline" onClick={onDone}>
             Close
           </Button>
-          <Button render={<Link href={`/workouts/${plan.id}/edit`} />}>Open builder</Button>
+          <Button render={<Link href={KIND[kind].editHref(plan.id)} />}>Open builder</Button>
         </DialogFooter>
       </>
     )
@@ -142,11 +172,12 @@ function AssignClientsForm({
       <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
         {activeClients.map((client) => {
           const checked = selectedIds.includes(client.id)
+          const currentPlan = KIND[kind].currentPlan(client)
           const onOtherPlan =
             !plan.assignedClientIds.includes(client.id) &&
-            client.assignedWorkoutPlan &&
-            client.assignedWorkoutPlan !== plan.name
-              ? client.assignedWorkoutPlan
+            currentPlan &&
+            currentPlan !== plan.name
+              ? currentPlan
               : null
 
           return (

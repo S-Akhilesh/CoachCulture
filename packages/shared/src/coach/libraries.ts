@@ -37,7 +37,7 @@ export async function listExerciseLibrary(
   }))
 }
 
-function formatServing(size: number, unit: string): string {
+export function formatServing(size: number, unit: string): string {
   const amount = Number.isInteger(size) ? String(size) : String(Number(size.toFixed(2)))
   return `${amount} ${unit}`.trim()
 }

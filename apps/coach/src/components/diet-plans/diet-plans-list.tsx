@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
@@ -14,9 +14,10 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
-import { AssignClientsDialog } from "@/components/diet-plans/assign-clients-dialog"
 import { DietStatusBadge } from "@/components/diet-plans/diet-status-badge"
-import { useDietPlans } from "@/components/diet-plans/diet-plans-context"
+import { AssignPlanDialog } from "@/components/plans/assign-plan-dialog"
+import { DeletePlanDialog } from "@/components/plans/delete-plan-dialog"
+import { duplicateDietPlan } from "@/lib/diet-actions"
 import { Badge } from "@formfit/ui/badge"
 import { Button } from "@formfit/ui/button"
 import {
@@ -41,7 +42,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@formfit/ui/select"
-import { initialClients } from "@formfit/shared/clients-data"
+import type { Client } from "@formfit/shared/clients-data"
 import {
   type DietPlan,
   type DietPlanStatus,
@@ -50,12 +51,43 @@ import {
 
 type StatusFilter = "all" | DietPlanStatus
 
-export function DietPlansList() {
+export function DietPlansList({
+  plans,
+  clients,
+}: {
+  plans: DietPlan[]
+  clients: Client[]
+}) {
   const router = useRouter()
-  const { plans, duplicatePlan, deletePlan, assignClients } = useDietPlans()
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all")
-  const [assignPlan, setAssignPlan] = useState<DietPlan | null>(null)
+  const [assignPlanId, setAssignPlanId] = useState<string | null>(null)
+  const [deletePlanId, setDeletePlanId] = useState<string | null>(null)
+  const [, startTransition] = useTransition()
+
+  // Look plans up by id so dialogs see fresh data after a server refresh.
+  const assignPlan = plans.find((plan) => plan.id === assignPlanId) ?? null
+  const deletePlan = plans.find((plan) => plan.id === deletePlanId) ?? null
+  const clientNames = useMemo(
+    () => new Map(clients.map((client) => [client.id, client.fullName])),
+    [clients]
+  )
+
+  function handleDuplicate(planId: string) {
+    startTransition(async () => {
+      const result = await duplicateDietPlan(planId)
+      if (!result.ok) {
+        toast.error(result.error)
+        return
+      }
+      toast.success(`Duplicated as “${result.data.name}”`, {
+        action: {
+          label: "Edit",
+          onClick: () => router.push(`/diet-plans/${result.data.id}/edit`),
+        },
+      })
+    })
+  }
 
   const filteredPlans = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -136,20 +168,27 @@ export function DietPlansList() {
                 <UtensilsCrossed className="size-5" />
               </div>
               <div className="space-y-1">
-                <p className="text-sm font-medium">No diet plans found</p>
+                <p className="text-sm font-medium">
+                  {plans.length === 0 ? "No diet plans yet" : "No diet plans found"}
+                </p>
                 <p className="text-sm text-muted-foreground">
-                  Try a different search term or status filter.
+                  {plans.length === 0
+                    ? "Build your first nutrition plan, then assign it to clients."
+                    : "Try a different search term or status filter."}
                 </p>
               </div>
+              {plans.length === 0 ? (
+                <Button size="sm" render={<Link href="/diet-plans/new" />}>
+                  Create a diet plan
+                </Button>
+              ) : null}
             </div>
           ) : (
             <div className="grid gap-4 lg:grid-cols-2">
               {filteredPlans.map((plan) => {
-                const assignedNames = initialClients
-                  .filter((client) =>
-                    plan.assignedClientIds.includes(client.id)
-                  )
-                  .map((client) => client.fullName)
+                const assignedNames = plan.assignedClientIds
+                  .map((id) => clientNames.get(id))
+                  .filter((name): name is string => Boolean(name))
 
                 return (
                   <div
@@ -193,18 +232,13 @@ export function DietPlansList() {
                             Edit
                           </DropdownMenuItem>
                           <DropdownMenuItem
-                            onClick={() => {
-                              const copy = duplicatePlan(plan.id)
-                              if (copy) {
-                                toast.success(`Duplicated as “${copy.name}”`)
-                              }
-                            }}
+                            onClick={() => handleDuplicate(plan.id)}
                           >
                             <Copy className="size-4" />
                             Duplicate
                           </DropdownMenuItem>
                           <DropdownMenuItem
-                            onClick={() => setAssignPlan(plan)}
+                            onClick={() => setAssignPlanId(plan.id)}
                           >
                             <UserPlus className="size-4" />
                             Assign
@@ -212,10 +246,7 @@ export function DietPlansList() {
                           <DropdownMenuSeparator />
                           <DropdownMenuItem
                             variant="destructive"
-                            onClick={() => {
-                              deletePlan(plan.id)
-                              toast.success(`Deleted “${plan.name}”`)
-                            }}
+                            onClick={() => setDeletePlanId(plan.id)}
                           >
                             <Trash2 className="size-4" />
                             Delete
@@ -273,7 +304,7 @@ export function DietPlansList() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => setAssignPlan(plan)}
+                        onClick={() => setAssignPlanId(plan.id)}
                       >
                         Assign
                       </Button>
@@ -286,20 +317,21 @@ export function DietPlansList() {
         </CardContent>
       </Card>
 
-      <AssignClientsDialog
+      <AssignPlanDialog
+        kind="diet"
         open={Boolean(assignPlan)}
         onOpenChange={(open) => {
-          if (!open) setAssignPlan(null)
+          if (!open) setAssignPlanId(null)
         }}
         plan={assignPlan}
-        onConfirm={(clientIds) => {
-          if (!assignPlan) return
-          assignClients(assignPlan.id, clientIds)
-          toast.success(
-            clientIds.length > 0
-              ? `Assigned “${assignPlan.name}” to ${clientIds.length} client${clientIds.length === 1 ? "" : "s"}`
-              : `Cleared assignments for “${assignPlan.name}”`
-          )
+        clients={clients}
+      />
+
+      <DeletePlanDialog
+        kind="diet"
+        plan={deletePlan}
+        onOpenChange={(open) => {
+          if (!open) setDeletePlanId(null)
         }}
       />
     </>

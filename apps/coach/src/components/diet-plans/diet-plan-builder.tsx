@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
@@ -12,11 +12,10 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
-import { AssignClientsDialog } from "@/components/diet-plans/assign-clients-dialog"
 import { FoodEditDialog } from "@/components/diet-plans/food-edit-dialog"
 import { FoodLibrarySheet } from "@/components/diet-plans/food-library-sheet"
 import { NutritionSummary } from "@/components/diet-plans/nutrition-summary"
-import { useDietPlans } from "@/components/diet-plans/diet-plans-context"
+import { saveDietPlan } from "@/lib/diet-actions"
 import { Badge } from "@formfit/ui/badge"
 import { Button } from "@formfit/ui/button"
 import {
@@ -49,6 +48,7 @@ import {
   getFoodItemNutrition,
   getMealNutrition,
   getPlanNutrition,
+  validateDietPlanDraft,
 } from "@formfit/shared/diet-plans-data"
 
 type BuilderStep = 1 | 2 | 3
@@ -67,7 +67,9 @@ function moveItem<T>(items: T[], from: number, to: number) {
 
 export function DietPlanBuilder({ initialPlan }: DietPlanBuilderProps) {
   const router = useRouter()
-  const { savePlan, assignClients } = useDietPlans()
+  const [isSaving, startSaving] = useTransition()
+  const isPublished = initialPlan?.status === "active"
+  const assignedCount = initialPlan?.assignedClientIds.length ?? 0
   const [step, setStep] = useState<BuilderStep>(1)
   const [draft, setDraft] = useState<DietPlanDraft>(() =>
     initialPlan
@@ -91,10 +93,6 @@ export function DietPlanBuilder({ initialPlan }: DietPlanBuilderProps) {
   )
   const [libraryOpen, setLibraryOpen] = useState(false)
   const [editingFood, setEditingFood] = useState<DietFoodItem | null>(null)
-  const [assignOpen, setAssignOpen] = useState(false)
-  const [savedPlan, setSavedPlan] = useState<DietPlan | null>(
-    initialPlan ?? null
-  )
   const [errors, setErrors] = useState<{ name?: string; meals?: string }>({})
 
   const activeMeal = useMemo(
@@ -144,30 +142,41 @@ export function DietPlanBuilder({ initialPlan }: DietPlanBuilderProps) {
     setStep(nextStep)
   }
 
-  function handleSave(status: "draft" | "active") {
+  function handleSave(publish: boolean) {
     if (!validateDetails()) {
       setStep(1)
       toast.error("Add a plan name before saving")
       return
     }
 
-    const saved = savePlan(
-      {
-        ...draft,
-        name: draft.name.trim(),
-        description: draft.description.trim(),
-      },
-      status
-    )
+    const cleaned: DietPlanDraft = {
+      ...draft,
+      name: draft.name.trim(),
+      description: draft.description.trim(),
+    }
+    const problem = validateDietPlanDraft(cleaned)
+    if (problem) {
+      toast.error(problem)
+      return
+    }
 
-    setSavedPlan(saved)
-    setDraft((current) => ({ ...current, id: saved.id, status: saved.status }))
-    toast.success(
-      status === "active"
-        ? `Published “${saved.name}”`
-        : `Saved “${saved.name}” as draft`
-    )
-    router.push("/diet-plans")
+    startSaving(async () => {
+      const result = await saveDietPlan(initialPlan?.id ?? null, cleaned, publish)
+      if (!result.ok) {
+        toast.error(result.error)
+        return
+      }
+      toast.success(
+        isPublished
+          ? assignedCount > 0
+            ? `Saved “${cleaned.name}”. ${assignedCount} client${assignedCount === 1 ? "" : "s"} now see${assignedCount === 1 ? "s" : ""} the new version.`
+            : `Saved “${cleaned.name}”`
+          : publish
+            ? `Published “${cleaned.name}”`
+            : `Saved “${cleaned.name}” as draft`
+      )
+      router.push(`/diet-plans/${result.data.id}`)
+    })
   }
 
   return (
@@ -746,33 +755,31 @@ export function DietPlanBuilder({ initialPlan }: DietPlanBuilderProps) {
               <Button variant="outline" onClick={() => goToStep(2)}>
                 Back to builder
               </Button>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    if (!savedPlan && !draft.id) {
-                      const saved = savePlan(
-                        {
-                          ...draft,
-                          name: draft.name.trim() || "Untitled plan",
-                        },
-                        "draft"
-                      )
-                      setSavedPlan(saved)
-                      setDraft((current) => ({ ...current, id: saved.id }))
-                    }
-                    setAssignOpen(true)
-                  }}
-                >
-                  Assign to Clients
-                </Button>
-                <Button variant="outline" onClick={() => handleSave("draft")}>
-                  Save as Draft
-                </Button>
-                <Button onClick={() => handleSave("active")}>
-                  Publish Diet Plan
-                </Button>
-              </div>
+              {isPublished ? (
+                <div className="flex flex-col items-start gap-2 sm:items-end">
+                  <Button onClick={() => handleSave(true)} disabled={isSaving}>
+                    {isSaving ? "Saving..." : "Save changes"}
+                  </Button>
+                  <p className="text-xs text-muted-foreground">
+                    {assignedCount > 0
+                      ? `Publishes a new version. ${assignedCount} assigned client${assignedCount === 1 ? "" : "s"} move${assignedCount === 1 ? "s" : ""} to it; past meal logs keep the old one.`
+                      : "Publishes a new version of this plan."}
+                  </p>
+                </div>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => handleSave(false)}
+                    disabled={isSaving}
+                  >
+                    Save as Draft
+                  </Button>
+                  <Button onClick={() => handleSave(true)} disabled={isSaving}>
+                    {isSaving ? "Saving..." : "Publish Diet Plan"}
+                  </Button>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -809,57 +816,6 @@ export function DietPlanBuilder({ initialPlan }: DietPlanBuilderProps) {
         }}
       />
 
-      <AssignClientsDialog
-        open={assignOpen}
-        onOpenChange={setAssignOpen}
-        plan={
-          savedPlan ??
-          (draft.id
-            ? {
-                name: draft.name || "Untitled plan",
-                assignedClientIds: draft.assignedClientIds,
-              }
-            : {
-                name: draft.name || "Untitled plan",
-                assignedClientIds: draft.assignedClientIds,
-              })
-        }
-        onConfirm={(clientIds) => {
-          const planId = savedPlan?.id ?? draft.id
-          if (!planId) {
-            const saved = savePlan(
-              {
-                ...draft,
-                name: draft.name.trim() || "Untitled plan",
-                assignedClientIds: clientIds,
-              },
-              draft.status
-            )
-            setSavedPlan(saved)
-            setDraft((current) => ({
-              ...current,
-              id: saved.id,
-              assignedClientIds: clientIds,
-            }))
-          } else {
-            assignClients(planId, clientIds)
-            setDraft((current) => ({
-              ...current,
-              assignedClientIds: clientIds,
-            }))
-            setSavedPlan((current) =>
-              current
-                ? { ...current, assignedClientIds: clientIds }
-                : current
-            )
-          }
-          toast.success(
-            clientIds.length > 0
-              ? `Assigned to ${clientIds.length} client${clientIds.length === 1 ? "" : "s"}`
-              : "Cleared client assignments"
-          )
-        }}
-      />
     </div>
   )
 }

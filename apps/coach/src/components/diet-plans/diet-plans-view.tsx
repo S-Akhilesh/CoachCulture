@@ -7,12 +7,17 @@ import { Plus } from "lucide-react"
 import { usePageHeaderActions } from "@/components/dashboard/page-header-context"
 import { DietPlansList } from "@/components/diet-plans/diet-plans-list"
 import { DietPlansSummary } from "@/components/diet-plans/diet-plans-summary"
-import { useDietPlans } from "@/components/diet-plans/diet-plans-context"
 import { Button } from "@formfit/ui/button"
+import type { Client } from "@formfit/shared/clients-data"
+import type { DietPlan } from "@formfit/shared/diet-plans-data"
 
-export function DietPlansView() {
-  const { plans } = useDietPlans()
-
+export function DietPlansView({
+  plans,
+  clients,
+}: {
+  plans: DietPlan[]
+  clients: Client[]
+}) {
   const createButton = useMemo(
     () => (
       <Button className="h-9" render={<Link href="/diet-plans/new" />}>
@@ -28,7 +33,7 @@ export function DietPlansView() {
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
       <DietPlansSummary plans={plans} />
-      <DietPlansList />
+      <DietPlansList plans={plans} clients={clients} />
     </div>
   )
 }

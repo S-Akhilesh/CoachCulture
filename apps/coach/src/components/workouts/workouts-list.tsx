@@ -14,8 +14,8 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
-import { AssignClientsDialog } from "@/components/workouts/assign-clients-dialog"
-import { DeleteWorkoutDialog } from "@/components/workouts/delete-workout-dialog"
+import { AssignPlanDialog } from "@/components/plans/assign-plan-dialog"
+import { DeletePlanDialog } from "@/components/plans/delete-plan-dialog"
 import { WorkoutStatusBadge } from "@/components/workouts/workout-status-badge"
 import { duplicateWorkoutPlan } from "@/lib/workout-actions"
 import { Badge } from "@formfit/ui/badge"
@@ -313,7 +313,8 @@ export function WorkoutsList({
         </CardContent>
       </Card>
 
-      <AssignClientsDialog
+      <AssignPlanDialog
+        kind="workout"
         open={Boolean(assignPlan)}
         onOpenChange={(open) => {
           if (!open) setAssignPlanId(null)
@@ -322,7 +323,8 @@ export function WorkoutsList({
         clients={clients}
       />
 
-      <DeleteWorkoutDialog
+      <DeletePlanDialog
+        kind="workout"
         plan={deletePlan}
         onOpenChange={(open) => {
           if (!open) setDeletePlanId(null)
