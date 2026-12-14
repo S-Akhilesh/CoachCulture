@@ -10,9 +10,16 @@ import {
 } from "react"
 import { usePathname } from "next/navigation"
 
-import { coach } from "@formfit/shared/mock-data"
+/** The signed-in coach, from their profile (see app/(app)/layout.tsx). */
+export type CoachIdentity = {
+  name: string
+  firstName: string
+  email: string
+  initials: string
+}
 
 type PageHeaderContextValue = {
+  coach: CoachIdentity
   title: string
   description: string
   actions: React.ReactNode
@@ -21,7 +28,7 @@ type PageHeaderContextValue = {
 
 const PageHeaderContext = createContext<PageHeaderContextValue | null>(null)
 
-function getHeaderCopy(pathname: string) {
+function getHeaderCopy(pathname: string, firstName: string) {
   if (pathname.startsWith("/clients")) {
     return {
       title: "Clients",
@@ -53,18 +60,23 @@ function getHeaderCopy(pathname: string) {
 
   return {
     title: "Dashboard",
-    description: `Good morning, ${coach.firstName}`,
+    description: `Welcome back, ${firstName}`,
   }
 }
 
 export function PageHeaderProvider({
+  coach,
   children,
 }: {
+  coach: CoachIdentity
   children: React.ReactNode
 }) {
   const pathname = usePathname()
   const [actions, setActionsState] = useState<React.ReactNode>(null)
-  const copy = useMemo(() => getHeaderCopy(pathname), [pathname])
+  const copy = useMemo(
+    () => getHeaderCopy(pathname, coach.firstName),
+    [pathname, coach.firstName]
+  )
 
   const setActions = useCallback((next: React.ReactNode) => {
     setActionsState(next)
@@ -72,12 +84,13 @@ export function PageHeaderProvider({
 
   const value = useMemo(
     () => ({
+      coach,
       title: copy.title,
       description: copy.description,
       actions,
       setActions,
     }),
-    [actions, copy.description, copy.title, setActions]
+    [actions, coach, copy.description, copy.title, setActions]
   )
 
   return (

@@ -1,6 +1,6 @@
 # FormFit roadmap
 
-_Last updated: 2026-12-02_
+_Last updated: 2026-12-14_
 
 ## Where we are
 
@@ -11,20 +11,20 @@ _Last updated: 2026-12-02_
 | Coach | https://coach-two-black.vercel.app |
 | Client | https://client-phi-one-11.vercel.app |
 
-**The gap:** the database schema (25 tables, row-level security, plan revisions, logs) is in place, but **no screen reads or writes it yet**. Every coach and client screen still runs on sample data in `packages/shared/src/*-data.ts` plus the browser's localStorage. A coach who signs up today sees made-up clients, and nothing they create is saved to the server.
+**Phase 1 — Coach app on real data: done.** Clients, the exercise and food libraries, workout and diet plans (with revisions and assignments) and the dashboard all read and write Supabase. Migrations through `20261203150000` are applied in production.
 
-Closing that gap is what stands between us and a product real coaches can use.
+**The gap now:** the client portal still runs on sample data and localStorage, so clients can't yet see their assigned plans or log workouts and meals. That's Phase 2.
 
-## Phase 1 — Coach app on real data (launch blocker)
+## Phase 1 — Coach app on real data (done)
 
 | # | Milestone | What "done" means |
 |---|---|---|
-| 1.1 | Data layer | Typed server-side queries and server actions in `@formfit/shared`, built on `database.generated.ts`. Errors surface in the UI, not the console. |
-| 1.2 | Clients | The list comes from `coach_clients` + `profiles`, and pending invitations appear alongside. Status toggle and the detail sheet persist. New columns (`fitness_goal`, `start_date`, `notes`) go on `coach_clients`. Adding a client happens only through an invite. |
-| 1.3 | Libraries | The exercise and food pickers read the global library seeded in `20261202120000`, plus the coach's own items. |
-| 1.4 | Workout plans | Create, edit and delete plans with days and exercises. Saving writes a revision, and assigning pins each client to a revision (`workout_assignments`). |
-| 1.5 | Diet plans | Same as workouts, using the `diet_*` tables. |
-| 1.6 | Dashboard | KPI cards, today's schedule, recent activity and the chart are computed from real rows, with honest empty states for a new coach. |
+| 1.1 | Data layer | Typed server-side queries and server actions in `@formfit/shared`, built on `database.generated.ts`. Errors surface in the UI, not the console. Done in #9. |
+| 1.2 | Clients | The list comes from `coach_clients` + `profiles`, and pending invitations appear alongside. Status toggle and the detail sheet persist. New columns (`fitness_goal`, `start_date`, `notes`) go on `coach_clients`. Adding a client happens only through an invite. Done in #9. |
+| 1.3 | Libraries | The exercise and food pickers read the global library seeded in `20261202120000`, plus the coach's own items. Done in #10. |
+| 1.4 | Workout plans | Create, edit and delete plans with days and exercises. Saving writes a revision, and assigning pins each client to a revision (`workout_assignments`). Done in #11. |
+| 1.5 | Diet plans | Same as workouts, using the `diet_*` tables. Done in #12. |
+| 1.6 | Dashboard | KPI cards, "needs attention", recent activity and the chart are computed from real rows, with honest empty states for a new coach. Done in #13. |
 
 ## Phase 2 — Client portal on real data
 
@@ -57,6 +57,8 @@ Payments (Stripe), coach–client messaging, reminders and notifications, an ins
 |---|---|
 | 2026-12-02 | **Clients are invite-only.** The manual "Add client" form goes away; every client has a login. |
 | 2026-12-02 | **Plan edits move everyone.** Saving an assigned plan creates a new revision and moves all its active assignments to it. Old revisions stay for history and past logs. |
+| 2026-12-03 | **One active plan per client.** A client follows one workout plan and one diet plan at a time; assigning a new one replaces the old. Published plans are archived, not deleted, so client history keeps working. |
+| 2026-12-14 | **No fake data on the dashboard.** "Today's schedule" became "Needs attention" because the app has no scheduling; cards show honest empty states until clients log activity. |
 | 2026-12-02 | **One PR per milestone**, each reviewed on its Vercel preview before the next starts. |
 
 ## Working agreement
