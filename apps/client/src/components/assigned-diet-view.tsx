@@ -22,7 +22,7 @@ import {
   getMealLogNutrition,
   getPrescribedMealNutrition,
 } from "@formfit/shared/portal-data"
-import { getPlanNutrition } from "@formfit/shared/diet-plans-data"
+import { type DietPlan, getPlanNutrition } from "@formfit/shared/diet-plans-data"
 
 function MacroChip({
   label,
@@ -83,18 +83,25 @@ function MacroBar({
   )
 }
 
-export function AssignedDietView() {
+/**
+ * `plan` comes from the server for signed-in clients, who can't log meals until
+ * logging is stored in the database. Without it (demo portal), the plan and
+ * logs come from the browser's sample data.
+ */
+export function AssignedDietView({ plan }: { plan?: DietPlan | null }) {
   const {
-    dietPlan,
+    dietPlan: demoPlan,
     todayMealLog,
     ensureTodayMealLog,
     updateMealEntry,
   } = usePortal()
+  const canLog = plan === undefined
+  const dietPlan = canLog ? demoPlan : plan
 
   const log = useMemo(() => {
-    if (!dietPlan) return null
+    if (!dietPlan || !canLog) return null
     return todayMealLog
-  }, [dietPlan, todayMealLog])
+  }, [canLog, dietPlan, todayMealLog])
 
   const consumed = getDailyMealLogNutrition(log)
   const prescribedTotals = dietPlan ? getPlanNutrition(dietPlan) : null
@@ -116,8 +123,8 @@ export function AssignedDietView() {
             <div className="space-y-1">
               <p className="font-medium">No diet plan assigned</p>
               <p className="max-w-sm text-sm text-muted-foreground">
-                Your coach hasn&apos;t assigned a diet plan yet. Meal logging
-                will appear here once they do.
+                Your coach hasn&apos;t assigned a diet plan yet. Your meals and
+                targets will show up here once they do.
               </p>
             </div>
           </CardContent>
@@ -144,7 +151,9 @@ export function AssignedDietView() {
         <CardHeader className="border-b">
           <CardTitle>Daily targets</CardTitle>
           <CardDescription>
-            Prescribed plan totals vs your logged intake today
+            {canLog
+              ? "Prescribed plan totals vs your logged intake today"
+              : "What your coach wants you to aim for each day"}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 pt-(--card-spacing)">
@@ -159,35 +168,37 @@ export function AssignedDietView() {
             <MacroChip label="Fat" value={dietPlan.fatTarget} />
           </div>
 
-          <div className="space-y-3 border-t border-border pt-4">
-            <p className="text-sm font-medium">Logged today</p>
-            <MacroBar
-              label="Calories"
-              value={consumed.calories}
-              target={dietPlan.calorieTarget}
-              unit=" kcal"
-            />
-            <div className="grid gap-3 sm:grid-cols-3">
+          {canLog ? (
+            <div className="space-y-3 border-t border-border pt-4">
+              <p className="text-sm font-medium">Logged today</p>
               <MacroBar
-                label="Protein"
-                value={consumed.protein}
-                target={dietPlan.proteinTarget}
-                unit="g"
+                label="Calories"
+                value={consumed.calories}
+                target={dietPlan.calorieTarget}
+                unit=" kcal"
               />
-              <MacroBar
-                label="Carbs"
-                value={consumed.carbs}
-                target={dietPlan.carbsTarget}
-                unit="g"
-              />
-              <MacroBar
-                label="Fat"
-                value={consumed.fat}
-                target={dietPlan.fatTarget}
-                unit="g"
-              />
+              <div className="grid gap-3 sm:grid-cols-3">
+                <MacroBar
+                  label="Protein"
+                  value={consumed.protein}
+                  target={dietPlan.proteinTarget}
+                  unit="g"
+                />
+                <MacroBar
+                  label="Carbs"
+                  value={consumed.carbs}
+                  target={dietPlan.carbsTarget}
+                  unit="g"
+                />
+                <MacroBar
+                  label="Fat"
+                  value={consumed.fat}
+                  target={dietPlan.fatTarget}
+                  unit="g"
+                />
+              </div>
             </div>
-          </div>
+          ) : null}
 
           {prescribedTotals ? (
             <p className="text-xs text-muted-foreground">
@@ -201,7 +212,7 @@ export function AssignedDietView() {
       <div id="log" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-medium">Meals</h2>
-          {!log ? (
+          {canLog && !log ? (
             <Button size="sm" onClick={handleEnsureLog}>
               Start logging today
             </Button>
@@ -236,7 +247,7 @@ export function AssignedDietView() {
                       Prescribed {prescribed.calories} kcal
                     </CardDescription>
                   </div>
-                  {eaten ? (
+                  {!canLog ? null : eaten ? (
                     <Badge className="gap-1">
                       <Check className="size-3" />
                       Eaten
@@ -285,6 +296,11 @@ export function AssignedDietView() {
                             {nutrition.calories} kcal
                           </p>
                         </div>
+                        {food.notes ? (
+                          <p className="mt-2 text-xs text-muted-foreground">
+                            Coach note: {food.notes}
+                          </p>
+                        ) : null}
                         {log ? (
                           <div className="mt-3 flex items-center gap-2">
                             <label className="text-xs text-muted-foreground">
@@ -322,25 +338,27 @@ export function AssignedDietView() {
                   })}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-                  <p className="text-sm text-muted-foreground">
-                    {eaten
-                      ? `Logged ${actual.calories} kcal · P ${actual.protein}g · C ${actual.carbs}g · F ${actual.fat}g`
-                      : "Mark as eaten to log quantities"}
-                  </p>
-                  <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
-                    <Checkbox
-                      checked={eaten}
-                      onCheckedChange={(value) => {
-                        updateMealEntry(meal.id, (entry) => ({
-                          ...entry,
-                          eaten: value === true,
-                        }))
-                      }}
-                    />
-                    Mark eaten
-                  </label>
-                </div>
+                {canLog ? (
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+                    <p className="text-sm text-muted-foreground">
+                      {eaten
+                        ? `Logged ${actual.calories} kcal · P ${actual.protein}g · C ${actual.carbs}g · F ${actual.fat}g`
+                        : "Mark as eaten to log quantities"}
+                    </p>
+                    <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+                      <Checkbox
+                        checked={eaten}
+                        onCheckedChange={(value) => {
+                          updateMealEntry(meal.id, (entry) => ({
+                            ...entry,
+                            eaten: value === true,
+                          }))
+                        }}
+                      />
+                      Mark eaten
+                    </label>
+                  </div>
+                ) : null}
               </CardContent>
             </Card>
           )
