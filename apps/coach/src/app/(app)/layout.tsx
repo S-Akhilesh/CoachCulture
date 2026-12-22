@@ -1,6 +1,7 @@
 import { Suspense } from "react"
 import { redirect } from "next/navigation"
 
+import { getInitials } from "@formfit/shared/clients-data"
 import { getAuthenticatedProfile } from "@formfit/shared/supabase/auth"
 
 import { DashboardShell } from "@/components/dashboard/dashboard-shell"
@@ -26,9 +27,21 @@ export default async function AppLayout({
     redirect("/login?error=coach_required")
   }
 
+  const email = session.profile.email || session.user.email || ""
+  const name = session.profile.full_name.trim() || email || "Coach"
+
   return (
     <Suspense fallback={<ShellFallback />}>
-      <DashboardShell>{children}</DashboardShell>
+      <DashboardShell
+        coach={{
+          name,
+          firstName: name.includes("@") ? name : name.split(" ")[0],
+          email,
+          initials: getInitials(name.includes("@") ? name.split("@")[0] : name) || "C",
+        }}
+      >
+        {children}
+      </DashboardShell>
     </Suspense>
   )
 }

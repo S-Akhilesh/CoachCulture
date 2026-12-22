@@ -1,6 +1,7 @@
 "use client"
 
-import { Bell, Menu, Search } from "lucide-react"
+import { useTransition } from "react"
+import { LogOut, Menu } from "lucide-react"
 
 import { usePageHeader } from "@/components/dashboard/page-header-context"
 import { Avatar, AvatarFallback } from "@formfit/ui/avatar"
@@ -12,15 +13,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@formfit/ui/dropdown-menu"
-import { Input } from "@formfit/ui/input"
-import { coach } from "@formfit/shared/mock-data"
+
+import { signOutCoach } from "@/lib/auth-actions"
 
 type HeaderProps = {
   onMenuClick?: () => void
 }
 
 export function Header({ onMenuClick }: HeaderProps) {
-  const { title, description, actions } = usePageHeader()
+  const { coach, title, description, actions } = usePageHeader()
+  const [signingOut, startSignOut] = useTransition()
 
   return (
     <header className="z-30 shrink-0 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">
@@ -49,25 +51,6 @@ export function Header({ onMenuClick }: HeaderProps) {
           <div className="flex items-center gap-2">
             {actions}
 
-            <div className="relative hidden md:block">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder="Search clients, plans..."
-                className="h-9 w-64 bg-muted/40 pl-8"
-              />
-            </div>
-
-            <Button
-              variant="outline"
-              size="icon"
-              className="relative"
-              aria-label="Notifications"
-            >
-              <Bell className="size-4" />
-              <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-primary" />
-            </Button>
-
             <DropdownMenu>
               <DropdownMenuTrigger
                 className="inline-flex size-8 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -85,22 +68,16 @@ export function Header({ onMenuClick }: HeaderProps) {
                   <p className="text-xs text-muted-foreground">{coach.email}</p>
                 </div>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>Profile</DropdownMenuItem>
-                <DropdownMenuItem>Account settings</DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>Sign out</DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled={signingOut}
+                  onClick={() => startSignOut(() => signOutCoach())}
+                >
+                  <LogOut className="size-4" />
+                  {signingOut ? "Signing out…" : "Sign out"}
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-        </div>
-
-        <div className="relative md:hidden">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="search"
-            placeholder="Search clients, plans..."
-            className="h-9 bg-muted/40 pl-8"
-          />
         </div>
       </div>
     </header>

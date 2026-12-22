@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { Dumbbell } from "lucide-react"
 import {
   Bar,
   BarChart,
@@ -17,12 +18,35 @@ import {
   CardHeader,
   CardTitle,
 } from "@formfit/ui/card"
-import { weeklyWorkoutActivity } from "@formfit/shared/mock-data"
 
 const CHART_GREEN = "#3f8f6b"
 const CHART_HEIGHT = 288
 
-export function WorkoutChart() {
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** Counts completions per day for the last 7 days, in the viewer's time zone. */
+function bucketByDay(times: string[]) {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const start = new Date(today.getTime() - (6 - index) * DAY_MS)
+    return {
+      start: start.getTime(),
+      day: start.toLocaleDateString("en-US", { weekday: "short" }),
+      completed: 0,
+    }
+  })
+  for (const time of times) {
+    const at = Date.parse(time)
+    const bucket = days.findLast((day) => at >= day.start)
+    if (bucket && at < today.getTime() + DAY_MS) bucket.completed += 1
+  }
+  return days.map(({ day, completed }) => ({ day, completed }))
+}
+
+export function WorkoutChart({ completedTimes }: { completedTimes: string[] }) {
+  const data = useMemo(() => bucketByDay(completedTimes), [completedTimes])
+  const isEmpty = completedTimes.length === 0
   const containerRef = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
 
@@ -47,16 +71,25 @@ export function WorkoutChart() {
       <CardHeader>
         <CardTitle>Workout activity</CardTitle>
         <CardDescription>
-          Completed client workouts this week
+          Workouts your clients completed in the last 7 days
         </CardDescription>
       </CardHeader>
       <CardContent>
         <div ref={containerRef} className="h-72 w-full min-w-0">
-          {width > 0 ? (
+          {isEmpty ? (
+            <div className="flex h-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border px-6 text-center">
+              <Dumbbell className="size-5 text-muted-foreground" />
+              <p className="text-sm font-medium">No completed workouts yet</p>
+              <p className="max-w-sm text-sm text-muted-foreground">
+                Workouts show up here once your clients start logging sessions
+                against the plans you assign.
+              </p>
+            </div>
+          ) : width > 0 ? (
             <BarChart
               width={width}
               height={CHART_HEIGHT}
-              data={weeklyWorkoutActivity}
+              data={data}
               margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
             >
               <CartesianGrid

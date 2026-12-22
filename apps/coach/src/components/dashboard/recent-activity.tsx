@@ -1,3 +1,10 @@
+import {
+  CheckCircle2,
+  ClipboardList,
+  Mail,
+  UserPlus,
+  Utensils,
+} from "lucide-react"
 import { cn } from "cn"
 
 import {
@@ -7,16 +14,35 @@ import {
   CardHeader,
   CardTitle,
 } from "@formfit/ui/card"
-import { recentActivity } from "@formfit/shared/mock-data"
+import type { ActivityEvent } from "@formfit/shared/coach/dashboard"
 
-const toneStyles = {
-  green: "bg-emerald-50 text-emerald-700",
-  blue: "bg-sky-50 text-sky-700",
-  amber: "bg-amber-50 text-amber-700",
-  slate: "bg-slate-100 text-slate-700",
+const KIND_STYLE = {
+  joined: { icon: UserPlus, tone: "bg-sky-50 text-sky-700" },
+  invited: { icon: Mail, tone: "bg-slate-100 text-slate-700" },
+  "workout-assigned": { icon: ClipboardList, tone: "bg-slate-100 text-slate-700" },
+  "diet-assigned": { icon: ClipboardList, tone: "bg-slate-100 text-slate-700" },
+  "workout-completed": { icon: CheckCircle2, tone: "bg-emerald-50 text-emerald-700" },
+  "meal-logged": { icon: Utensils, tone: "bg-amber-50 text-amber-700" },
 } as const
 
-export function RecentActivity() {
+function timeAgo(at: string, now: number) {
+  const minutes = Math.max(0, Math.round((now - Date.parse(at)) / 60000))
+  if (minutes < 1) return "Just now"
+  if (minutes < 60) return `${minutes} min ago`
+  const hours = Math.round(minutes / 60)
+  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`
+  const days = Math.round(hours / 24)
+  if (days < 30) return `${days} day${days === 1 ? "" : "s"} ago`
+  return new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+}
+
+export function RecentActivity({
+  events,
+  now,
+}: {
+  events: ActivityEvent[]
+  now: number
+}) {
   return (
     <Card className="shadow-none">
       <CardHeader>
@@ -24,31 +50,34 @@ export function RecentActivity() {
         <CardDescription>Latest updates from your clients</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {recentActivity.map((item) => {
-          const Icon = item.icon
-
-          return (
-            <div key={item.id} className="flex items-start gap-3">
-              <div
-                className={cn(
-                  "flex size-9 shrink-0 items-center justify-center rounded-lg",
-                  toneStyles[item.tone]
-                )}
-              >
-                <Icon className="size-4" />
+        {events.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
+            Nothing yet. Invite your first client to get started.
+          </p>
+        ) : (
+          events.map((event) => {
+            const { icon: Icon, tone } = KIND_STYLE[event.kind]
+            return (
+              <div key={event.id} className="flex items-start gap-3">
+                <div
+                  className={cn(
+                    "flex size-9 shrink-0 items-center justify-center rounded-lg",
+                    tone
+                  )}
+                >
+                  <Icon className="size-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{event.clientName}</p>
+                  <p className="text-sm text-muted-foreground">{event.description}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {timeAgo(event.at, now)}
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium">{item.clientName}</p>
-                <p className="text-sm text-muted-foreground">
-                  {item.description}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {item.timeAgo}
-                </p>
-              </div>
-            </div>
-          )
-        })}
+            )
+          })
+        )}
       </CardContent>
     </Card>
   )
