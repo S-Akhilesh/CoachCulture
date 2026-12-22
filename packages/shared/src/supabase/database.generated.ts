@@ -74,6 +74,35 @@ export type Database = {
           },
         ]
       }
+      coach_client_notes: {
+        Row: {
+          coach_client_id: string
+          created_at: string
+          notes: string
+          updated_at: string
+        }
+        Insert: {
+          coach_client_id: string
+          created_at?: string
+          notes?: string
+          updated_at?: string
+        }
+        Update: {
+          coach_client_id?: string
+          created_at?: string
+          notes?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coach_client_notes_coach_client_id_fkey"
+            columns: ["coach_client_id"]
+            isOneToOne: true
+            referencedRelation: "coach_clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       coach_clients: {
         Row: {
           client_id: string
@@ -81,7 +110,6 @@ export type Database = {
           created_at: string
           fitness_goal: string
           id: string
-          notes: string
           start_date: string
           status: Database["public"]["Enums"]["relationship_status"]
           updated_at: string
@@ -92,7 +120,6 @@ export type Database = {
           created_at?: string
           fitness_goal?: string
           id?: string
-          notes?: string
           start_date?: string
           status?: Database["public"]["Enums"]["relationship_status"]
           updated_at?: string
@@ -103,7 +130,6 @@ export type Database = {
           created_at?: string
           fitness_goal?: string
           id?: string
-          notes?: string
           start_date?: string
           status?: Database["public"]["Enums"]["relationship_status"]
           updated_at?: string

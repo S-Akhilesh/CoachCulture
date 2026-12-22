@@ -16,7 +16,7 @@ export async function listCoachClients(coachId: string): Promise<Client[]> {
     supabase
       .from("coach_clients")
       .select(
-        "client_id, status, fitness_goal, start_date, notes, created_at, client:profiles!coach_clients_client_id_fkey(full_name, email, phone)"
+        "client_id, status, fitness_goal, start_date, created_at, private:coach_client_notes(notes), client:profiles!coach_clients_client_id_fkey(full_name, email, phone)"
       )
       .eq("coach_id", coachId)
       .order("created_at", { ascending: false }),
@@ -51,7 +51,7 @@ export async function listCoachClients(coachId: string): Promise<Client[]> {
     fitnessGoal: row.fitness_goal,
     status: row.status,
     startDate: row.start_date,
-    notes: row.notes,
+    notes: row.private?.notes ?? "",
     assignedWorkoutPlan: workoutByClient.get(row.client_id) ?? null,
     assignedDietPlan: dietByClient.get(row.client_id) ?? null,
   }))
