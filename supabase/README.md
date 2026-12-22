@@ -19,6 +19,8 @@ Hardened in place (never previously pushed):
 | `20261202150000_*` | Coach-owned client details on `coach_clients`; lock coach/client pair (applied 2026-12-02) |
 | `20261203120000_*` | Workout plan save/publish/assign/delete functions, day focus, days per week, archiving (applied 2026-12-03) |
 | `20261203150000_*` | Diet plan save/publish/assign/delete functions, meal timing, food item order, archiving (applied 2026-12-03) |
+| `20261222120000_*` | Coach-only `coach_client_notes` table, step 1 (**not applied yet**; apply before deploying the coach app that uses it) |
+| `20261222130000_*` | Drop the old `coach_clients.notes` column, step 2 (**not applied yet**; apply only after that coach app is in production) |
 
 ## Tests
 
