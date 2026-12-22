@@ -70,7 +70,7 @@ export function PortalProvider({
   children,
 }: {
   clientId: string
-  profile?: { fullName: string; email: string }
+  profile?: { fullName: string; email: string; fitnessGoal: string }
   children: React.ReactNode
 }) {
   const [isReady, setIsReady] = useState(false)
@@ -91,7 +91,7 @@ export function PortalProvider({
       fullName: profile.fullName,
       email: profile.email,
       phone: "",
-      fitnessGoal: "General Fitness",
+      fitnessGoal: profile.fitnessGoal,
       status: "active" as const,
       startDate: today,
       notes: "",

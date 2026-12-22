@@ -10,7 +10,7 @@ export function PortalClientLayout({
 }: {
   children: React.ReactNode
   clientId: string
-  profile?: { fullName: string; email: string }
+  profile?: { fullName: string; email: string; fitnessGoal: string }
 }) {
   return (
     <PortalProvider clientId={clientId} profile={profile}>

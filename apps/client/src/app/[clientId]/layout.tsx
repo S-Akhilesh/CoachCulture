@@ -2,12 +2,11 @@ import { Suspense } from "react"
 import { redirect } from "next/navigation"
 
 import { isDemoModeEnabled, isMockClientId } from "@formfit/shared/demo-mode"
-import {
-  clientHasActiveCoach,
-  getAuthenticatedProfile,
-} from "@formfit/shared/supabase/auth"
+import { getClientFitnessGoal } from "@formfit/shared/client/plans"
+import { clientHasActiveCoach } from "@formfit/shared/supabase/auth"
 
 import { PortalClientLayout } from "@/components/portal-client-layout"
+import { getPortalSession } from "@/lib/client-session"
 
 export const instant = false
 
@@ -28,7 +27,7 @@ export default async function ClientIdLayout({
 }) {
   const { clientId } = await params
   const demoAllowed = isDemoModeEnabled() && isMockClientId(clientId)
-  const session = await getAuthenticatedProfile()
+  const session = await getPortalSession()
 
   if (session) {
     if (session.profile.role !== "client") {
@@ -52,6 +51,7 @@ export default async function ClientIdLayout({
           profile={{
             fullName: session.profile.full_name || "Client",
             email: session.profile.email,
+            fitnessGoal: await getClientFitnessGoal(clientId),
           }}
         >
           {children}
