@@ -1,12 +1,15 @@
 "use client"
 
-import { useMemo } from "react"
+import { useCallback, useState } from "react"
 import { Apple, Check } from "lucide-react"
 import { cn } from "cn"
 
 import { usePortal } from "@/components/portal-context"
+import { SaveStatus } from "@/components/save-status"
+import { type MealChange, saveMeals } from "@/lib/meal-log-actions"
+import { useAutosave } from "@/lib/use-autosave"
+import { useToday } from "@/lib/use-today"
 import { Badge } from "@formfit/ui/badge"
-import { Button } from "@formfit/ui/button"
 import { Checkbox } from "@formfit/ui/checkbox"
 import { Input } from "@formfit/ui/input"
 import {
@@ -17,10 +20,14 @@ import {
   CardTitle,
 } from "@formfit/ui/card"
 import {
+  type MealLogEntry,
+  type SavedMealLog,
+  createMealLogEntry,
   getDailyMealLogNutrition,
   getFoodLogNutrition,
   getMealLogNutrition,
   getPrescribedMealNutrition,
+  mergeSavedMeals,
 } from "@formfit/shared/portal-data"
 import { type DietPlan, getPlanNutrition } from "@formfit/shared/diet-plans-data"
 
@@ -83,59 +90,173 @@ function MacroBar({
   )
 }
 
-/**
- * `plan` comes from the server for signed-in clients, who can't log meals until
- * logging is stored in the database. Without it (demo portal), the plan and
- * logs come from the browser's sample data.
- */
-export function AssignedDietView({ plan }: { plan?: DietPlan | null }) {
-  const {
-    dietPlan: demoPlan,
-    todayMealLog,
-    ensureTodayMealLog,
-    updateMealEntry,
-  } = usePortal()
-  const canLog = plan === undefined
-  const dietPlan = canLog ? demoPlan : plan
-
-  const log = useMemo(() => {
-    if (!dietPlan || !canLog) return null
-    return todayMealLog
-  }, [canLog, dietPlan, todayMealLog])
-
-  const consumed = getDailyMealLogNutrition(log)
-  const prescribedTotals = dietPlan ? getPlanNutrition(dietPlan) : null
-
-  if (!dietPlan) {
-    return (
-      <div className="space-y-4">
-        <div>
-          <h1 className="text-2xl font-medium tracking-tight">Diet</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Your assigned nutrition plan
-          </p>
-        </div>
-        <Card className="shadow-none">
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <div className="flex size-12 items-center justify-center rounded-full bg-muted">
-              <Apple className="size-5 text-muted-foreground" />
-            </div>
-            <div className="space-y-1">
-              <p className="font-medium">No diet plan assigned</p>
-              <p className="max-w-sm text-sm text-muted-foreground">
-                Your coach hasn&apos;t assigned a diet plan yet. Your meals and
-                targets will show up here once they do.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+function NoDietPlan() {
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-2xl font-medium tracking-tight">Diet</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Your assigned nutrition plan
+        </p>
       </div>
-    )
-  }
+      <Card className="shadow-none">
+        <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+          <div className="flex size-12 items-center justify-center rounded-full bg-muted">
+            <Apple className="size-5 text-muted-foreground" />
+          </div>
+          <div className="space-y-1">
+            <p className="font-medium">No diet plan assigned</p>
+            <p className="max-w-sm text-sm text-muted-foreground">
+              Your coach hasn&apos;t assigned a diet plan yet. Your meals and
+              targets will show up here once they do.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
 
-  const handleEnsureLog = () => {
-    ensureTodayMealLog()
-  }
+function QuantityInput({
+  label,
+  value,
+  disabled,
+  onChange,
+}: {
+  label: string
+  value: number
+  disabled: boolean
+  onChange: (value: number) => void
+}) {
+  // Holds what's typed, so the field can be cleared while entering a number.
+  const [draft, setDraft] = useState<string | null>(null)
+
+  return (
+    <Input
+      type="number"
+      inputMode="decimal"
+      min={0}
+      max={100}
+      step={0.25}
+      className="h-9 w-24 text-base tabular-nums"
+      aria-label={label}
+      value={draft ?? value}
+      disabled={disabled}
+      onChange={(event) => {
+        const text = event.target.value
+        const number = Number(text)
+        setDraft(text)
+        if (text === "" || !Number.isFinite(number)) return
+        onChange(Math.min(100, Math.max(0, Math.round(number * 100) / 100)))
+      }}
+      onBlur={() => setDraft(null)}
+    />
+  )
+}
+
+/**
+ * `plan` and `saved` come from the server for signed-in clients. Without them
+ * (demo portal), the plan and logs come from the browser's sample data.
+ */
+export function AssignedDietView({
+  plan,
+  saved = [],
+}: {
+  plan?: DietPlan | null
+  saved?: SavedMealLog[]
+}) {
+  const today = useToday()
+  if (plan === undefined) return <DemoDiet />
+  if (plan === null) return <NoDietPlan />
+  // A new day, or a plan the coach just edited, starts from a fresh log.
+  return (
+    <LiveDiet
+      key={`${today}:${plan.meals.map((meal) => meal.id).join()}`}
+      plan={plan}
+      today={today}
+      saved={saved}
+    />
+  )
+}
+
+function DemoDiet() {
+  const { dietPlan, todayMealLog, updateMealEntry } = usePortal()
+  if (!dietPlan) return <NoDietPlan />
+  return (
+    <DietLog
+      dietPlan={dietPlan}
+      meals={todayMealLog?.meals ?? dietPlan.meals.map(createMealLogEntry)}
+      onChange={(meal) => updateMealEntry(meal.mealId, () => meal)}
+    />
+  )
+}
+
+function saveChanges(changes: Map<string, MealChange>) {
+  return saveMeals([...changes.values()])
+}
+
+/** Signed-in clients: today's meals live in the database and save as they go. */
+function LiveDiet({
+  plan,
+  today,
+  saved,
+}: {
+  plan: DietPlan
+  today: string
+  saved: SavedMealLog[]
+}) {
+  const [meals, setMeals] = useState(() => mergeSavedMeals(plan, today, saved))
+  const { status, error, queue, flush } = useAutosave(saveChanges)
+
+  const planMealIds = new Set(plan.meals.map((meal) => meal.id))
+  const earlier = saved.filter(
+    (meal) => meal.date === today && meal.eaten && !planMealIds.has(meal.mealId)
+  )
+
+  const handleChange = useCallback(
+    (meal: MealLogEntry) => {
+      setMeals((current) =>
+        current.map((item) => (item.mealId === meal.mealId ? meal : item))
+      )
+      queue(meal.mealId, {
+        mealId: meal.mealId,
+        date: today,
+        eaten: meal.eaten,
+        quantities: Object.fromEntries(
+          meal.foods.map((food) => [food.foodItemId, food.actualQuantity])
+        ),
+      })
+    },
+    [queue, today]
+  )
+
+  return (
+    <DietLog
+      dietPlan={plan}
+      meals={meals}
+      earlier={earlier}
+      status={<SaveStatus status={status} error={error} onRetry={flush} />}
+      onChange={handleChange}
+    />
+  )
+}
+
+function DietLog({
+  dietPlan,
+  meals,
+  earlier = [],
+  status,
+  onChange,
+}: {
+  dietPlan: DietPlan
+  meals: MealLogEntry[]
+  /** Eaten today, before the coach changed the plan. */
+  earlier?: MealLogEntry[]
+  status?: React.ReactNode
+  onChange: (meal: MealLogEntry) => void
+}) {
+  const consumed = getDailyMealLogNutrition({ meals: [...earlier, ...meals] })
+  const prescribedTotals = getPlanNutrition(dietPlan)
 
   return (
     <div className="space-y-6">
@@ -151,9 +272,8 @@ export function AssignedDietView({ plan }: { plan?: DietPlan | null }) {
         <CardHeader className="border-b">
           <CardTitle>Daily targets</CardTitle>
           <CardDescription>
-            {canLog
-              ? "Prescribed plan totals vs your logged intake today"
-              : "What your coach wants you to aim for each day"}
+            What your coach wants you to aim for, and what you&apos;ve logged
+            today
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 pt-(--card-spacing)">
@@ -168,8 +288,7 @@ export function AssignedDietView({ plan }: { plan?: DietPlan | null }) {
             <MacroChip label="Fat" value={dietPlan.fatTarget} />
           </div>
 
-          {canLog ? (
-            <div className="space-y-3 border-t border-border pt-4">
+          <div className="space-y-3 border-t border-border pt-4">
               <p className="text-sm font-medium">Logged today</p>
               <MacroBar
                 label="Calories"
@@ -198,7 +317,6 @@ export function AssignedDietView({ plan }: { plan?: DietPlan | null }) {
                 />
               </div>
             </div>
-          ) : null}
 
           {prescribedTotals ? (
             <p className="text-xs text-muted-foreground">
@@ -210,22 +328,35 @@ export function AssignedDietView({ plan }: { plan?: DietPlan | null }) {
       </Card>
 
       <div id="log" className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="sticky top-[3.25rem] z-20 -mx-4 flex flex-wrap items-center justify-between gap-2 bg-muted/30 px-4 py-2 backdrop-blur md:top-0 md:mx-0 md:rounded-xl">
           <h2 className="text-sm font-medium">Meals</h2>
-          {canLog && !log ? (
-            <Button size="sm" onClick={handleEnsureLog}>
-              Start logging today
-            </Button>
-          ) : null}
+          {status}
         </div>
 
+        {earlier.map((meal) => (
+          <div
+            key={meal.mealId}
+            className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-3 text-sm"
+          >
+            <span>
+              <span className="font-medium">{meal.mealName}</span>
+              <span className="block text-xs text-muted-foreground">
+                Eaten today, before your plan was updated
+              </span>
+            </span>
+            <span className="shrink-0 tabular-nums text-muted-foreground">
+              {getMealLogNutrition(meal).calories} kcal
+            </span>
+          </div>
+        ))}
+
         {dietPlan.meals.map((meal, index) => {
-          const mealLog = log?.meals.find((item) => item.mealId === meal.id)
+          const mealLog =
+            meals.find((item) => item.mealId === meal.id) ??
+            createMealLogEntry(meal)
           const prescribed = getPrescribedMealNutrition(meal)
-          const actual = mealLog
-            ? getMealLogNutrition(mealLog)
-            : { calories: 0, protein: 0, carbs: 0, fat: 0 }
-          const eaten = mealLog?.eaten ?? false
+          const actual = getMealLogNutrition(mealLog)
+          const eaten = mealLog.eaten
 
           return (
             <Card
@@ -247,7 +378,7 @@ export function AssignedDietView({ plan }: { plan?: DietPlan | null }) {
                       Prescribed {prescribed.calories} kcal
                     </CardDescription>
                   </div>
-                  {!canLog ? null : eaten ? (
+                  {eaten ? (
                     <Badge className="gap-1">
                       <Check className="size-3" />
                       Eaten
@@ -266,7 +397,7 @@ export function AssignedDietView({ plan }: { plan?: DietPlan | null }) {
 
                 <div className="space-y-3">
                   {meal.foods.map((food) => {
-                    const foodLog = mealLog?.foods.find(
+                    const foodLog = mealLog.foods.find(
                       (item) => item.foodItemId === food.id
                     )
                     const quantity =
@@ -301,64 +432,47 @@ export function AssignedDietView({ plan }: { plan?: DietPlan | null }) {
                             Coach note: {food.notes}
                           </p>
                         ) : null}
-                        {log ? (
-                          <div className="mt-3 flex items-center gap-2">
-                            <label className="text-xs text-muted-foreground">
-                              Actual qty
-                            </label>
-                            <Input
-                              type="number"
-                              inputMode="decimal"
-                              min={0}
-                              step={0.25}
-                              className="h-9 w-24 text-base tabular-nums"
-                              value={quantity}
-                              disabled={!eaten}
-                              onChange={(event) => {
-                                const next = Number(event.target.value)
-                                updateMealEntry(meal.id, (entry) => ({
-                                  ...entry,
-                                  foods: entry.foods.map((item) =>
-                                    item.foodItemId === food.id
-                                      ? {
-                                          ...item,
-                                          actualQuantity: Number.isFinite(next)
-                                            ? next
-                                            : item.actualQuantity,
-                                        }
-                                      : item
-                                  ),
-                                }))
-                              }}
-                            />
-                          </div>
-                        ) : null}
+                        <div className="mt-3 flex items-center gap-2">
+                          <span className="text-xs text-muted-foreground">
+                            Actual qty
+                          </span>
+                          <QuantityInput
+                            label={`${food.name} servings eaten`}
+                            value={quantity}
+                            disabled={!eaten}
+                            onChange={(actualQuantity) =>
+                              onChange({
+                                ...mealLog,
+                                foods: mealLog.foods.map((item) =>
+                                  item.foodItemId === food.id
+                                    ? { ...item, actualQuantity }
+                                    : item
+                                ),
+                              })
+                            }
+                          />
+                        </div>
                       </div>
                     )
                   })}
                 </div>
 
-                {canLog ? (
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-                    <p className="text-sm text-muted-foreground">
-                      {eaten
-                        ? `Logged ${actual.calories} kcal · P ${actual.protein}g · C ${actual.carbs}g · F ${actual.fat}g`
-                        : "Mark as eaten to log quantities"}
-                    </p>
-                    <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
-                      <Checkbox
-                        checked={eaten}
-                        onCheckedChange={(value) => {
-                          updateMealEntry(meal.id, (entry) => ({
-                            ...entry,
-                            eaten: value === true,
-                          }))
-                        }}
-                      />
-                      Mark eaten
-                    </label>
-                  </div>
-                ) : null}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+                  <p className="text-sm text-muted-foreground">
+                    {eaten
+                      ? `Logged ${actual.calories} kcal · P ${actual.protein}g · C ${actual.carbs}g · F ${actual.fat}g`
+                      : "Mark as eaten to log quantities"}
+                  </p>
+                  <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+                    <Checkbox
+                      checked={eaten}
+                      onCheckedChange={(value) => {
+                        onChange({ ...mealLog, eaten: value === true })
+                      }}
+                    />
+                    Mark eaten
+                  </label>
+                </div>
               </CardContent>
             </Card>
           )

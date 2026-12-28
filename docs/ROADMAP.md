@@ -16,7 +16,7 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 
 **Phase 1 — Coach app on real data: done.** Clients, the exercise and food libraries, workout and diet plans (with revisions and assignments) and the dashboard all read and write Supabase. Migrations through `20261203150000` are applied in production.
 
-**The gap now:** clients see their plans (2.1) and log workouts (2.2), but can't log meals yet, and progress entries are only kept in the browser. That's the rest of Phase 2.
+**The gap now:** clients see their plans (2.1) and log workouts (2.2) and meals (2.3), but progress entries are only kept in the browser. That's the rest of Phase 2.
 
 ## Phase 1 — Coach app on real data (done)
 
@@ -35,7 +35,7 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 |---|---|---|
 | 2.1 | My plan | The client sees the workout and diet revisions they're assigned to. Done in #14. |
 | 2.2 | Workout logging | Starting or finishing a session writes `workout_sessions` and `exercise_set_logs`. Sets save as the client goes; an unfinished workout can be continued or discarded, and survives the coach editing the plan. Built; needs migration `20261228120000`. |
-| 2.3 | Meal logging | `meal_logs` and `meal_log_items` against the assigned diet. |
+| 2.3 | Meal logging | `meal_logs` and `meal_log_items` against the assigned diet, one log per meal per day in the client's own time zone. Built; needs migration `20261228130000`. |
 | 2.4 | Progress | Weight and measurements go in `progress_entries`, with a chart. |
 | 2.5 | Coach sees it | Client activity feeds the coach dashboard and the client detail sheet. |
 
@@ -63,6 +63,7 @@ Payments (Stripe), coach–client messaging, reminders and notifications, an ins
 | 2026-12-03 | **One active plan per client.** A client follows one workout plan and one diet plan at a time; assigning a new one replaces the old. Published plans are archived, not deleted, so client history keeps working. |
 | 2026-12-14 | **No fake data on the dashboard.** "Today's schedule" became "Needs attention" because the app has no scheduling; cards show honest empty states until clients log activity. |
 | 2026-12-22 | **No logging until it's stored.** Signed-in clients get read-only plans until 2.2 and 2.3 write to Supabase, so no workout or meal log is kept only in one browser. |
+| 2026-12-28 | **Logs stay on the plan version they were made for.** After a coach edits a plan, an unfinished workout can still be finished and meals already eaten that day still count. |
 | 2026-12-02 | **One PR per milestone**, each reviewed on its Vercel preview before the next starts. |
 
 ## Working agreement
