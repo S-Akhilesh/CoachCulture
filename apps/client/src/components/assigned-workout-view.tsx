@@ -20,14 +20,22 @@ import {
   getSessionProgress,
   wasDayCompletedToday,
 } from "@formfit/shared/portal-data"
+import type { WorkoutPlan } from "@formfit/shared/workouts-data"
 
-export function AssignedWorkoutView() {
+/**
+ * `plan` comes from the server for signed-in clients, who can't log sessions
+ * until logging is stored in the database. Without it (demo portal), the plan
+ * and sessions come from the browser's sample data.
+ */
+export function AssignedWorkoutView({ plan }: { plan?: WorkoutPlan | null }) {
   const {
     clientId,
-    workoutPlan,
+    workoutPlan: demoPlan,
     sessions,
     getInProgressSession,
   } = usePortal()
+  const canLog = plan === undefined
+  const workoutPlan = canLog ? demoPlan : plan
   const [selectedDayId, setSelectedDayId] = useState<string | null>(null)
 
   const selectedDay = useMemo(() => {
@@ -60,8 +68,8 @@ export function AssignedWorkoutView() {
             <div className="space-y-1">
               <p className="font-medium">No workout plan assigned</p>
               <p className="max-w-sm text-sm text-muted-foreground">
-                Your coach hasn&apos;t assigned a plan yet. Once they do, you
-                can view training days and log sessions here.
+                Your coach hasn&apos;t assigned a plan yet. Once they do, your
+                training days will show up here.
               </p>
             </div>
           </CardContent>
@@ -85,17 +93,22 @@ export function AssignedWorkoutView() {
             {workoutPlan.name}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {workoutPlan.goal} · {workoutPlan.daysPerWeek} days/week
+            {workoutPlan.goal} ·{" "}
+            {canLog
+              ? `${workoutPlan.daysPerWeek} days/week`
+              : `${workoutPlan.daysPerWeek} training ${workoutPlan.daysPerWeek === 1 ? "day" : "days"}`}
           </p>
         </div>
-        <Button
+        {canLog ? (
+          <Button
             nativeButton={false}
-          variant="outline"
-          size="sm"
-          render={<Link href={`${base}/workouts/history`} />}
-        >
-          Session history
-        </Button>
+            variant="outline"
+            size="sm"
+            render={<Link href={`${base}/workouts/history`} />}
+          >
+            Session history
+          </Button>
+        ) : null}
       </div>
 
       {workoutPlan.description ? (
@@ -156,7 +169,7 @@ export function AssignedWorkoutView() {
                     : `${selectedDay.exercises.length} exercises`}
                 </CardDescription>
               </div>
-              {!selectedDay.isRestDay ? (
+              {canLog && !selectedDay.isRestDay ? (
                 <Button
                   nativeButton={false}
                   render={
@@ -221,7 +234,7 @@ export function AssignedWorkoutView() {
         </Card>
       ) : null}
 
-      {completedSessions.length > 0 ? (
+      {canLog && completedSessions.length > 0 ? (
         <div className="space-y-3">
           <h2 className="text-sm font-medium">Recent sessions</h2>
           <div className="space-y-2">

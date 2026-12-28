@@ -1,6 +1,6 @@
 # FormFit roadmap
 
-_Last updated: 2026-12-14_
+_Last updated: 2026-12-22_
 
 ## Where we are
 
@@ -13,7 +13,7 @@ _Last updated: 2026-12-14_
 
 **Phase 1 — Coach app on real data: done.** Clients, the exercise and food libraries, workout and diet plans (with revisions and assignments) and the dashboard all read and write Supabase. Migrations through `20261203150000` are applied in production.
 
-**The gap now:** the client portal still runs on sample data and localStorage, so clients can't yet see their assigned plans or log workouts and meals. That's Phase 2.
+**The gap now:** clients see their assigned plans (2.1), but can't log workouts or meals yet, and progress entries are only kept in the browser. That's the rest of Phase 2.
 
 ## Phase 1 — Coach app on real data (done)
 
@@ -30,7 +30,7 @@ _Last updated: 2026-12-14_
 
 | # | Milestone | What "done" means |
 |---|---|---|
-| 2.1 | My plan | The client sees the workout and diet revisions they're assigned to. |
+| 2.1 | My plan | The client sees the workout and diet revisions they're assigned to. Built; read-only until 2.2 and 2.3. |
 | 2.2 | Workout logging | Starting or finishing a session writes `workout_sessions` and `exercise_set_logs`. |
 | 2.3 | Meal logging | `meal_logs` and `meal_log_items` against the assigned diet. |
 | 2.4 | Progress | Weight and measurements go in `progress_entries`, with a chart. |
@@ -59,6 +59,7 @@ Payments (Stripe), coach–client messaging, reminders and notifications, an ins
 | 2026-12-02 | **Plan edits move everyone.** Saving an assigned plan creates a new revision and moves all its active assignments to it. Old revisions stay for history and past logs. |
 | 2026-12-03 | **One active plan per client.** A client follows one workout plan and one diet plan at a time; assigning a new one replaces the old. Published plans are archived, not deleted, so client history keeps working. |
 | 2026-12-14 | **No fake data on the dashboard.** "Today's schedule" became "Needs attention" because the app has no scheduling; cards show honest empty states until clients log activity. |
+| 2026-12-22 | **No logging until it's stored.** Signed-in clients get read-only plans until 2.2 and 2.3 write to Supabase, so no workout or meal log is kept only in one browser. |
 | 2026-12-02 | **One PR per milestone**, each reviewed on its Vercel preview before the next starts. |
 
 ## Working agreement

@@ -219,14 +219,16 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               {client.fullName}
             </p>
           </div>
-          <Button
-            nativeButton={false}
-            variant="outline"
-            size="sm"
-            render={<a href={getCoachAppUrl()} />}
-          >
-            Coach
-          </Button>
+          {isDemoClient ? (
+            <Button
+              nativeButton={false}
+              variant="outline"
+              size="sm"
+              render={<a href={getCoachAppUrl()} />}
+            >
+              Coach
+            </Button>
+          ) : null}
         </header>
 
         <main className="flex-1 overflow-y-auto pb-24 md:pb-8">
