@@ -17,7 +17,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@formfit/ui/card"
-import { type ProgressEntry, formatSessionDate } from "@formfit/shared/portal-data"
+import {
+  type ProgressEntry,
+  formatSessionDate,
+  sortProgressEntries,
+} from "@formfit/shared/portal-data"
 
 const CHART_GREEN = "#3f8f6b"
 const CHART_HEIGHT = 240
@@ -27,8 +31,8 @@ export function WeightChart({ entries }: { entries: ProgressEntry[] }) {
   const [width, setWidth] = useState(0)
 
   const data = useMemo(() => {
-    return [...entries]
-      .sort((a, b) => a.date.localeCompare(b.date))
+    return sortProgressEntries(entries)
+      .reverse()
       .map((entry) => ({
         date: entry.date,
         label: formatSessionDate(entry.date),
@@ -97,7 +101,6 @@ export function WeightChart({ entries }: { entries: ProgressEntry[] }) {
                 tickLine={false}
                 tick={{ fill: "#6b7280", fontSize: 12 }}
                 domain={["auto", "auto"]}
-                unit=" kg"
                 width={48}
               />
               <Tooltip

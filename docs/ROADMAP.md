@@ -16,7 +16,7 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 
 **Phase 1 — Coach app on real data: done.** Clients, the exercise and food libraries, workout and diet plans (with revisions and assignments) and the dashboard all read and write Supabase. Migrations through `20261203150000` are applied in production.
 
-**The gap now:** clients see their plans (2.1) and log workouts (2.2) and meals (2.3), but progress entries are only kept in the browser. That's the rest of Phase 2.
+**The gap now:** clients use the portal on real data end to end, but coaches only see that a workout or meal was logged, not the details, and don't see progress entries. That's 2.5, the last of Phase 2.
 
 ## Phase 1 — Coach app on real data (done)
 
@@ -34,9 +34,9 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 | # | Milestone | What "done" means |
 |---|---|---|
 | 2.1 | My plan | The client sees the workout and diet revisions they're assigned to. Done in #14. |
-| 2.2 | Workout logging | Starting or finishing a session writes `workout_sessions` and `exercise_set_logs`. Sets save as the client goes; an unfinished workout can be continued or discarded, and survives the coach editing the plan. Built; needs migration `20261228120000`. |
-| 2.3 | Meal logging | `meal_logs` and `meal_log_items` against the assigned diet, one log per meal per day in the client's own time zone. Built; needs migration `20261228130000`. |
-| 2.4 | Progress | Weight and measurements go in `progress_entries`, with a chart. |
+| 2.2 | Workout logging | Starting or finishing a session writes `workout_sessions` and `exercise_set_logs`. Sets save as the client goes; an unfinished workout can be continued or discarded, and survives the coach editing the plan. Done in #17. |
+| 2.3 | Meal logging | `meal_logs` and `meal_log_items` against the assigned diet, one log per meal per day in the client's own time zone. Done in #19. |
+| 2.4 | Progress | Weight and measurements go in `progress_entries`, with a chart. Entries made earlier on a device can be moved into the account. Built. |
 | 2.5 | Coach sees it | Client activity feeds the coach dashboard and the client detail sheet. |
 
 ## Phase 3 — Launch hardening
@@ -44,7 +44,7 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 - **Email:** custom SMTP is set up: Supabase sends through Resend as no-reply@rippedtags.com. Still to do: rewrite the default email templates (the first reset email landed in spam) and limit the Resend key to sending. Invites aren't emailed; coaches share the link.
 - **Security:** remove or rotate `COACH_ONBOARDING_SECRET` and run a review of the row-level security policies, including the Supabase security advisor.
 - **Sample data:** remove the mock data from production bundles. The demo portal stays development-only.
-- **Tests:** workout and meal logging are covered by unit, database and Playwright tests. Still to do: signup → invite → accept, and the coach's plan builders.
+- **Tests:** workout, meal and progress logging are covered by unit, database and Playwright tests. Still to do: signup → invite → accept, and the coach's plan builders.
 - **CI:** GitHub Actions builds both apps and runs every test on each PR. Still to do: add lint, once the demo portal's `set-state-in-effect` error is fixed.
 - **Monitoring:** error tracking (Sentry) and Vercel analytics.
 - **Domains:** done. The three apps run on rippedtags.com. When an origin changes, update the Supabase redirect list, the `NEXT_PUBLIC_*_APP_URL` variables in the Vercel coach and client projects, and `apps/landing/.env.production`.

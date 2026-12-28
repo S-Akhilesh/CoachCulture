@@ -5,8 +5,8 @@ import { Apple, Dumbbell, LineChart } from "lucide-react"
 
 import type { DietPlan } from "@formfit/shared/diet-plans-data"
 import {
+  type ProgressEntry,
   formatSessionDate,
-  getLatestProgressEntry,
 } from "@formfit/shared/portal-data"
 import type { WorkoutPlan } from "@formfit/shared/workouts-data"
 import { Button } from "@formfit/ui/button"
@@ -24,16 +24,17 @@ import { usePortal } from "@/components/portal-context"
 export function ClientHome({
   workoutPlan,
   dietPlan,
+  latestProgress,
 }: {
   workoutPlan: WorkoutPlan | null
   dietPlan: DietPlan | null
+  latestProgress: ProgressEntry | null
 }) {
-  const { client, clientId, progressEntries } = usePortal()
+  const { client, clientId } = usePortal()
   if (!client) return null
 
   const base = `/${clientId}`
   const firstName = client.fullName.split(" ")[0] || client.fullName
-  const latestProgress = getLatestProgressEntry(progressEntries)
 
   return (
     <div className="space-y-6">

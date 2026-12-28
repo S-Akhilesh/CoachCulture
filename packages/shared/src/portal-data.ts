@@ -122,7 +122,8 @@ export function todayDateString() {
 }
 
 export function formatSessionDate(iso: string) {
-  const date = new Date(iso)
+  // A bare date means that calendar day here, not midnight UTC.
+  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso}T00:00` : iso)
   if (Number.isNaN(date.getTime())) return iso
   return date.toLocaleDateString("en-US", {
     weekday: "short",
@@ -383,6 +384,47 @@ export function createEmptyProgressFormValues(
   }
 }
 
+/** The database keeps two decimals. */
+function roundMeasurement(value: number) {
+  return Math.round(value * 100) / 100
+}
+
+const MAX_MEASUREMENT = 500
+const MAX_PROGRESS_NOTES = 2000
+
+/** What's wrong with an entry, or null. `lastDay` is the latest date allowed. */
+export function validateProgressEntry(
+  entry: Pick<
+    ProgressEntry,
+    "date" | "weight" | "waist" | "chest" | "hips" | "notes"
+  >,
+  lastDay = todayDateString()
+): string | null {
+  const inRange = (value: unknown) =>
+    typeof value === "number" && value > 0 && value <= MAX_MEASUREMENT
+
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(entry.date) ||
+    Number.isNaN(Date.parse(entry.date)) ||
+    entry.date < "1900-01-01"
+  ) {
+    return "Enter a valid date."
+  }
+  if (entry.date > lastDay) return "The date can't be in the future."
+  if (!inRange(entry.weight)) {
+    return `Enter a body weight between 0 and ${MAX_MEASUREMENT} kg.`
+  }
+  for (const value of [entry.waist, entry.chest, entry.hips]) {
+    if (value !== null && !inRange(value)) {
+      return `Measurements must be between 0 and ${MAX_MEASUREMENT} cm.`
+    }
+  }
+  if (typeof entry.notes !== "string" || entry.notes.length > MAX_PROGRESS_NOTES) {
+    return `Notes can be up to ${MAX_PROGRESS_NOTES} characters.`
+  }
+  return null
+}
+
 export function createProgressEntry(
   clientId: string,
   values: ProgressFormValues
@@ -390,15 +432,15 @@ export function createProgressEntry(
   const parseOptional = (value: string) => {
     const trimmed = value.trim()
     if (!trimmed) return null
-    const parsed = Number(trimmed)
-    return Number.isFinite(parsed) ? parsed : null
+    const parsed = roundMeasurement(Number(trimmed))
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null
   }
 
   return {
     id: `pe-${crypto.randomUUID()}`,
     clientId,
     date: values.date || todayDateString(),
-    weight: Number(values.weight),
+    weight: roundMeasurement(Number(values.weight)),
     waist: parseOptional(values.waist),
     chest: parseOptional(values.chest),
     hips: parseOptional(values.hips),
@@ -421,9 +463,7 @@ export function getLatestProgressEntry(entries: ProgressEntry[]) {
 }
 
 export function getWeightTrend(entries: ProgressEntry[]) {
-  const chronological = [...entries].sort((a, b) =>
-    a.date.localeCompare(b.date)
-  )
+  const chronological = sortProgressEntries(entries).reverse()
   if (chronological.length < 2) return null
   const first = chronological[0]
   const last = chronological[chronological.length - 1]

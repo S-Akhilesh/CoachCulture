@@ -3,13 +3,17 @@ import { test } from "node:test"
 
 import type { DietPlan } from "@formfit/shared/diet-plans-data"
 import {
+  type ProgressEntry,
   type SavedMealLog,
   type WorkoutSession,
   getDailyMealLogNutrition,
+  formatSessionDate,
   getSessionProgress,
+  getWeightTrend,
   localDateString,
   mergeSavedMeals,
   parseTargetReps,
+  validateProgressEntry,
   wasDayCompletedToday,
 } from "@formfit/shared/portal-data"
 
@@ -112,4 +116,39 @@ test("a day is done today only when this client finished it today", () => {
     wasDayCompletedToday([session({ startedAt: yesterday, completedAt: yesterday })], "day", "me"),
     false
   )
+})
+
+const entry = (over: Partial<ProgressEntry> = {}): ProgressEntry => ({
+  id: "pe-1",
+  clientId: "me",
+  date: "2026-12-20",
+  weight: 72.5,
+  waist: null,
+  chest: null,
+  hips: null,
+  notes: "",
+  createdAt: "2026-12-20T08:00:00Z",
+  ...over,
+})
+
+test("a date without a time shows as that same day everywhere", () => {
+  assert.match(formatSessionDate("2026-12-20"), /Dec 20/)
+})
+
+test("progress entries are checked before saving", () => {
+  assert.equal(validateProgressEntry(entry(), "2026-12-28"), null)
+  assert.match(validateProgressEntry(entry({ date: "2026-12-29" }), "2026-12-28")!, /future/)
+  assert.match(validateProgressEntry(entry({ date: "soon" }), "2026-12-28")!, /valid date/)
+  assert.match(validateProgressEntry(entry({ weight: 0 }), "2026-12-28")!, /weight/)
+  assert.match(validateProgressEntry(entry({ weight: NaN }), "2026-12-28")!, /weight/)
+  assert.match(validateProgressEntry(entry({ waist: 900 }), "2026-12-28")!, /Measurements/)
+})
+
+test("the trend runs from the oldest to the newest entry, even within a day", () => {
+  const entries = [
+    entry({ weight: 70, createdAt: "2026-12-20T20:00:00Z" }),
+    entry({ weight: 74, createdAt: "2026-12-20T07:00:00Z" }),
+  ]
+  assert.equal(getWeightTrend(entries)?.delta, -4)
+  assert.equal(getWeightTrend(entries.slice(1)), null)
 })
