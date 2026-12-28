@@ -35,6 +35,7 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["github"]] : "list",
   use: {
     ...devices["Pixel 7"],
+    trace: "retain-on-failure",
     baseURL: "http://localhost:3001",
     channel: "chrome",
     screenshot: "only-on-failure",
