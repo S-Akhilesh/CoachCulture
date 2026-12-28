@@ -127,12 +127,12 @@ const benefits = [
 
 const faqs = [
   {
-    q: "What is FormFit?",
-    a: "FormFit is a coach-first fitness platform for managing clients, building workout and diet plans, assigning programs, and tracking progress in one place.",
+    q: "What is CoachCulture?",
+    a: "CoachCulture is a coach-first fitness platform for managing clients, building workout and diet plans, assigning programs, and tracking progress in one place.",
   },
   {
-    q: "Is FormFit designed for independent coaches?",
-    a: "Yes. FormFit is built around the independent coach workflow — your roster, your plans, and your clients’ day-to-day execution.",
+    q: "Is CoachCulture designed for independent coaches?",
+    a: "Yes. CoachCulture is built around the independent coach workflow — your roster, your plans, and your clients’ day-to-day execution.",
   },
   {
     q: "Can clients track their workouts?",
@@ -226,7 +226,7 @@ export function LandingPage({
                 Coaching shouldn&apos;t live in five tabs and a chat thread.
               </h2>
               <p className="mt-4 text-muted-foreground">
-                Independent coaches lose hours to administrative drag. FormFit
+                Independent coaches lose hours to administrative drag. CoachCulture
                 replaces the patchwork with one calm workspace.
               </p>
             </div>
@@ -263,7 +263,7 @@ export function LandingPage({
                 Built for coaches. Clear for clients.
               </h2>
               <p className="mt-4 text-muted-foreground">
-                Everything below ships in the FormFit coach studio and client
+                Everything below ships in the CoachCulture studio and client
                 portal today — no invented capabilities.
               </p>
             </div>
@@ -332,7 +332,7 @@ export function LandingPage({
                 The same studio your coaches and clients already open.
               </h2>
               <p className="mt-4 text-muted-foreground">
-                Previews mirror the real FormFit interfaces — dashboard, builders,
+                Previews mirror the real CoachCulture interfaces — dashboard, builders,
                 and the client portal — without fabricated dashboards.
               </p>
             </div>
@@ -436,7 +436,7 @@ export function LandingPage({
                 Pricing coming soon
               </h2>
               <p className="mt-4 text-muted-foreground">
-                FormFit is in active development. Billing is not live yet. Join
+                CoachCulture is in active development. Billing is not live yet. Join
                 as a coach to explore the product while we finalize plans.
               </p>
             </div>
@@ -596,7 +596,7 @@ export function LandingPage({
         </div>
         <div className="border-t border-border">
           <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground sm:px-6 lg:px-8">
-            © 2026 FormFit. All rights reserved.
+            © 2026 CoachCulture. All rights reserved.
           </p>
         </div>
       </footer>

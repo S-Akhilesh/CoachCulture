@@ -48,7 +48,7 @@ export function Sidebar({ open = false, onNavigate }: SidebarProps) {
             <Activity className="size-4" strokeWidth={2.5} />
           </div>
           <div className="leading-tight">
-            <p className="text-base font-semibold tracking-tight">FormFit</p>
+            <p className="text-base font-semibold tracking-tight">CoachCulture</p>
             <p className="text-xs text-muted-foreground">Coach Studio</p>
           </div>
         </div>

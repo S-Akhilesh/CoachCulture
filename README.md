@@ -1,6 +1,8 @@
-# FormFit
+# CoachCulture
 
-Monorepo for the FormFit fitness coaching platform.
+_Formerly FormFit. Internal names (`@formfit/*` packages, storage keys, database settings) keep the old name._
+
+Monorepo for the CoachCulture fitness coaching platform.
 
 ## Apps
 

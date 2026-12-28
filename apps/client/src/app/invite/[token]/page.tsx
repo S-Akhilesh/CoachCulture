@@ -78,7 +78,7 @@ export default async function AcceptInvitePage({
   return (
     <AuthShell
       title="Join your coach"
-      description="Create your FormFit client account to access your personalized program."
+      description="Create your CoachCulture client account to access your personalized program."
     >
       <AuthForm
         action={acceptClientInvitation}

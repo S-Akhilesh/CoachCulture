@@ -16,9 +16,9 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "FormFit | Client Portal",
+  title: "CoachCulture | Client Portal",
   description:
-    "FormFit Client Portal — view your workouts, diet plan, and progress.",
+    "CoachCulture Client Portal — view your workouts, diet plan, and progress.",
 }
 
 export default function RootLayout({

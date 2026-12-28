@@ -17,7 +17,7 @@ export function AuthShell({
           <div className="mb-4 flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
             <Activity className="size-5" strokeWidth={2.5} />
           </div>
-          <p className="text-sm font-medium tracking-wide text-primary">FormFit</p>
+          <p className="text-sm font-medium tracking-wide text-primary">CoachCulture</p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight">{title}</h1>
           <p className="mt-2 max-w-sm text-sm text-muted-foreground">{description}</p>
         </div>

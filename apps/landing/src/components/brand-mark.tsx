@@ -14,7 +14,7 @@ export function BrandMark({
         <Activity className="size-4" strokeWidth={2.5} aria-hidden />
       </span>
       {showWordmark ? (
-        <span className="text-base font-semibold tracking-tight">FormFit</span>
+        <span className="text-base font-semibold tracking-tight">CoachCulture</span>
       ) : null}
     </span>
   )

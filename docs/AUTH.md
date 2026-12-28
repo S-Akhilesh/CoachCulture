@@ -1,4 +1,4 @@
-# FormFit authentication & onboarding
+# CoachCulture authentication & onboarding
 
 Auth-only implementation. Mock/localStorage business data is unchanged.
 

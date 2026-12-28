@@ -16,9 +16,9 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "FormFit | Coach Dashboard",
+  title: "CoachCulture | Coach Dashboard",
   description:
-    "FormFit helps personal trainers manage clients, workouts, diet plans, and progress in one place.",
+    "CoachCulture helps personal trainers manage clients, workouts, diet plans, and progress in one place.",
 }
 
 export default function RootLayout({
