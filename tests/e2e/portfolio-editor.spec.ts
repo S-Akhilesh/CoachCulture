@@ -113,3 +113,17 @@ test("a username belongs to one coach", async ({ page, studio, browser }) => {
   await theirs.getByRole("button", { name: "Save draft" }).click()
   await expect(theirs.getByText("That username is taken.")).toBeVisible()
 })
+
+test("only the form scrolls, not the whole app", async ({ page, studio }) => {
+  await signIn(page, studio.coach, coachApp)
+  await page.goto(`${coachApp}/portfolio`)
+  await page.getByText("Don't show").click()
+  await page.getByLabel("Add photos").focus()
+  await expect(page.getByRole("heading", { level: 1, name: "Portfolio" })).toBeInViewport()
+  const size = await page.evaluate(() => ({
+    page: document.documentElement.scrollHeight,
+    window: window.innerHeight,
+    scrolled: window.scrollY,
+  }))
+  expect(size).toEqual({ page: size.window, window: size.window, scrolled: 0 })
+})
