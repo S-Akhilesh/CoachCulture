@@ -46,11 +46,6 @@ function getSiteOrigin() {
   )
 }
 
-function getCoachOnboardingSecret(): string | null {
-  const secret = process.env.COACH_ONBOARDING_SECRET?.trim()
-  return secret || null
-}
-
 export async function signUpCoach(
   _prev: AuthActionState,
   formData: FormData
@@ -59,7 +54,6 @@ export async function signUpCoach(
   const email = String(formData.get("email") ?? "").trim().toLowerCase()
   const password = String(formData.get("password") ?? "")
   const confirmPassword = String(formData.get("confirmPassword") ?? "")
-  const onboardingSecret = String(formData.get("onboardingSecret") ?? "").trim()
   const clientKey = await getRequestClientKey()
 
   const rate = await enforceRateLimit({
@@ -78,21 +72,6 @@ export async function signUpCoach(
 
   if (password !== confirmPassword) {
     return { error: "Passwords do not match." }
-  }
-
-  const expectedSecret = getCoachOnboardingSecret()
-  if (!expectedSecret) {
-    return {
-      error:
-        "Coach self-registration is disabled. An administrator must bootstrap the first coach account.",
-    }
-  }
-
-  if (onboardingSecret !== expectedSecret) {
-    return {
-      error:
-        "That onboarding secret isn't right. Check it with whoever gave it to you.",
-    }
   }
 
   const mustConfirm = requireEmailConfirmation()

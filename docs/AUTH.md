@@ -26,7 +26,6 @@ Copy each app’s `.env.example` into `.env.local`.
 | `NEXT_PUBLIC_COACH_APP_URL` | both | Coach origin (redirects, emails) |
 | `NEXT_PUBLIC_CLIENT_APP_URL` | both | Client origin (invites, emails) |
 | `SUPABASE_SERVICE_ROLE_KEY` | both (server) | Trusted provisioning + invitations + rate limits |
-| `COACH_ONBOARDING_SECRET` | coach only | Authorizes coach self-registration |
 | `AUTH_REQUIRE_EMAIL_CONFIRMATION` | both (optional) | `true`/`false` override. Default: required in production, optional in development |
 
 Never prefix secrets with `NEXT_PUBLIC_`. Never commit real secret values.
@@ -126,20 +125,11 @@ npm run supabase:types
 
 Until applied: development allows requests with a warning; production fails closed on auth actions that need the table.
 
-## Coach onboarding secret
+## Coach sign-up
 
-**Read only in:** `apps/coach/src/lib/auth-actions.ts` (`signUpCoach`) via `process.env.COACH_ONBOARDING_SECRET`.
+Open to anyone at `/signup` on the coach app (`signUpCoach` in `apps/coach/src/lib/auth-actions.ts`). In production a new coach has to confirm their email before signing in, and sign-ups are limited to 5 an hour per email and per address. Clients can't use it: they join through an invitation.
 
-Server-only. Missing → self-registration disabled. Invalid → `"Invalid onboarding secret."` Never log the value.
-
-### Rotation procedure
-
-1. Generate a new secret: `openssl rand -base64 32`
-2. Update the deployment/env store for the coach app only (not client).
-3. Redeploy / restart the coach app so the new value is loaded.
-4. Communicate the new secret out-of-band to authorized operators.
-5. Invalidate the previous secret by overwriting it (no dual-key window unless you intentionally keep the old value until restart completes).
-6. Prefer removing the secret after bootstrap and using manual `admin_set_user_role` for additional coaches.
+The plan is to replace this with Google login or another safer check before a public launch.
 
 ## Client invitation flow
 
@@ -182,8 +172,8 @@ Also rely on Supabase Auth’s built-in abuse protections.
 
 ## Testing checklist
 
-1. Coach signup with valid secret → coach role → dashboard (or verify-email message in production mode)
-2. Coach signup with bad/missing secret → rejected
+1. Coach signup → coach role → dashboard (or verify-email message in production mode)
+2. Coach sign-in before confirming the email → rejected in production mode
 3. Email verification / callback
 4. Coach login success; client account rejected on coach portal
 5. Invite create → accept → client dashboard
@@ -200,7 +190,7 @@ Also rely on Supabase Auth’s built-in abuse protections.
 ## Remaining security concerns
 
 - Apply `auth_rate_limits` before production traffic.
-- Rotate/remove `COACH_ONBOARDING_SECRET` after bootstrap.
+- Coach sign-up is open to anyone who can confirm an email address.
 - Invite URLs are bearer tokens — HTTPS only in production.
 - Configure Auth redirect allowlist for every deployed origin.
 - End-to-end email delivery must be verified with a real inbox before claiming production readiness.

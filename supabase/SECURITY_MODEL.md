@@ -14,7 +14,7 @@ This document describes the hardened schema in `supabase/migrations/`. Migration
 
 **Where service_role runs:** Next.js **server** actions/routes (env `SUPABASE_SERVICE_ROLE_KEY`, never `NEXT_PUBLIC_`), a trusted Edge Function, CI job, or admin script. Browser bundles must never import `@formfit/shared/supabase/admin`.
 
-**Coach bootstrap:** Prefer promoting the first coach manually via `admin_set_user_role`. Controlled self-registration uses server-validated `COACH_ONBOARDING_SECRET` (see `docs/AUTH.md`). Leaving the secret unset disables `/signup` promotion.
+**Coach sign-up:** Anyone who can confirm an email address can become a coach through `/signup`, which promotes the account on the server with `admin_set_user_role` (see `docs/AUTH.md`). So treat a coach as an untrusted user: the policies must keep each coach to their own clients and plans.
 
 **Client invitation:**
 
