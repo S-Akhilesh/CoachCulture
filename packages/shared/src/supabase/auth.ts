@@ -1,3 +1,5 @@
+import { cache } from "react"
+
 import { hasSupabasePublicConfig } from "./env"
 import { createClient as createServerClient } from "./server"
 import type { Database } from "./types"
@@ -23,8 +25,25 @@ export class AuthError extends Error {
   }
 }
 
+/**
+ * Who is signed in, for showing pages. Verifies the token's signature here
+ * instead of asking the auth server, so a session ended elsewhere can last
+ * until its token expires, as it does for the database's own access rules.
+ */
 export async function getAuthUser(): Promise<AuthUser | null> {
   // Allow prerender/CI builds without env; treat as signed out.
+  if (!hasSupabasePublicConfig()) return null
+
+  const supabase = await createServerClient()
+  const { data, error } = await supabase.auth.getClaims()
+
+  if (error || !data) return null
+
+  return { id: data.claims.sub, email: data.claims.email }
+}
+
+/** Who is signed in, confirmed by the auth server. For anything that changes data. */
+async function getConfirmedUser(): Promise<AuthUser | null> {
   if (!hasSupabasePublicConfig()) return null
 
   const supabase = await createServerClient()
@@ -53,8 +72,14 @@ export async function getProfile(userId: string): Promise<Profile | null> {
   return data
 }
 
-export async function getAuthenticatedProfile(): Promise<AuthenticatedProfile | null> {
-  const user = await getAuthUser()
+/** Layout and page render in the same request, so they share one lookup. */
+export const getAuthenticatedProfile = cache(
+  async (): Promise<AuthenticatedProfile | null> => withProfile(await getAuthUser())
+)
+
+async function withProfile(
+  user: AuthUser | null
+): Promise<AuthenticatedProfile | null> {
   if (!user) return null
 
   const profile = await getProfile(user.id)
@@ -64,7 +89,7 @@ export async function getAuthenticatedProfile(): Promise<AuthenticatedProfile | 
 }
 
 export async function requireAuthenticatedProfile(): Promise<AuthenticatedProfile> {
-  const session = await getAuthenticatedProfile()
+  const session = await withProfile(await getConfirmedUser())
   if (!session) {
     throw new AuthError("Authentication required")
   }
