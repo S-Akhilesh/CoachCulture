@@ -39,13 +39,6 @@ export default function CoachSignupPage() {
             type: "password",
             autoComplete: "new-password",
           },
-          {
-            name: "onboardingSecret",
-            label: "Onboarding secret",
-            type: "password",
-            autoComplete: "off",
-            placeholder: "Provided by your administrator",
-          },
         ]}
         footer={
           <p className="text-center">

@@ -40,7 +40,6 @@ Each app needs credentials in `.env.local` (see each app’s `.env.example`). Au
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 SUPABASE_SERVICE_ROLE_KEY=   # server only
-COACH_ONBOARDING_SECRET=     # coach app only; optional
 ```
 
 Verify client initialization (no table queries):

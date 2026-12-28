@@ -42,7 +42,7 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 ## Phase 3 — Launch hardening
 
 - **Email:** custom SMTP is set up: Supabase sends through Resend as no-reply@rippedtags.com. Still to do: rewrite the default email templates (the first reset email landed in spam) and limit the Resend key to sending. Invites aren't emailed; coaches share the link.
-- **Security:** remove or rotate `COACH_ONBOARDING_SECRET` and run a review of the row-level security policies, including the Supabase security advisor.
+- **Security:** coach sign-up is open to anyone with a confirmed email, so move it to Google login or approval. Run a review of the row-level security policies, including the Supabase security advisor.
 - **Sample data:** remove the mock data from production bundles. The demo portal stays development-only.
 - **Tests:** workout, meal and progress logging are covered by unit, database and Playwright tests. Still to do: signup → invite → accept, and the coach's plan builders.
 - **CI:** GitHub Actions builds both apps and runs every test on each PR. Still to do: add lint, once the demo portal's `set-state-in-effect` error is fixed.
