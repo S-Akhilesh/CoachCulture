@@ -85,9 +85,11 @@ test("a failed save keeps the form and adds the entry once", async ({ page, stud
 })
 
 test("entries left on the device can be moved to the account", async ({ page, studio }) => {
-  await openProgress(page, studio)
-  await page.evaluate(
-    ({ key, clientId }) =>
+  // In place before the app first loads, as it is for a returning client.
+  await page.addInitScript(
+    ({ key, clientId }) => {
+      if (location.protocol === "about:" || sessionStorage.getItem("seeded")) return
+      sessionStorage.setItem("seeded", "yes")
       localStorage.setItem(
         key,
         JSON.stringify([
@@ -103,10 +105,11 @@ test("entries left on the device can be moved to the account", async ({ page, st
             createdAt: "2026-02-01T08:00:00Z",
           },
         ])
-      ),
+      )
+    },
     { key: PROGRESS_ENTRIES_STORAGE_KEY, clientId: studio.client.id }
   )
-  await page.reload()
+  await openProgress(page, studio)
   await page.getByRole("button", { name: "Save to my account" }).click()
   await expect(page.getByText("From before")).toBeVisible()
   await expect(page.getByText("saved only on this device")).toBeHidden()
