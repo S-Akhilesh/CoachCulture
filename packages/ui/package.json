@@ -23,7 +23,8 @@
     "./sonner": "./src/components/ui/sonner.tsx",
     "./table": "./src/components/ui/table.tsx",
     "./tabs": "./src/components/ui/tabs.tsx",
-    "./textarea": "./src/components/ui/textarea.tsx"
+    "./textarea": "./src/components/ui/textarea.tsx",
+    "./weight-chart": "./src/components/ui/weight-chart.tsx"
   },
   "peerDependencies": {
     "react": "^19",
@@ -35,6 +36,7 @@
     "@base-ui/react": "*",
     "next-themes": "*",
     "sonner": "*",
+    "recharts": "^3",
     "shadcn": "*"
   },
   "dependencies": {

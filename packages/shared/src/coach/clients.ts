@@ -10,7 +10,24 @@ import { createClient } from "../supabase/server"
  */
 
 export async function listCoachClients(coachId: string): Promise<Client[]> {
+  return fetchClients(coachId)
+}
+
+/** One of the coach's clients, or null if they aren't on the roster. */
+export async function getCoachClient(
+  coachId: string,
+  clientId: string
+): Promise<Client | null> {
+  const [client] = await fetchClients(coachId, clientId)
+  return client ?? null
+}
+
+async function fetchClients(
+  coachId: string,
+  clientId?: string
+): Promise<Client[]> {
   const supabase = await createClient()
+  const only = clientId ? { client_id: clientId } : {}
 
   const [relationships, workouts, diets] = await Promise.all([
     supabase
@@ -18,18 +35,16 @@ export async function listCoachClients(coachId: string): Promise<Client[]> {
       .select(
         "client_id, status, fitness_goal, start_date, created_at, private:coach_client_notes(notes), client:profiles!coach_clients_client_id_fkey(full_name, email, phone)"
       )
-      .eq("coach_id", coachId)
+      .match({ coach_id: coachId, ...only })
       .order("created_at", { ascending: false }),
     supabase
       .from("workout_assignments")
       .select("client_id, plan:workout_plans!workout_assignments_workout_plan_id_fkey(name)")
-      .eq("coach_id", coachId)
-      .eq("status", "active"),
+      .match({ coach_id: coachId, status: "active", ...only }),
     supabase
       .from("diet_assignments")
       .select("client_id, plan:diet_plans!diet_assignments_diet_plan_id_fkey(name)")
-      .eq("coach_id", coachId)
-      .eq("status", "active"),
+      .match({ coach_id: coachId, status: "active", ...only }),
   ])
 
   if (relationships.error) throw new Error(relationships.error.message)

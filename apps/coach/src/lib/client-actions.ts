@@ -73,6 +73,7 @@ export async function updateClientDetails(
   }
 
   revalidatePath("/clients")
+  revalidatePath(`/clients/${clientId}`)
   revalidatePath("/")
   return { ok: true }
 }

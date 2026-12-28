@@ -16,7 +16,7 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 
 **Phase 1 — Coach app on real data: done.** Clients, the exercise and food libraries, workout and diet plans (with revisions and assignments) and the dashboard all read and write Supabase. Migrations through `20261203150000` are applied in production.
 
-**The gap now:** clients use the portal on real data end to end, but coaches only see that a workout or meal was logged, not the details, and don't see progress entries. That's 2.5, the last of Phase 2.
+**Phase 2 — Client portal on real data: built.** Clients log workouts, meals and progress, and coaches see all of it on each client's page. Next is Phase 3.
 
 ## Phase 1 — Coach app on real data (done)
 
@@ -28,7 +28,7 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 | 1.4 | Workout plans | Create, edit and delete plans with days and exercises. Saving writes a revision, and assigning pins each client to a revision (`workout_assignments`). Done in #11. |
 | 1.5 | Diet plans | Same as workouts, using the `diet_*` tables. Done in #12. |
 | 1.6 | Dashboard | KPI cards, "needs attention", recent activity and the chart are computed from real rows, with honest empty states for a new coach. Done in #13. |
-| 1.7 | Custom library | Coaches add their own exercises (with any category) and foods (macros and micronutrients) from the pickers. Items belong to the coach: only they and their clients see them, and the shared library stays read-only. Built; needs migration `20261228140000`. |
+| 1.7 | Custom library | Coaches add their own exercises (with any category) and foods (macros and micronutrients) from the pickers. Items belong to the coach: only they and their clients see them, and the shared library stays read-only. Done in #23. |
 
 ## Phase 2 — Client portal on real data
 
@@ -37,13 +37,13 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 | 2.1 | My plan | The client sees the workout and diet revisions they're assigned to. Done in #14. |
 | 2.2 | Workout logging | Starting or finishing a session writes `workout_sessions` and `exercise_set_logs`. Sets save as the client goes; an unfinished workout can be continued or discarded, and survives the coach editing the plan. Done in #17. |
 | 2.3 | Meal logging | `meal_logs` and `meal_log_items` against the assigned diet, one log per meal per day in the client's own time zone. Done in #19. |
-| 2.4 | Progress | Weight and measurements go in `progress_entries`, with a chart. Entries made earlier on a device can be moved into the account. Built. |
-| 2.5 | Coach sees it | Client activity feeds the coach dashboard and the client detail sheet. |
+| 2.4 | Progress | Weight and measurements go in `progress_entries`, with a chart. Entries made earlier on a device can be moved into the account. Done in #20. |
+| 2.5 | Coach sees it | Each client has a page with their logged sets, meals against the calorie target, and weight chart. Weight entries also show in the dashboard's activity. Built. |
 
 ## Phase 3 — Launch hardening
 
 - **Email:** custom SMTP is set up: Supabase sends through Resend as no-reply@rippedtags.com. Still to do: rewrite the default email templates (the first reset email landed in spam) and limit the Resend key to sending. Invites aren't emailed; coaches share the link.
-- **Security:** coach sign-up is open to anyone with a confirmed email, so move it to Google login or approval. Run a review of the row-level security policies, including the Supabase security advisor.
+- **Security:** coach sign-up is open to anyone with a confirmed email, so move it to Google login or approval. Run a review of the row-level security policies, including the Supabase security advisor. One to settle there: a coach who once assigned a plan can still read that client's new entries through the API after the client moves to another coach.
 - **Sample data:** remove the mock data from production bundles. The demo portal stays development-only.
 - **Tests:** workout, meal and progress logging are covered by unit, database and Playwright tests. Still to do: signup → invite → accept, and the coach's plan builders.
 - **CI:** GitHub Actions builds both apps and runs every test on each PR. Still to do: add lint, once the demo portal's `set-state-in-effect` error is fixed.

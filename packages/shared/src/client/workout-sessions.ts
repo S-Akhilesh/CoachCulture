@@ -16,7 +16,13 @@ import { createClient } from "../supabase/server"
 /** How many workouts the history page goes back. */
 const HISTORY_LIMIT = 100
 
-type SessionFilter = { sessionId?: string; openDayId?: string }
+type SessionFilter = {
+  sessionId?: string
+  openDayId?: string
+  /** Only workouts from plans this coach assigned. */
+  coachId?: string
+  limit?: number
+}
 
 async function fetchSessions(clientId: string, filter: SessionFilter = {}) {
   const supabase = await createClient()
@@ -25,6 +31,7 @@ async function fetchSessions(clientId: string, filter: SessionFilter = {}) {
     .select(
       `
       id, client_id, status, started_at, completed_at, notes,
+      assignment:workout_assignments!inner ( coach_id ),
       day:workout_revision_days!inner (
         id, day_name, focus,
         revision:workout_plan_revisions!inner ( workout_plan_id, name ),
@@ -41,6 +48,7 @@ async function fetchSessions(clientId: string, filter: SessionFilter = {}) {
     .eq("client_id", clientId)
     .neq("status", "abandoned")
 
+  if (filter.coachId) query = query.eq("assignment.coach_id", filter.coachId)
   if (filter.sessionId) query = query.eq("id", filter.sessionId)
   if (filter.openDayId) {
     query = query
@@ -50,7 +58,7 @@ async function fetchSessions(clientId: string, filter: SessionFilter = {}) {
 
   const { data, error } = await query
     .order("started_at", { ascending: false })
-    .limit(HISTORY_LIMIT)
+    .limit(filter.limit ?? HISTORY_LIMIT)
 
   if (error) throw new Error(error.message)
   return data
@@ -118,9 +126,10 @@ function toWorkoutSession(row: SessionRow): WorkoutSession {
 
 /** Finished and unfinished workouts, newest first. Discarded ones are left out. */
 export async function getWorkoutSessions(
-  clientId: string
+  clientId: string,
+  filter: Pick<SessionFilter, "coachId" | "limit"> = {}
 ): Promise<WorkoutSession[]> {
-  return (await fetchSessions(clientId)).map(toWorkoutSession)
+  return (await fetchSessions(clientId, filter)).map(toWorkoutSession)
 }
 
 export async function getWorkoutSession(

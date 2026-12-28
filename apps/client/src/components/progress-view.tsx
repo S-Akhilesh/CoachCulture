@@ -5,7 +5,6 @@ import { LineChart, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { usePortal } from "@/components/portal-context"
-import { WeightChart } from "@/components/weight-chart"
 import type { LogActionResult } from "@/lib/log-action-utils"
 import { deleteProgressEntry, saveProgressEntries } from "@/lib/progress-actions"
 import { useToday } from "@/lib/use-today"
@@ -13,6 +12,7 @@ import { Button } from "@formfit/ui/button"
 import { Input } from "@formfit/ui/input"
 import { Label } from "@formfit/ui/label"
 import { Textarea } from "@formfit/ui/textarea"
+import { WeightChart } from "@formfit/ui/weight-chart"
 import {
   Card,
   CardContent,
@@ -25,6 +25,7 @@ import {
   createProgressEntry,
   formatSessionDate,
   getLatestProgressEntry,
+  getWeightPoints,
   getWeightTrend,
   validateProgressEntry,
   type ProgressEntry,
@@ -226,7 +227,7 @@ function ProgressLog({
         </Card>
       </div>
 
-      <WeightChart entries={progressEntries} />
+      <WeightChart points={getWeightPoints(progressEntries)} />
 
       <Card id="add" className="shadow-none">
         <CardHeader className="border-b">
