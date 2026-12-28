@@ -12,7 +12,7 @@ export const instant = false
 export default async function VerifyPage() {
   const state = await getAdminState()
   if (state.step === "password") redirect("/login")
-  if (state.step === "done") redirect("/coaches")
+  if (state.step === "done") redirect("/")
 
   const supabase = await createClient()
   const { data, error } = await supabase.auth.mfa.listFactors()

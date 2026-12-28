@@ -56,6 +56,8 @@ http://localhost:3001/auth/callback
 http://localhost:3001/auth/update-password
 ```
 
+The local Supabase in `supabase/config.toml` allows every path on both ports instead.
+
 Do **not** use broad wildcards like `http://localhost:3001/invite/**` for Auth redirects. Invitation acceptance is an app route that does not rely on Supabase Auth redirect allowlisting for the invite token path.
 
 ### Production
@@ -100,6 +102,14 @@ Apply `20261229120000_admin_and_coach_approval.sql` **before** deploying the app
 ## Admin portal
 
 Signing in takes a password and a code from an authenticator app. The database checks both (`is_admin()` needs `aal2`), so a password alone opens nothing, in the app or through the API. The app works through `admin_*` database functions with the admin's own session; its service-role key is only for limiting sign-in attempts. Each change and its `admin_actions` log entry are saved together, and the log can't be edited.
+
+**What admins see.** Names, emails, who coaches whom, and when someone joined or last used the app. Never notes, goals, logs or measurements.
+
+**Moving a client.** The client keeps their goal, history and progress, and the new coach can see their progress. Their current plans are cancelled, and the old coach's private notes are deleted. A coach can only read a client's history while the client is theirs, active or not.
+
+**Password help.** Admins send a reset link and never see or choose a password. The link carries its own session in the part after `#`, because the usual kind only opens in the browser that asked for it. `/auth/update-password` turns it into a session, replaces whoever was signed in there, and shows whose account it is. The admin app needs `NEXT_PUBLIC_COACH_APP_URL` and `NEXT_PUBLIC_CLIENT_APP_URL` for this.
+
+Apply `20261230120000_admin_clients_and_invitations.sql` **before** deploying the admin app.
 
 **Add an admin.** There is no sign-up page. The person needs an account with a confirmed email; then run this in the Supabase SQL editor:
 

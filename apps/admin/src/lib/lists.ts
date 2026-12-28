@@ -24,3 +24,6 @@ const formatMinute = format({
   minute: "2-digit",
 })
 export const formatTime = (iso: string) => `${formatMinute(iso)} IST`
+
+export const countOf = (count: number, one: string, many = `${one}s`) =>
+  `${count} ${count === 1 ? one : many}`

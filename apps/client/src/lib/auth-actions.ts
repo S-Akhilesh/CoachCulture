@@ -170,6 +170,25 @@ export async function requestPasswordReset(
   }
 }
 
+/** Signs in with the session from an admin's reset link. Returns whose it is. */
+export async function openResetLink(
+  accessToken: string,
+  refreshToken: string
+): Promise<string | null> {
+  if (typeof accessToken !== "string" || typeof refreshToken !== "string") return null
+
+  const supabase = await createClient()
+  const { data, error } = await supabase.auth.setSession({
+    access_token: accessToken,
+    refresh_token: refreshToken,
+  })
+  if (error) {
+    reportAuthFailure("open reset link", error)
+    return null
+  }
+  return data.user?.email ?? null
+}
+
 export async function updatePassword(
   _prev: AuthActionState,
   formData: FormData
