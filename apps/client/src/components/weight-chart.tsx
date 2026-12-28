@@ -101,7 +101,6 @@ export function WeightChart({ entries }: { entries: ProgressEntry[] }) {
                 tickLine={false}
                 tick={{ fill: "#6b7280", fontSize: 12 }}
                 domain={["auto", "auto"]}
-                unit=" kg"
                 width={48}
               />
               <Tooltip
