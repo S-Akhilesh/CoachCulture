@@ -17,9 +17,9 @@ const env = {
 }
 
 // Never reuse a running server: it could be connected to the live database.
-const app = (name: string, port: number) => ({
+const app = (name: string, port: number, path = "/login") => ({
   command: `npm run build --workspace=@formfit/${name} && npm run start --workspace=@formfit/${name}`,
-  url: `http://localhost:${port}/login`,
+  url: `http://localhost:${port}${path}`,
   env,
   reuseExistingServer: false,
   timeout: 180_000,
@@ -39,5 +39,5 @@ export default defineConfig({
     channel: "chrome",
     screenshot: "only-on-failure",
   },
-  webServer: [app("coach", 3000), app("client", 3001), app("admin", 3003)],
+  webServer: [app("coach", 3000), app("client", 3001), app("landing", 3002, "/"), app("admin", 3003)],
 })

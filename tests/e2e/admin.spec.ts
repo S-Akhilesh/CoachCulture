@@ -280,3 +280,25 @@ for (const kind of ["coach", "client"] as const) {
     await signIn(again, other, app)
   })
 }
+
+test("an admin hides a coach's page and shows it again", async ({ page, studio, request }) => {
+  const url = `${coachApp}/api/portfolio/${await studio.savePortfolio()}`
+  await setUpAdmin(page, studio)
+
+  const row = await search(page, "/portfolios", "Search portfolios", studio.coach.email)
+  await row.getByRole("button", { name: /^Hide/ }).click()
+  await page.getByLabel("Reason").fill("Fake certificate")
+  await page.getByRole("dialog").getByRole("button", { name: "Hide page" }).click()
+  await expect(page.getByText("No portfolios here match")).toBeVisible()
+  expect((await request.get(url)).status()).toBe(404)
+
+  // Publishing again doesn't undo it.
+  await studio.savePortfolio()
+  expect((await request.get(url)).status()).toBe(404)
+
+  const hidden = await search(page, "/portfolios?state=hidden", "Search portfolios", studio.coach.email)
+  await hidden.getByRole("button", { name: /^Show again/ }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "Show page" }).click()
+  await expect(page.getByText("No portfolios here match")).toBeVisible()
+  expect((await request.get(url)).status()).toBe(200)
+})

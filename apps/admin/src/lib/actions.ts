@@ -142,3 +142,26 @@ export async function sendPasswordReset(userId: string): Promise<Result> {
   }
   return { ok: true }
 }
+
+export async function setPortfolioHidden(
+  coachId: string,
+  hidden: boolean,
+  reason: string
+): Promise<Result> {
+  if (!isId(coachId) || typeof hidden !== "boolean") return STALE
+  const note = cleanReason(reason)
+  if (note === null) return { ok: false, error: "Keep the reason under 500 characters." }
+
+  const supabase = await createClient()
+  const { error } = await supabase.rpc("admin_set_portfolio_hidden", {
+    p_coach_id: coachId,
+    p_hidden: hidden,
+    p_reason: note,
+  })
+  if (error) {
+    return adminError("hide portfolio", error, "This page has already changed. Refresh the list.")
+  }
+
+  revalidatePath("/", "layout")
+  return { ok: true }
+}

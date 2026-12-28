@@ -1,0 +1,69 @@
+import { expect, test } from "./fixtures"
+
+const site = "http://localhost:3002"
+
+test("visitors see a published page, and nothing private", async ({ page, studio }) => {
+  const username = await studio.savePortfolio({
+    bio: "Ten years on the gym floor.",
+    city: "Bengaluru",
+    training: "both",
+    yearsExperience: 10,
+    whatsapp: "919876543210",
+    specialities: ["Fat loss"],
+    certifications: [{ name: "Personal Trainer", issuer: "ACE", year: "2016" }],
+    services: [{ name: "Online coaching", description: "Weekly check-ins", price: "₹5,000" }],
+    faqs: [{ question: "Do I need a gym?", answer: "No, a mat is enough." }],
+  })
+
+  const response = await page.goto(`${site}/${username}`)
+  expect(response!.status()).toBe(200)
+  await expect(page).toHaveTitle("Asha Rao | CoachCulture")
+  await expect(page.getByRole("heading", { level: 1, name: "Asha Rao" })).toBeVisible()
+  await expect(page.getByText("10 years of experience")).toBeVisible()
+  await expect(page.getByText("ACE, 2016")).toBeVisible()
+  await expect(page.getByText("No, a mat is enough.")).toBeHidden()
+  await page.getByText("Do I need a gym?").click()
+  await expect(page.getByText("No, a mat is enough.")).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Photos" })).toHaveCount(0)
+
+  // In the first response, where apps that preview links look for it.
+  const html = await response!.text()
+  expect(html).toContain('property="og:title" content="Asha Rao"')
+  expect(html).not.toContain(studio.coach.email)
+  expect(html).not.toContain(studio.client.id)
+})
+
+test("old links and capitals lead to the page", async ({ page, studio }) => {
+  const old = await studio.savePortfolio()
+  const now = await studio.savePortfolio({ username: `new-${studio.coach.id.slice(0, 8)}` })
+  for (const path of [old, now.toUpperCase()]) {
+    await page.goto(`${site}/${path}`)
+    await expect(page).toHaveURL(`${site}/${now}`)
+    await expect(page.getByRole("heading", { level: 1, name: "Asha Rao" })).toBeVisible()
+  }
+})
+
+test("a page that isn't public can't be seen", async ({ page, studio }) => {
+  const username = await studio.savePortfolio()
+  const seen = async (path: string) => {
+    await page.goto(`${site}/${path}`)
+    const heading = page.getByRole("heading", { level: 1 })
+    await expect(heading).toHaveText(/Asha Rao|This page isn't available/)
+    return (await heading.textContent()) === "Asha Rao"
+  }
+  expect(await seen(username)).toBe(true)
+  expect(await seen("nobody-here")).toBe(false)
+  await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached()
+  expect(await seen("a%2Fb")).toBe(false)
+
+  await studio.setCoachStatus(studio.coach.id, "suspended")
+  expect(await seen(username)).toBe(false)
+  await studio.setCoachStatus(studio.coach.id, "approved")
+  expect(await seen(username)).toBe(true)
+  await studio.savePortfolio({}, false)
+  expect(await seen(username)).toBe(false)
+  expect(await page.content()).not.toContain("Asha Rao")
+
+  await page.goto(site)
+  await expect(page).toHaveTitle(/Coaching business/)
+})
