@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
+import { connection } from "next/server"
 
 import { getSupabasePublicConfig } from "./env"
 import type { Database } from "./types"
@@ -14,6 +15,8 @@ import type { Database } from "./types"
 export async function createClient() {
   const { url, publishableKey } = getSupabasePublicConfig()
   const cookieStore = await cookies()
+  // Supabase checks the clock, which Next.js only allows once there is a request.
+  await connection()
 
   return createServerClient<Database>(url, publishableKey, {
     cookies: {

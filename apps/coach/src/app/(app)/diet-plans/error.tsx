@@ -3,6 +3,7 @@
 import { useEffect } from "react"
 import { AlertTriangle } from "lucide-react"
 
+import { reportBrowserError } from "@formfit/shared/monitoring/browser"
 import { Button } from "@formfit/ui/button"
 
 export default function DietPlansError({
@@ -14,6 +15,7 @@ export default function DietPlansError({
 }) {
   useEffect(() => {
     console.error(error)
+    reportBrowserError(error)
   }, [error])
 
   return (

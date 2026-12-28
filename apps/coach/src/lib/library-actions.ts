@@ -8,6 +8,7 @@ import {
   parseExerciseInput,
   parseFoodInput,
 } from "@formfit/shared/library-items"
+import { reportError } from "@formfit/shared/monitoring/server"
 import { createClient } from "@formfit/shared/supabase/server"
 
 import {
@@ -40,7 +41,7 @@ function failed(kind: Kind, error: { code?: string; message: string }) {
       error: `This ${kind} is used in a plan or a client's history, so it can't be deleted.`,
     }
   }
-  console.error("[library-actions]", error.message)
+  reportError("save library item", error)
   return { ok: false as const, error: "Something went wrong saving your changes. Try again." }
 }
 

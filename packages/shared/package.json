@@ -23,6 +23,8 @@
     "./demo-mode": "./src/demo-mode.ts"
   },
   "dependencies": {
+    "@sentry/browser": "^11.29.0",
+    "@sentry/core": "^11.29.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
     "server-only": "^0.0.1"

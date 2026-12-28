@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 
+import { reportError } from "@formfit/shared/monitoring/server"
 import {
   type ProgressEntry,
   validateProgressEntry,
@@ -77,7 +78,7 @@ export async function deleteProgressEntry(
     .eq("id", entryId)
     .eq("client_id", clientId)
   if (error) {
-    console.error("[log-actions]", error.message)
+    reportError("delete progress entry", error)
     return { ok: false, error: "Couldn't delete the entry. Try again." }
   }
 

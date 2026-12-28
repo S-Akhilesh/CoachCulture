@@ -2,6 +2,7 @@ import "server-only"
 
 import { revalidatePath } from "next/cache"
 
+import { reportError } from "@formfit/shared/monitoring/server"
 import { requireCoachProfile } from "@formfit/shared/supabase/auth"
 
 /** Shared plumbing for the workout and diet plan server actions. */
@@ -41,7 +42,7 @@ export function friendlyError(message: string): string {
   for (const [pattern, text] of KNOWN_ERRORS) {
     if (pattern.test(message)) return text
   }
-  console.error("[plan-actions]", message)
+  reportError("save plan", message)
   return "Something went wrong saving your changes. Try again."
 }
 
