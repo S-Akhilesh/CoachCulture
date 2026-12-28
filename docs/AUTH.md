@@ -58,7 +58,20 @@ http://localhost:3001/auth/update-password
 
 Do **not** use broad wildcards like `http://localhost:3001/invite/**` for Auth redirects. Invitation acceptance is an app route that does not rely on Supabase Auth redirect allowlisting for the invite token path.
 
-When deploying, replace localhost origins with your production coach/client HTTPS origins (same four path suffixes).
+### Production
+
+**Site URL:** `https://coach.rippedtags.com`
+
+**Additional Redirect URLs:**
+
+```text
+https://coach.rippedtags.com/auth/callback
+https://coach.rippedtags.com/auth/update-password
+https://app.rippedtags.com/auth/callback
+https://app.rippedtags.com/auth/update-password
+```
+
+Keep the matching `*.vercel.app` entries while those addresses are still in use.
 
 ### Auth email settings
 
