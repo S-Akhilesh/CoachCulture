@@ -735,6 +735,7 @@ export type Database = {
           diet_assignment_id: string
           diet_revision_meal_id: string
           id: string
+          log_date: string
           logged_at: string
           notes: string
           status: Database["public"]["Enums"]["meal_log_status"]
@@ -746,6 +747,7 @@ export type Database = {
           diet_assignment_id: string
           diet_revision_meal_id: string
           id?: string
+          log_date?: string
           logged_at?: string
           notes?: string
           status?: Database["public"]["Enums"]["meal_log_status"]
@@ -757,6 +759,7 @@ export type Database = {
           diet_assignment_id?: string
           diet_revision_meal_id?: string
           id?: string
+          log_date?: string
           logged_at?: string
           notes?: string
           status?: Database["public"]["Enums"]["meal_log_status"]
@@ -1471,6 +1474,15 @@ export type Database = {
         Returns: undefined
       }
       delete_workout_plan: { Args: { p_plan_id: string }; Returns: string }
+      save_meal_log: {
+        Args: {
+          p_date: string
+          p_eaten: boolean
+          p_meal_id: string
+          p_quantities: Json
+        }
+        Returns: string
+      }
       save_workout_plan: {
         Args: { p_plan: Json; p_plan_id: string | null; p_publish: boolean }
         Returns: string

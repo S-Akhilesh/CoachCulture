@@ -1,0 +1,151 @@
+import { randomBytes } from "node:crypto"
+
+import { type Page, test as base, expect } from "@playwright/test"
+import { type SupabaseClient, createClient } from "@supabase/supabase-js"
+
+import { localSupabase } from "./local-supabase"
+
+type Result<T> = { data: T; error: { message: string } | null }
+
+function check<T>({ data, error }: Result<T>): NonNullable<T> {
+  if (error) throw new Error(error.message)
+  return data as NonNullable<T>
+}
+
+type User = { id: string; email: string; password: string }
+
+export type Studio = {
+  admin: SupabaseClient
+  coach: User
+  client: User
+  addClient: () => Promise<User>
+  exercises: string[]
+  foods: { name: string; calories: number }[]
+  /** Saves the plan as the coach, moving assigned clients to the new version. */
+  saveWorkoutPlan: (name: string) => Promise<void>
+  saveDietPlan: (name: string) => Promise<void>
+}
+
+/** A coach and a client of their own for every test, each with both plans. */
+export const test = base.extend<{ studio: Studio }>({
+  studio: async ({}, provide) => {
+    const local = localSupabase()
+    const options = { auth: { persistSession: false } }
+    const admin = createClient(local.url, local.serviceKey, options)
+
+    // Sign-ins are rate limited by address, which every test shares.
+    check(await admin.from("auth_rate_limits").delete().gte("created_at", "2000-01-01").select("id"))
+
+    const addUser = async (kind: string): Promise<User> => {
+      const id = randomBytes(6).toString("hex")
+      const user = { email: `${kind}-${id}@example.com`, password: randomBytes(12).toString("hex") }
+      const { user: created } = check(
+        await admin.auth.admin.createUser({
+          ...user,
+          email_confirm: true,
+          user_metadata: { full_name: `Test ${kind} ${id}` },
+        })
+      )
+      return { ...user, id: created!.id }
+    }
+
+    const coach = await addUser("coach")
+    check(await admin.rpc("admin_set_user_role", { p_user_id: coach.id, p_role: "coach" }))
+    const addClient = async () => {
+      const client = await addUser("client")
+      check(
+        await admin
+          .from("coach_clients")
+          .insert({ coach_id: coach.id, client_id: client.id })
+          .select("id")
+      )
+      return client
+    }
+    const client = await addClient()
+
+    const asCoach = createClient(local.url, local.anonKey, options)
+    check(await asCoach.auth.signInWithPassword(coach))
+
+    const exercises = check(
+      await admin.from("exercises").select("id, name").is("owner_coach_id", null).order("name").limit(2)
+    )
+    const foods = check(
+      await admin
+        .from("foods")
+        .select("id, name, calories")
+        .is("owner_coach_id", null)
+        .gt("calories", 50)
+        .order("name")
+        .limit(2)
+    )
+
+    const saver = (kind: "workout" | "diet", build: (name: string) => object) => {
+      let planId: string | null = null
+      return async (name: string) => {
+        const isNew = planId === null
+        planId = check(
+          await asCoach.rpc(`save_${kind}_plan`, {
+            p_plan_id: planId,
+            p_plan: build(name),
+            p_publish: true,
+          })
+        ) as string
+        if (!isNew) return
+        const { error } = await asCoach.rpc(`set_${kind}_plan_clients`, {
+          p_plan_id: planId,
+          p_client_ids: [client.id],
+        })
+        if (error) throw new Error(error.message)
+      }
+    }
+
+    const saveWorkoutPlan = saver("workout", (name) => ({
+      name,
+      goal: "Strength",
+      daysPerWeek: 1,
+      days: [
+        {
+          name: "Day 1",
+          focus: "Full Body",
+          exercises: exercises.map((item) => ({ exerciseId: item.id, sets: 2, reps: "8-12", restSeconds: 60 })),
+        },
+        { name: "Day 2", isRestDay: true },
+      ],
+    }))
+    const saveDietPlan = saver("diet", (name) => ({
+      name,
+      goal: "Maintenance",
+      calorieTarget: 2000,
+      proteinTarget: 150,
+      carbsTarget: 200,
+      fatTarget: 60,
+      meals: foods.map((item, index) => ({
+        name: index === 0 ? "Breakfast" : "Lunch",
+        foods: [{ foodId: item.id, quantity: 2 }],
+      })),
+    }))
+    await saveWorkoutPlan("Plan A")
+    await saveDietPlan("Diet A")
+
+    await provide({
+      admin,
+      coach,
+      client,
+      addClient,
+      exercises: exercises.map((item) => item.name),
+      foods: foods.map((item) => ({ name: item.name, calories: Math.round(Number(item.calories)) })),
+      saveWorkoutPlan,
+      saveDietPlan,
+    })
+  },
+})
+
+export async function signIn(page: Page, user: User, origin = "") {
+  await page.goto(`${origin}/login`)
+  await page.getByLabel("Email").fill(user.email)
+  await page.getByLabel("Password").fill(user.password)
+  await page.getByRole("button", { name: "Sign in" }).click()
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"))
+}
+
+export { check, expect }
