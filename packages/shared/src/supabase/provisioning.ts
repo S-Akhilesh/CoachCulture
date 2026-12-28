@@ -112,6 +112,21 @@ export async function adminClientHasAnyCoach(clientId: string) {
   return Boolean(data)
 }
 
+export async function adminCoachIsApproved(coachId: string) {
+  const admin = createAdminClient()
+  const { data, error } = await admin
+    .from("coach_access")
+    .select("status")
+    .eq("coach_id", coachId)
+    .maybeSingle()
+
+  if (error) {
+    throw new Error(error.message)
+  }
+
+  return data?.status === "approved"
+}
+
 export async function adminCreateCoachClientLink(coachId: string, clientId: string) {
   const admin = createAdminClient()
   const { data, error } = await admin

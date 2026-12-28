@@ -31,5 +31,10 @@ enable_signup = true
 enabled = true
 enable_confirmations = false
 
+# Authenticator app codes, for the admin app. On by default in hosted projects.
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
 [analytics]
 enabled = false

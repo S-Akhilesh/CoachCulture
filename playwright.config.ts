@@ -38,5 +38,5 @@ export default defineConfig({
     channel: "chrome",
     screenshot: "only-on-failure",
   },
-  webServer: [app("coach", 3000), app("client", 3001)],
+  webServer: [app("coach", 3000), app("client", 3001), app("admin", 3003)],
 })

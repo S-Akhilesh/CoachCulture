@@ -36,6 +36,7 @@ FROM tests.ids;
 SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);
 SELECT set_config('request.jwt.claim.role', 'service_role', true);
 SELECT public.admin_set_user_role(tests.id('coach'), 'coach');
+UPDATE public.coach_access SET status = 'approved';
 INSERT INTO public.coach_clients (coach_id, client_id)
 VALUES (tests.id('coach'), tests.id('client')), (tests.id('coach'), tests.id('other'));
 SELECT set_config('request.jwt.claim.role', 'authenticated', true);

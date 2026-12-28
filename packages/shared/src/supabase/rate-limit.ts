@@ -11,6 +11,8 @@ export type RateLimitBucket =
   | "password_reset"
   | "invite_create"
   | "invite_accept"
+  | "admin_login"
+  | "admin_code"
 
 type RateLimitConfig = {
   limit: number
@@ -23,6 +25,8 @@ const DEFAULTS: Record<RateLimitBucket, RateLimitConfig> = {
   password_reset: { limit: 5, windowSeconds: 60 * 60 },
   invite_create: { limit: 30, windowSeconds: 60 * 60 },
   invite_accept: { limit: 20, windowSeconds: 60 * 60 },
+  admin_login: { limit: 10, windowSeconds: 15 * 60 },
+  admin_code: { limit: 10, windowSeconds: 15 * 60 },
 }
 
 function subjectHash(parts: string[]): string {

@@ -1,5 +1,3 @@
-import { randomBytes } from "node:crypto"
-
 import { type Studio, check, expect, signIn, test } from "./fixtures"
 
 const coachApp = "http://localhost:3000"
@@ -135,11 +133,9 @@ test("a coach edits a client's details from their page", async ({ page, studio }
 test("a coach can't open another coach's client", async ({ page, studio }) => {
   await logActivity(studio)
   const { admin } = studio
-  const rival = { email: `rival-${randomBytes(6).toString("hex")}@example.com`, password: randomBytes(12).toString("hex") }
-  const { user } = check(await admin.auth.admin.createUser({ ...rival, email_confirm: true }))
-  check(await admin.rpc("admin_set_user_role", { p_user_id: user!.id, p_role: "coach" }))
+  const rival = await studio.addCoach()
 
-  await signIn(page, { ...rival, id: user!.id }, coachApp)
+  await signIn(page, rival, coachApp)
   for (const id of [studio.client.id, "nonsense"]) {
     await page.goto(`${coachApp}/clients/${id}`)
     await expect(page.getByText("Client not found")).toBeVisible()
@@ -149,7 +145,7 @@ test("a coach can't open another coach's client", async ({ page, studio }) => {
   check(
     await admin
       .from("coach_clients")
-      .update({ coach_id: user!.id })
+      .update({ coach_id: rival.id })
       .eq("client_id", studio.client.id)
       .select("id")
   )

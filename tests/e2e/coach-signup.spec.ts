@@ -4,7 +4,7 @@ import { check, expect, signIn, test } from "./fixtures"
 
 const coachApp = "http://localhost:3000"
 
-test("a coach signs up, and can sign in once their email is confirmed", async ({ page, studio }) => {
+test("a coach signs up, confirms their email, and works once approved", async ({ page, studio }) => {
   const email = `new-coach-${randomBytes(6).toString("hex")}@example.com`
   const password = `Aa1!${randomBytes(12).toString("hex")}`
 
@@ -31,6 +31,13 @@ test("a coach signs up, and can sign in once their email is confirmed", async ({
 
   check(await studio.admin.auth.admin.updateUserById(profile.id, { email_confirm: true }))
   await signIn(page, { id: profile.id, email, password }, coachApp)
+  await expect(page.getByRole("heading", { name: "Waiting for approval" })).toBeVisible()
+  await page.goto(`${coachApp}/clients`)
+  await expect(page).toHaveURL(/\/approval/)
+  expect((await page.request.get(`${coachApp}/api/library/foods`)).status()).toBe(401)
+
+  await studio.setCoachStatus(profile.id, "approved")
+  await page.goto(coachApp)
   await expect(page.getByText("Active clients")).toBeVisible()
 
   // A new coach starts with nothing of anyone else's.

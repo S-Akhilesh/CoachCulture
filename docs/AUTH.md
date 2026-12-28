@@ -8,8 +8,9 @@ Both apps share one Supabase Auth project via `@formfit/shared/supabase/*`.
 
 | Portal | Port | Role gate |
 |--------|------|-----------|
-| Coach (`apps/coach`) | 3000 | `profiles.role = coach` |
+| Coach (`apps/coach`) | 3000 | `profiles.role = coach` + `coach_access.status = approved` |
 | Client (`apps/client`) | 3001 | `profiles.role = client` + active `coach_clients` row |
+| Admin (`apps/admin`) | 3003 | `platform_admins` row + authenticator code |
 
 Sessions use `@supabase/ssr` cookies. `proxy.ts` refreshes sessions; layouts enforce roles server-side.
 
@@ -89,6 +90,31 @@ Keep the matching `*.vercel.app` entries while those addresses are still in use.
 **Client invitations:** new users created via a verified hashed invite are email-confirmed (coach-vouched address). Existing unconfirmed users must confirm before accept/login when the policy requires it.
 
 Public coach self-registration never silently bypasses confirmation in production.
+
+## Coach approval
+
+Every new coach gets a `coach_access` row with status `pending`. Until an admin approves them, and while they are suspended, the database treats them as no coach at all (`is_coach()` is false), and the coach app shows `/approval`. Their clients keep their plans and history.
+
+Apply `20261229120000_admin_and_coach_approval.sql` **before** deploying the apps: they read `coach_access` on every request. Coaches who exist at that point are approved by the migration.
+
+## Admin portal
+
+Signing in takes a password and a code from an authenticator app. The database checks both (`is_admin()` needs `aal2`), so a password alone opens nothing, in the app or through the API. The app works through `admin_*` database functions with the admin's own session; its service-role key is only for limiting sign-in attempts. Each change and its `admin_actions` log entry are saved together, and the log can't be edited.
+
+**Add an admin.** There is no sign-up page. The person needs an account with a confirmed email; then run this in the Supabase SQL editor:
+
+```sql
+INSERT INTO public.platform_admins (user_id)
+SELECT id FROM auth.users WHERE email = 'person@example.com';
+```
+
+They should sign in and link their authenticator app straight away: until they do, the password is enough to link one.
+
+**Remove an admin.** `DELETE FROM public.platform_admins WHERE user_id = '…'`.
+
+**Lost phone.** Delete the person's row in `auth.mfa_factors`. Their next sign-in sets up a new app.
+
+**Password changes.** Once an authenticator app is linked, Supabase won't change that account's password without a code, so the reset link in the coach app stops working for admins.
 
 ## Demo / mock portal isolation
 

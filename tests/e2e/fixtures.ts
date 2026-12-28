@@ -19,6 +19,11 @@ export type Studio = {
   coach: User
   client: User
   addClient: () => Promise<User>
+  /** Someone with an account and nothing else. */
+  addUser: (kind: string) => Promise<User>
+  /** Another coach, approved unless told otherwise. */
+  addCoach: (status?: string) => Promise<User>
+  setCoachStatus: (coachId: string, status: string) => Promise<void>
   exercises: string[]
   foods: { name: string; calories: number }[]
   /** Saves the plan as the coach, moving assigned clients to the new version. */
@@ -49,8 +54,18 @@ export const test = base.extend<{ studio: Studio }>({
       return { ...user, id: created!.id }
     }
 
-    const coach = await addUser("coach")
-    check(await admin.rpc("admin_set_user_role", { p_user_id: coach.id, p_role: "coach" }))
+    const setCoachStatus = async (coachId: string, status: string) => {
+      check(
+        await admin.from("coach_access").update({ status }).eq("coach_id", coachId).select("coach_id")
+      )
+    }
+    const addCoach = async (status = "approved") => {
+      const coach = await addUser("coach")
+      check(await admin.rpc("admin_set_user_role", { p_user_id: coach.id, p_role: "coach" }))
+      await setCoachStatus(coach.id, status)
+      return coach
+    }
+    const coach = await addCoach()
     const addClient = async () => {
       const client = await addUser("client")
       check(
@@ -132,6 +147,9 @@ export const test = base.extend<{ studio: Studio }>({
       coach,
       client,
       addClient,
+      addUser,
+      addCoach,
+      setCoachStatus,
       exercises: exercises.map((item) => item.name),
       foods: foods.map((item) => ({ name: item.name, calories: Math.round(Number(item.calories)) })),
       saveWorkoutPlan,

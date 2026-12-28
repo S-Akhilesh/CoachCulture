@@ -111,7 +111,7 @@ export async function signUpCoach(
       if (emailError) reportError("send confirmation email", emailError)
       return {
         success:
-          "Coach account created. Check your email to verify, then sign in.",
+          "Coach account created. Check your email to verify it. We'll review your account before it opens.",
       }
     }
 

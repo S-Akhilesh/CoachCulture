@@ -19,6 +19,7 @@ import {
 } from "@formfit/shared/supabase/invitations"
 import {
   adminClientHasAnyCoach,
+  adminCoachIsApproved,
   adminCreateAuthUser,
   adminCreateCoachClientLink,
   adminFindInvitationByTokenHash,
@@ -264,6 +265,11 @@ export async function acceptClientInvitation(
 
     if (invitation.status !== "pending") {
       return { error: "This invitation cannot be accepted." }
+    }
+
+    // Checked before creating an account that couldn't be linked to anyone.
+    if (!(await adminCoachIsApproved(invitation.coach_id))) {
+      return { error: "This coach can't take on clients right now. Contact them for help." }
     }
 
     const email = invitation.email
