@@ -18,6 +18,7 @@ import { SignOutButton } from "@/components/auth/sign-out-button"
 import { usePortal } from "@/components/portal-context"
 import { Avatar, AvatarFallback } from "@formfit/ui/avatar"
 import { Button } from "@formfit/ui/button"
+import { LogoMark } from "@formfit/ui/logo-mark"
 import { getInitials } from "@formfit/shared/clients-data"
 import { isDemoModeEnabled, isMockClientId } from "@formfit/shared/demo-mode"
 import { getCoachAppUrl } from "@/lib/app-urls"
@@ -108,11 +109,12 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-svh bg-muted/30">
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r border-border bg-background md:flex">
-        <div className="border-b border-border px-4 py-4">
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            CoachCulture
-          </p>
-          <p className="mt-1 text-sm font-medium">Client Portal</p>
+        <div className="flex items-center gap-2.5 border-b border-border px-4 py-4">
+          <LogoMark />
+          <div className="leading-tight">
+            <p className="text-base font-semibold tracking-tight">CoachCulture</p>
+            <p className="text-xs text-muted-foreground">Client Portal</p>
+          </div>
         </div>
 
         <div className="flex items-center gap-3 border-b border-border px-4 py-4">
@@ -213,6 +215,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
           >
             <Menu />
           </Button>
+          <LogoMark className="size-7" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">CoachCulture</p>
             <p className="truncate text-xs text-muted-foreground">

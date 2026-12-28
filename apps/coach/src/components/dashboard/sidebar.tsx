@@ -2,10 +2,10 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Activity } from "lucide-react"
 import { cn } from "cn"
 
 import { Avatar, AvatarFallback } from "@formfit/ui/avatar"
+import { LogoMark } from "@formfit/ui/logo-mark"
 import { navItems } from "@formfit/shared/mock-data"
 
 import { SignOutButton } from "@/components/auth/sign-out-button"
@@ -44,9 +44,7 @@ export function Sidebar({ open = false, onNavigate }: SidebarProps) {
         )}
       >
         <div className="flex h-16 items-center gap-2.5 border-b border-sidebar-border px-5">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Activity className="size-4" strokeWidth={2.5} />
-          </div>
+          <LogoMark />
           <div className="leading-tight">
             <p className="text-base font-semibold tracking-tight">CoachCulture</p>
             <p className="text-xs text-muted-foreground">Coach Studio</p>

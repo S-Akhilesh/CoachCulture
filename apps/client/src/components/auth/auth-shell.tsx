@@ -1,4 +1,4 @@
-import { Activity } from "lucide-react"
+import { LogoMark } from "@formfit/ui/logo-mark"
 
 export function AuthShell({
   title,
@@ -14,9 +14,7 @@ export function AuthShell({
       <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-primary/15 to-transparent" />
       <div className="relative w-full max-w-md">
         <div className="mb-8 flex flex-col items-center text-center">
-          <div className="mb-4 flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-            <Activity className="size-5" strokeWidth={2.5} />
-          </div>
+          <LogoMark className="mb-3 size-14" />
           <p className="text-sm font-medium tracking-wide text-primary">CoachCulture</p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight">{title}</h1>
           <p className="mt-2 max-w-sm text-sm text-muted-foreground">{description}</p>
