@@ -79,6 +79,9 @@ export type DailyMealLog = {
   updatedAt: string
 }
 
+/** One stored meal log, with the day it belongs to. */
+export type SavedMealLog = MealLogEntry & { date: string }
+
 export type ProgressEntry = {
   id: string
   clientId: string
@@ -311,6 +314,31 @@ export function createDailyMealLog(
   }
 }
 
+/** A day's log for a plan, with whatever is already saved filled in. */
+export function mergeSavedMeals(
+  plan: DietPlan,
+  date: string,
+  saved: SavedMealLog[]
+): MealLogEntry[] {
+  return plan.meals.map((meal) => {
+    const entry = createMealLogEntry(meal)
+    const match = saved.find(
+      (item) => item.date === date && item.mealId === meal.id
+    )
+    if (!match) return entry
+    return {
+      ...entry,
+      eaten: match.eaten,
+      foods: entry.foods.map((food) => ({
+        ...food,
+        actualQuantity:
+          match.foods.find((item) => item.foodItemId === food.foodItemId)
+            ?.actualQuantity ?? food.actualQuantity,
+      })),
+    }
+  })
+}
+
 export function getFoodLogNutrition(food: MealFoodLog): NutritionMacros {
   return scaleNutrition(
     {
@@ -331,7 +359,7 @@ export function getMealLogNutrition(meal: MealLogEntry): NutritionMacros {
 }
 
 export function getDailyMealLogNutrition(
-  log: DailyMealLog | null | undefined
+  log: Pick<DailyMealLog, "meals"> | null | undefined
 ): NutritionMacros {
   if (!log) return { calories: 0, protein: 0, carbs: 0, fat: 0 }
   return sumNutrition(log.meals.map(getMealLogNutrition))

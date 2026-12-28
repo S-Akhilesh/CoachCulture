@@ -16,7 +16,7 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 
 **Phase 1 — Coach app on real data: done.** Clients, the exercise and food libraries, workout and diet plans (with revisions and assignments) and the dashboard all read and write Supabase. Migrations through `20261203150000` are applied in production.
 
-**The gap now:** clients see their plans (2.1) and log workouts (2.2), but can't log meals yet, and progress entries are only kept in the browser. That's the rest of Phase 2.
+**The gap now:** clients see their plans (2.1) and log workouts (2.2) and meals (2.3), but progress entries are only kept in the browser. That's the rest of Phase 2.
 
 ## Phase 1 — Coach app on real data (done)
 
@@ -35,7 +35,7 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 |---|---|---|
 | 2.1 | My plan | The client sees the workout and diet revisions they're assigned to. Done in #14. |
 | 2.2 | Workout logging | Starting or finishing a session writes `workout_sessions` and `exercise_set_logs`. Sets save as the client goes; an unfinished workout can be continued or discarded, and survives the coach editing the plan. Built; needs migration `20261228120000`. |
-| 2.3 | Meal logging | `meal_logs` and `meal_log_items` against the assigned diet. |
+| 2.3 | Meal logging | `meal_logs` and `meal_log_items` against the assigned diet, one log per meal per day in the client's own time zone. Built; needs migration `20261228130000`. |
 | 2.4 | Progress | Weight and measurements go in `progress_entries`, with a chart. |
 | 2.5 | Coach sees it | Client activity feeds the coach dashboard and the client detail sheet. |
 
@@ -44,8 +44,8 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 - **Email:** custom SMTP is set up: Supabase sends through Resend as no-reply@rippedtags.com. Still to do: rewrite the default email templates (the first reset email landed in spam) and limit the Resend key to sending. Invites aren't emailed; coaches share the link.
 - **Security:** remove or rotate `COACH_ONBOARDING_SECRET` and run a review of the row-level security policies, including the Supabase security advisor.
 - **Sample data:** remove the mock data from production bundles. The demo portal stays development-only.
-- **Tests:** unit tests for the data layer, plus a Playwright smoke test covering signup → invite → assign plan → client logs a workout.
-- **CI:** GitHub Actions running lint, typecheck and build on every PR.
+- **Tests:** workout and meal logging are covered by unit, database and Playwright tests. Still to do: signup → invite → accept, and the coach's plan builders.
+- **CI:** GitHub Actions builds both apps and runs every test on each PR. Still to do: add lint, once the demo portal's `set-state-in-effect` error is fixed.
 - **Monitoring:** error tracking (Sentry) and Vercel analytics.
 - **Domains:** done. The three apps run on rippedtags.com. When an origin changes, update the Supabase redirect list, the `NEXT_PUBLIC_*_APP_URL` variables in the Vercel coach and client projects, and `apps/landing/.env.production`.
 - **Legal:** a privacy policy and terms on the landing site.
@@ -63,10 +63,12 @@ Payments (Stripe), coach–client messaging, reminders and notifications, an ins
 | 2026-12-03 | **One active plan per client.** A client follows one workout plan and one diet plan at a time; assigning a new one replaces the old. Published plans are archived, not deleted, so client history keeps working. |
 | 2026-12-14 | **No fake data on the dashboard.** "Today's schedule" became "Needs attention" because the app has no scheduling; cards show honest empty states until clients log activity. |
 | 2026-12-22 | **No logging until it's stored.** Signed-in clients get read-only plans until 2.2 and 2.3 write to Supabase, so no workout or meal log is kept only in one browser. |
+| 2026-12-28 | **Logs stay on the plan version they were made for.** After a coach edits a plan, an unfinished workout can still be finished and meals already eaten that day still count. |
 | 2026-12-02 | **One PR per milestone**, each reviewed on its Vercel preview before the next starts. |
 
 ## Working agreement
 
 - One branch and one PR per milestone, each deployable on its own. `main` always stays live.
 - Each PR passes `npm run lint` and `npm run build` and gets checked on a Vercel preview before merge.
+- Tests: `npm run test:unit` needs nothing else. With Docker running and `npm run supabase:start` done, `npm run supabase:test` checks the database rules and `npm run test:e2e` drives both apps in Chrome. The browser tests refuse to run against anything but a local Supabase.
 - Schema changes go in as new migrations in `supabase/migrations/`, never edits to applied ones, followed by regenerating `database.generated.ts`.

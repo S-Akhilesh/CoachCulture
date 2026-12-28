@@ -1,3 +1,4 @@
+import { getRecentMealLogs } from "@formfit/shared/client/meal-logs"
 import { getActiveDietPlan } from "@formfit/shared/client/plans"
 
 import { AssignedDietView } from "@/components/assigned-diet-view"
@@ -13,5 +14,9 @@ export default async function PortalDietPage({
   const clientId = await getPageClientId(params)
   if (!clientId) return <AssignedDietView />
 
-  return <AssignedDietView plan={await getActiveDietPlan(clientId)} />
+  const [plan, saved] = await Promise.all([
+    getActiveDietPlan(clientId),
+    getRecentMealLogs(clientId),
+  ])
+  return <AssignedDietView plan={plan} saved={saved} />
 }
