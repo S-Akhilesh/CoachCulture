@@ -54,14 +54,23 @@ export async function updateClientDetails(
       fitness_goal: values.fitnessGoal,
       status: values.status,
       start_date: values.startDate,
-      notes: values.notes,
     })
     .eq("coach_id", coachId)
     .eq("client_id", clientId)
-    .select("client_id")
+    .select("id")
 
   if (error) return { ok: false, error: "Couldn't save changes. Try again." }
-  if (!data || data.length === 0) return { ok: false, error: "Client not found." }
+  const relationship = data[0]
+  if (!relationship) return { ok: false, error: "Client not found." }
+
+  // Notes live apart from coach_clients because clients can read that row.
+  const { error: notesError } = await supabase
+    .from("coach_client_notes")
+    .upsert({ coach_client_id: relationship.id, notes: values.notes })
+
+  if (notesError) {
+    return { ok: false, error: "Couldn't save the notes. Try again." }
+  }
 
   revalidatePath("/clients")
   revalidatePath("/")

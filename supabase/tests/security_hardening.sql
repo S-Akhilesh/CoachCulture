@@ -16,7 +16,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap;
 CREATE SCHEMA IF NOT EXISTS tests;
 GRANT USAGE ON SCHEMA tests TO postgres, authenticated, service_role;
 
-SELECT plan(23);
+SELECT plan(28);
 
 -- ---------------------------------------------------------------------------
 -- Helpers
@@ -509,6 +509,50 @@ SELECT is(
 SELECT tests.clear_auth();
 
 -- ---------------------------------------------------------------------------
+-- Private coach notes
+-- ---------------------------------------------------------------------------
+
+INSERT INTO tests.fixtures (key, id)
+SELECT 'relationship_a', id FROM public.coach_clients
+WHERE client_id = tests.uid('client_a@test.local');
+
+SELECT tests.as_user(tests.uid('coach_a@test.local'), 'authenticated');
+INSERT INTO public.coach_client_notes (coach_client_id, notes)
+SELECT id, 'private' FROM tests.fixtures WHERE key = 'relationship_a';
+
+SELECT is(
+  (SELECT notes FROM public.coach_client_notes),
+  'private',
+  '13a: coach can write and read notes on their own client'
+);
+SELECT tests.clear_auth();
+
+SELECT tests.as_user(tests.uid('client_a@test.local'), 'authenticated');
+SELECT is(
+  (SELECT count(*)::integer FROM public.coach_client_notes),
+  0,
+  '13b: client cannot read the notes about them'
+);
+SELECT throws_ok(
+  $$INSERT INTO public.coach_client_notes (coach_client_id, notes)
+    SELECT id, 'x' FROM tests.fixtures WHERE key = 'relationship_a'$$,
+  '42501', NULL, '13c: client cannot write notes');
+SELECT tests.clear_auth();
+
+SELECT tests.as_user(tests.uid('coach_b@test.local'), 'authenticated');
+SELECT is(
+  (SELECT count(*)::integer FROM public.coach_client_notes),
+  0,
+  '13d: another coach cannot read the notes'
+);
+SELECT tests.clear_auth();
+
+SELECT hasnt_column(
+  'public', 'coach_clients', 'notes',
+  '13e: the row clients can read has no notes column'
+);
+
+-- ---------------------------------------------------------------------------
 -- Inactive relationship
 -- ---------------------------------------------------------------------------
 
@@ -629,7 +673,7 @@ SELECT ok(
     WHERE n.nspname = 'public'
       AND c.relkind = 'r'
       AND c.relname IN (
-        'profiles', 'coach_clients', 'exercises', 'workout_plans', 'workout_days',
+        'profiles', 'coach_clients', 'coach_client_notes', 'exercises', 'workout_plans', 'workout_days',
         'workout_exercises', 'workout_plan_revisions', 'workout_revision_days',
         'workout_revision_exercises', 'workout_assignments', 'workout_sessions',
         'exercise_set_logs', 'foods', 'diet_plans', 'diet_meals', 'diet_food_items',
