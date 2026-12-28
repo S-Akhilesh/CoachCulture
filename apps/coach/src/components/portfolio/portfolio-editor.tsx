@@ -53,6 +53,22 @@ function toForm(content: PortfolioContent): Form {
   }
 }
 
+const NO_DRAFTS = { specialities: "", languages: "" }
+
+/** Adds what's typed in the tag fields but not added yet. */
+function withDrafts(form: Form, drafts: typeof NO_DRAFTS): Form {
+  const join = (tags: string[], draft: string) => {
+    const tag = draft.trim()
+    const known = tags.some((other) => other.toLowerCase() === tag.toLowerCase())
+    return tag && !known ? [...tags, tag] : tags
+  }
+  return {
+    ...form,
+    specialities: join(form.specialities, drafts.specialities),
+    languages: join(form.languages, drafts.languages),
+  }
+}
+
 const toContent = (form: Form): PortfolioContent => ({
   ...form,
   yearsExperience: form.yearsExperience.trim() === "" ? null : Number(form.yearsExperience),
@@ -72,6 +88,7 @@ export function PortfolioEditor({
   const [form, setForm] = useState<Form>(() =>
     saved ? toForm(saved) : { ...EMPTY, ...suggestion }
   )
+  const [drafts, setDrafts] = useState(NO_DRAFTS)
   const [changed, setChanged] = useState(false)
   const [previewing, setPreviewing] = useState(false)
   const [uploads, setUploads] = useState(0)
@@ -91,6 +108,11 @@ export function PortfolioEditor({
     setChanged(true)
   }
 
+  function setDraft(key: keyof typeof NO_DRAFTS, value: string) {
+    setDrafts((now) => ({ ...now, [key]: value }))
+    if (value) setChanged(true)
+  }
+
   useEffect(() => {
     if (!changed) return
     const warn = (event: BeforeUnloadEvent) => event.preventDefault()
@@ -99,7 +121,9 @@ export function PortfolioEditor({
   }, [changed])
 
   function save(publish: boolean) {
-    const sent = form
+    const sent = withDrafts(form, drafts)
+    setForm(sent)
+    setDrafts(NO_DRAFTS)
     startTransition(async () => {
       setError(null)
       const result = await savePortfolio(toContent(sent), publish).catch(() => ({
@@ -127,7 +151,7 @@ export function PortfolioEditor({
 
   const preview = withPictureUrls(
     {
-      ...toContent(form),
+      ...toContent(withDrafts(form, drafts)),
       name: form.name.trim() || "Your name",
       whatsapp: cleanWhatsapp(form.whatsapp),
       instagram: cleanInstagram(form.instagram),
@@ -314,6 +338,9 @@ export function PortfolioEditor({
         <TagField
           id="specialities"
           label="Specialities"
+          noun="speciality"
+          draft={drafts.specialities}
+          onDraft={(value) => setDraft("specialities", value)}
           value={form.specialities}
           onChange={(value) => set("specialities", value)}
           max={LIMITS.specialities}
@@ -322,6 +349,9 @@ export function PortfolioEditor({
         <TagField
           id="languages"
           label="Languages"
+          noun="language"
+          draft={drafts.languages}
+          onDraft={(value) => setDraft("languages", value)}
           value={form.languages}
           onChange={(value) => set("languages", value)}
           max={LIMITS.languages}

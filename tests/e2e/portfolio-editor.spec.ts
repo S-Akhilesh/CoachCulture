@@ -57,6 +57,9 @@ test("a coach builds, previews and publishes their portfolio", async ({ page, st
   await page.getByLabel("WhatsApp number").fill("98765 43210")
   await page.getByText("Online and in person").click()
   await page.getByRole("button", { name: "Add Fat loss" }).click()
+  await page.getByLabel("Languages").fill("Hindi")
+  await page.getByRole("button", { name: "Add language" }).click()
+  // Typed but not added: the next click still lands, and saving keeps it.
   await page.getByLabel("Languages").fill("Tulu")
   await page.getByRole("button", { name: "Add service" }).click()
   await page.getByLabel("Service", { exact: true }).fill("Online coaching")
@@ -76,7 +79,7 @@ test("a coach builds, previews and publishes their portfolio", async ({ page, st
   await page.getByRole("button", { name: "Preview" }).click()
   const preview = page.getByRole("dialog")
   await expect(preview.getByRole("heading", { name: "Asha Rao" })).toBeVisible()
-  await expect(preview.getByText("Speaks Tulu")).toBeVisible()
+  await expect(preview.getByText("Speaks Hindi, Tulu")).toBeVisible()
   await expect(
     preview.getByRole("link", { name: "Message on WhatsApp" }).first()
   ).toHaveAttribute("href", /^https:\/\/wa\.me\/919876543210\?/)
@@ -89,6 +92,8 @@ test("a coach builds, previews and publishes their portfolio", async ({ page, st
     "href",
     `http://localhost:3002/${username}`
   )
+
+  await expect(page.getByRole("button", { name: "Remove Tulu" })).toBeVisible()
 
   await page.reload()
   await expect(page.getByLabel("Headline")).toHaveValue("Strength coach for beginners")
@@ -112,4 +117,18 @@ test("a username belongs to one coach", async ({ page, studio, browser }) => {
   await theirs.getByLabel("Your link").fill(username)
   await theirs.getByRole("button", { name: "Save draft" }).click()
   await expect(theirs.getByText("That username is taken.")).toBeVisible()
+})
+
+test("only the form scrolls, not the whole app", async ({ page, studio }) => {
+  await signIn(page, studio.coach, coachApp)
+  await page.goto(`${coachApp}/portfolio`)
+  await page.getByText("Don't show").click()
+  await page.getByLabel("Add photos").focus()
+  await expect(page.getByRole("heading", { level: 1, name: "Portfolio" })).toBeInViewport()
+  const size = await page.evaluate(() => ({
+    page: document.documentElement.scrollHeight,
+    window: window.innerHeight,
+    scrolled: window.scrollY,
+  }))
+  expect(size).toEqual({ page: size.window, window: size.window, scrolled: 0 })
 })

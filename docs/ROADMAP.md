@@ -45,6 +45,7 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 - **Email:** custom SMTP is set up: Supabase sends through Resend as no-reply@rippedtags.com. Still to do: rewrite the default email templates (the first reset email landed in spam) and limit the Resend key to sending. Invites aren't emailed; coaches share the link.
 - **Admin portal, part 1:** built. New coaches wait for an admin to approve them, admins can suspend and reactivate coaches, and every action is logged. See [AUTH.md](AUTH.md#admin-portal). Live at admin.rippedtags.com.
 - **Admin portal, part 2:** built. An overview, clients (including moving one to another coach), invitations, and sending password resets.
+- **Coach portfolios:** built. Coaches fill in a Portfolio section and publish a page at `<site>/<username>`; admins can hide one. Announce it after the move to coachculture.in. Later: testimonials and before-and-after photos with the client's consent, themes, visit counts. See [AUTH.md](AUTH.md#coach-portfolios).
 - **Security:** run a review of the row-level security policies, including the Supabase security advisor.
 - **Sample data:** remove the mock data from production bundles. The demo portal stays development-only.
 - **Tests:** workout, meal and progress logging are covered by unit, database and Playwright tests. Still to do: signup → invite → accept, and the coach's plan builders.
@@ -70,6 +71,7 @@ Payments (Stripe), coach–client messaging, reminders and notifications, an ins
 | 2026-12-28 | **Logs stay on the plan version they were made for.** After a coach edits a plan, an unfinished workout can still be finished and meals already eaten that day still count. |
 | 2026-12-28 | **Coaches need approval.** Anyone can sign up, but an admin approves each coach. Admins see counts and dates, never private notes, logs or measurements, and there is no "log in as". |
 | 2026-12-29 | **A client's history follows them.** After a move, the new coach sees the client's progress and the old coach no longer can. The old coach's plans stop and their private notes are deleted. |
+| 2026-12-30 | **Portfolios are public only when a coach publishes.** Contact goes to WhatsApp and Instagram, not a form. No client photos or testimonials until clients can agree to them in the app. |
 | 2026-12-02 | **One PR per milestone**, each reviewed on its Vercel preview before the next starts. |
 
 ## Working agreement

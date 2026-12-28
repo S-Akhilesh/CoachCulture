@@ -24,6 +24,8 @@ export type Studio = {
   /** Another coach, approved unless told otherwise. */
   addCoach: (status?: string) => Promise<User>
   setCoachStatus: (coachId: string, status: string) => Promise<void>
+  /** Saves the coach's public page, as the coach. Returns its username. */
+  savePortfolio: (more?: object, publish?: boolean) => Promise<string>
   exercises: string[]
   foods: { name: string; calories: number }[]
   /** Saves the plan as the coach, moving assigned clients to the new version. */
@@ -139,6 +141,26 @@ export const test = base.extend<{ studio: Studio }>({
         foods: [{ foodId: item.id, quantity: 2 }],
       })),
     }))
+    const savePortfolio = async (more = {}, publish = true) => {
+      const portfolio = {
+        username: `coach-${coach.id.slice(0, 8)}`,
+        name: "Asha Rao",
+        headline: "Strength coach for beginners",
+        languages: [],
+        specialities: [],
+        certifications: [],
+        services: [],
+        faqs: [],
+        gallery: [],
+        ...more,
+      }
+      const { error } = await asCoach.rpc("save_coach_portfolio", {
+        p_portfolio: portfolio,
+        p_publish: publish,
+      })
+      if (error) throw new Error(error.message)
+      return portfolio.username
+    }
     await saveWorkoutPlan("Plan A")
     await saveDietPlan("Diet A")
 
@@ -150,6 +172,7 @@ export const test = base.extend<{ studio: Studio }>({
       addUser,
       addCoach,
       setCoachStatus,
+      savePortfolio,
       exercises: exercises.map((item) => item.name),
       foods: foods.map((item) => ({ name: item.name, calories: Math.round(Number(item.calories)) })),
       saveWorkoutPlan,

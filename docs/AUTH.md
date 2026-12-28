@@ -126,6 +126,17 @@ They should sign in and link their authenticator app straight away: until they d
 
 **Password changes.** Once an authenticator app is linked, Supabase won't change that account's password without a code, so the reset link in the coach app stops working for admins.
 
+## Coach portfolios
+
+A published portfolio is public at `<landing site>/<username>`. The tables have no direct access: coaches save through `save_coach_portfolio`, and visitors get only what `get_public_portfolio` returns, which is nothing if the page is unpublished, hidden by an admin, or its coach isn't approved.
+
+- The landing site has no database access. It reads `GET /api/portfolio/<username>` on the coach app, which is public on purpose.
+- Once a page has been public, its old usernames keep leading to it. A coach can have 5. Reserved names are listed in both the migration and `packages/shared/src/portfolio.ts`; add new top-level pages to both.
+- Photos are in the public `portfolio` storage bucket. Browsers shrink them first, which also removes their location, and only the coach app's server can upload.
+- `NEXT_PUBLIC_LANDING_APP_URL` for the coach and admin apps is in their `.env.production`. Change it with the domain.
+
+Apply `20261231120000_coach_portfolios.sql` **before** deploying the coach, landing and admin apps.
+
 ## Demo / mock portal isolation
 
 | Route | Development (`NODE_ENV !== production`) | Production |

@@ -40,6 +40,10 @@ function describe(entry: Entry) {
       return <>cancelled the invitation for {target}</>
     case "request_password_reset":
       return <>asked for a password reset for {target}</>
+    case "hide_portfolio":
+      return <>hid the portfolio of {target}</>
+    case "show_portfolio":
+      return <>showed the portfolio of {target} again</>
     default:
       return (
         <>
