@@ -1,5 +1,7 @@
 import { Activity, Apple, Dumbbell, Users } from "lucide-react"
 
+import { LogoMark } from "@formfit/ui/logo-mark"
+
 /**
  * Stylized UI preview based on the real Coach Portal shell —
  * sidebar + content — without fabricated metrics or unavailable features.
@@ -37,9 +39,7 @@ export function ProductFrame({
       <div className="flex min-h-[280px] bg-muted/30 sm:min-h-[340px]">
         <aside className="hidden w-44 shrink-0 border-r border-border bg-sidebar p-3 sm:block">
           <div className="mb-4 flex items-center gap-2 px-1">
-            <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Activity className="size-3.5" strokeWidth={2.5} />
-            </span>
+            <LogoMark className="size-7" />
             <div>
               <p className="text-xs font-semibold">CoachCulture</p>
               <p className="text-[10px] text-muted-foreground">

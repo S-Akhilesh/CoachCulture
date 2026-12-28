@@ -1,5 +1,6 @@
-import { Activity } from "lucide-react"
 import { cn } from "cn"
+
+import { LogoMark } from "@formfit/ui/logo-mark"
 
 export function BrandMark({
   className,
@@ -10,9 +11,7 @@ export function BrandMark({
 }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-        <Activity className="size-4" strokeWidth={2.5} aria-hidden />
-      </span>
+      <LogoMark />
       {showWordmark ? (
         <span className="text-base font-semibold tracking-tight">CoachCulture</span>
       ) : null}
