@@ -19,7 +19,7 @@ export function ClientPickerPage() {
     <div className="mx-auto flex min-h-svh w-full max-w-lg flex-col justify-center gap-6 px-4 py-10">
       <div className="space-y-2 text-center">
         <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          FormFit
+          CoachCulture
         </p>
         <h1 className="text-2xl font-medium tracking-tight">Client Portal</h1>
         <p className="text-sm text-muted-foreground">

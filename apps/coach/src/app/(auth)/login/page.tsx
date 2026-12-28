@@ -28,7 +28,7 @@ export default async function CoachLoginPage({
   return (
     <AuthShell
       title="Coach sign in"
-      description="Access your FormFit coach studio to manage clients and programs."
+      description="Access your CoachCulture studio to manage clients and programs."
     >
       <AuthForm
         action={signInCoach}

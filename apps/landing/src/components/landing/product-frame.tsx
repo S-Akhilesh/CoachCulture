@@ -21,8 +21,8 @@ export function ProductFrame({
       role="img"
       aria-label={
         variant === "client"
-          ? "Preview of the FormFit client portal"
-          : "Preview of the FormFit coach studio"
+          ? "Preview of the CoachCulture client portal"
+          : "Preview of the CoachCulture studio"
       }
     >
       <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-3 py-2">
@@ -41,7 +41,7 @@ export function ProductFrame({
               <Activity className="size-3.5" strokeWidth={2.5} />
             </span>
             <div>
-              <p className="text-xs font-semibold">FormFit</p>
+              <p className="text-xs font-semibold">CoachCulture</p>
               <p className="text-[10px] text-muted-foreground">
                 {variant === "client" ? "Client" : "Coach"}
               </p>

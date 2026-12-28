@@ -110,7 +110,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r border-border bg-background md:flex">
         <div className="border-b border-border px-4 py-4">
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            FormFit
+            CoachCulture
           </p>
           <p className="mt-1 text-sm font-medium">Client Portal</p>
         </div>
@@ -214,7 +214,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
             <Menu />
           </Button>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">FormFit</p>
+            <p className="truncate text-sm font-medium">CoachCulture</p>
             <p className="truncate text-xs text-muted-foreground">
               {client.fullName}
             </p>

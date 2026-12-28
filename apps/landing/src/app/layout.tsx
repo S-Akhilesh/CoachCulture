@@ -20,24 +20,24 @@ const siteUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "FormFit — Coaching business, one place",
-    template: "%s | FormFit",
+    default: "CoachCulture — Coaching business, one place",
+    template: "%s | CoachCulture",
   },
   description:
     "Plan workouts, manage nutrition, track client progress, and grow your coaching business — without juggling spreadsheets and WhatsApp.",
-  applicationName: "FormFit",
+  applicationName: "CoachCulture",
   openGraph: {
     type: "website",
     locale: "en_US",
     url: siteUrl,
-    siteName: "FormFit",
-    title: "FormFit — Your coaching business. One place.",
+    siteName: "CoachCulture",
+    title: "CoachCulture — Your coaching business. One place.",
     description:
       "Coach-first fitness management: clients, workouts, nutrition, and progress in one calm workspace.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "FormFit — Your coaching business. One place.",
+    title: "CoachCulture — Your coaching business. One place.",
     description:
       "Plan workouts, manage nutrition, and track client progress without spreadsheets and WhatsApp.",
   },

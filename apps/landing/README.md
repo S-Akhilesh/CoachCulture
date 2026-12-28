@@ -1,6 +1,6 @@
-# FormFit Landing (`@formfit/landing`)
+# CoachCulture Landing (`@formfit/landing`)
 
-Public marketing site for FormFit. Port **3002**.
+Public marketing site for CoachCulture. Port **3002**.
 
 ## Develop
 
