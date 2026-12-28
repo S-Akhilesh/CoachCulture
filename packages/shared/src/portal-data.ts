@@ -107,8 +107,15 @@ export function parseTargetReps(reps: string): number {
   return Number(match[1])
 }
 
+/** YYYY-MM-DD in the viewer's own time zone. */
+export function localDateString(date: Date | string = new Date()) {
+  const value = new Date(date)
+  const pad = (part: number) => String(part).padStart(2, "0")
+  return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`
+}
+
 export function todayDateString() {
-  return new Date().toISOString().slice(0, 10)
+  return localDateString()
 }
 
 export function formatSessionDate(iso: string) {
@@ -171,7 +178,7 @@ export function getSuggestedTrainingDay(
       session.clientId &&
       session.status === "in_progress" &&
       session.planId === plan.id &&
-      session.startedAt.startsWith(today)
+      localDateString(session.startedAt) === today
   )
 
   if (inProgress) {
@@ -193,8 +200,7 @@ export function wasDayCompletedToday(
       session.clientId === clientId &&
       session.dayId === dayId &&
       session.status === "completed" &&
-      (session.completedAt?.startsWith(today) ||
-        session.startedAt.startsWith(today))
+      localDateString(session.completedAt ?? session.startedAt) === today
   )
 }
 
