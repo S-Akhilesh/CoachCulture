@@ -8,7 +8,7 @@ export default function CoachSignupPage() {
   return (
     <AuthShell
       title="Create coach account"
-      description="Register with your studio onboarding secret. Roles are never set from the browser."
+      description="For coaches only. If you're a client, open the invite link from your coach instead."
     >
       <AuthForm
         action={signUpCoach}

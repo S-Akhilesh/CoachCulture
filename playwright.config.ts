@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test"
 
-import { localSupabase } from "./tests/e2e/local-supabase"
+import { COACH_CODE, localSupabase } from "./tests/e2e/local-supabase"
 
 const local = localSupabase()
 
@@ -8,6 +8,7 @@ const env = {
   NEXT_PUBLIC_SUPABASE_URL: local.url,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local.anonKey,
   SUPABASE_SERVICE_ROLE_KEY: local.serviceKey,
+  COACH_ONBOARDING_SECRET: COACH_CODE,
   NEXT_PUBLIC_COACH_APP_URL: "http://localhost:3000",
   NEXT_PUBLIC_CLIENT_APP_URL: "http://localhost:3001",
 }
