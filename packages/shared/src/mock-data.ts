@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChartNoAxesCombined,
   Dumbbell,
+  IdCard,
   LayoutDashboard,
   MessageSquare,
   Settings,
@@ -187,6 +188,7 @@ export const navItems: NavItem[] = [
   { label: "Clients", href: "/clients", icon: Users },
   { label: "Workouts", href: "/workouts", icon: Dumbbell },
   { label: "Diet Plans", href: "/diet-plans", icon: Apple },
+  { label: "Portfolio", href: "/portfolio", icon: IdCard },
   { label: "Progress", href: "#progress", icon: ChartNoAxesCombined },
   { label: "Settings", href: "#settings", icon: Settings },
 ]

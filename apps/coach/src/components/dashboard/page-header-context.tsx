@@ -58,6 +58,13 @@ function getHeaderCopy(pathname: string, firstName: string) {
     }
   }
 
+  if (pathname.startsWith("/portfolio")) {
+    return {
+      title: "Portfolio",
+      description: "Your own page to share with people looking for a coach",
+    }
+  }
+
   return {
     title: "Dashboard",
     description: `Welcome back, ${firstName}`,

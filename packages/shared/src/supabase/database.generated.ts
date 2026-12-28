@@ -180,6 +180,122 @@ export type Database = {
           },
         ]
       }
+      coach_portfolios: {
+        Row: {
+          bio: string
+          certifications: Json
+          city: string
+          coach_id: string
+          created_at: string
+          faqs: Json
+          first_published_at: string | null
+          gallery: string[]
+          headline: string
+          hidden_at: string | null
+          instagram: string
+          is_published: boolean
+          languages: string[]
+          name: string
+          photo: string | null
+          services: Json
+          specialities: string[]
+          training: string
+          updated_at: string
+          username: string
+          whatsapp: string
+          years_experience: number | null
+        }
+        Insert: {
+          bio?: string
+          certifications?: Json
+          city?: string
+          coach_id: string
+          created_at?: string
+          faqs?: Json
+          first_published_at?: string | null
+          gallery?: string[]
+          headline?: string
+          hidden_at?: string | null
+          instagram?: string
+          is_published?: boolean
+          languages?: string[]
+          name: string
+          photo?: string | null
+          services?: Json
+          specialities?: string[]
+          training?: string
+          updated_at?: string
+          username: string
+          whatsapp?: string
+          years_experience?: number | null
+        }
+        Update: {
+          bio?: string
+          certifications?: Json
+          city?: string
+          coach_id?: string
+          created_at?: string
+          faqs?: Json
+          first_published_at?: string | null
+          gallery?: string[]
+          headline?: string
+          hidden_at?: string | null
+          instagram?: string
+          is_published?: boolean
+          languages?: string[]
+          name?: string
+          photo?: string | null
+          services?: Json
+          specialities?: string[]
+          training?: string
+          updated_at?: string
+          username?: string
+          whatsapp?: string
+          years_experience?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coach_portfolios_coach_id_fkey"
+            columns: ["coach_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coach_portfolios_username_fkey"
+            columns: ["username"]
+            isOneToOne: true
+            referencedRelation: "coach_usernames"
+            referencedColumns: ["username"]
+          },
+        ]
+      }
+      coach_usernames: {
+        Row: {
+          coach_id: string
+          created_at: string
+          username: string
+        }
+        Insert: {
+          coach_id: string
+          created_at?: string
+          username: string
+        }
+        Update: {
+          coach_id?: string
+          created_at?: string
+          username?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coach_usernames_coach_id_fkey"
+            columns: ["coach_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       diet_assignments: {
         Row: {
           assigned_at: string
@@ -1368,6 +1484,27 @@ export type Database = {
           id: string
           matches: number
         }[]
+      }
+      admin_list_portfolios: {
+        Args: { p_limit?: number; p_offset?: number; p_search?: string; p_state?: string }
+        Returns: {
+          coach_id: string
+          email: string
+          matches: number
+          name: string
+          updated_at: string
+          username: string
+        }[]
+      }
+      admin_set_portfolio_hidden: {
+        Args: { p_coach_id: string; p_hidden: boolean; p_reason?: string }
+        Returns: undefined
+      }
+      get_own_portfolio: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_public_portfolio: { Args: { p_username: string }; Returns: Json }
+      save_coach_portfolio: {
+        Args: { p_portfolio: Json; p_publish: boolean }
+        Returns: undefined
       }
       admin_move_client: {
         Args: { p_client_id: string; p_coach_id: string; p_reason?: string }

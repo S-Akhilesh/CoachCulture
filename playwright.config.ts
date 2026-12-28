@@ -11,6 +11,7 @@ const env = {
   SUPABASE_SERVICE_ROLE_KEY: local.serviceKey,
   NEXT_PUBLIC_COACH_APP_URL: "http://localhost:3000",
   NEXT_PUBLIC_CLIENT_APP_URL: "http://localhost:3001",
+  NEXT_PUBLIC_LANDING_APP_URL: "http://localhost:3002",
   // Error reports go to the inbox in tests/e2e/error-inbox.ts, never to Sentry.
   NEXT_PUBLIC_SENTRY_DSN: `http://test@${ERROR_INBOX}/1`,
 }
