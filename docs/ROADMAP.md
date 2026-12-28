@@ -1,6 +1,6 @@
 # FormFit roadmap
 
-_Last updated: 2026-12-22_
+_Last updated: 2026-12-28_
 
 ## Where we are
 
@@ -8,8 +8,11 @@ _Last updated: 2026-12-22_
 
 | App | Live URL |
 |---|---|
-| Coach | https://coach-two-black.vercel.app |
-| Client | https://client-phi-one-11.vercel.app |
+| Landing | https://rippedtags.com (`www` redirects here) |
+| Coach | https://coach.rippedtags.com |
+| Client | https://app.rippedtags.com |
+
+The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 
 **Phase 1 — Coach app on real data: done.** Clients, the exercise and food libraries, workout and diet plans (with revisions and assignments) and the dashboard all read and write Supabase. Migrations through `20261203150000` are applied in production.
 
@@ -44,7 +47,7 @@ _Last updated: 2026-12-22_
 - **Tests:** unit tests for the data layer, plus a Playwright smoke test covering signup → invite → assign plan → client logs a workout.
 - **CI:** GitHub Actions running lint, typecheck and build on every PR.
 - **Monitoring:** error tracking (Sentry) and Vercel analytics.
-- **Domains:** custom domains for the three apps, followed by updates to the Supabase redirect list and the `NEXT_PUBLIC_*_APP_URL` variables.
+- **Domains:** done. The three apps run on rippedtags.com. When an origin changes, update the Supabase redirect list, the `NEXT_PUBLIC_*_APP_URL` variables in the Vercel coach and client projects, and `apps/landing/.env.production`.
 - **Legal:** a privacy policy and terms on the landing site.
 
 ## Phase 4 — After launch
