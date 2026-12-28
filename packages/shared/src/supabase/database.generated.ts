@@ -74,6 +74,35 @@ export type Database = {
           },
         ]
       }
+      coach_access: {
+        Row: {
+          coach_id: string
+          created_at: string
+          status: Database["public"]["Enums"]["coach_access_status"]
+          updated_at: string
+        }
+        Insert: {
+          coach_id: string
+          created_at?: string
+          status?: Database["public"]["Enums"]["coach_access_status"]
+          updated_at?: string
+        }
+        Update: {
+          coach_id?: string
+          created_at?: string
+          status?: Database["public"]["Enums"]["coach_access_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coach_access_coach_id_fkey"
+            columns: ["coach_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       coach_client_notes: {
         Row: {
           coach_client_id: string
@@ -792,6 +821,21 @@ export type Database = {
           },
         ]
       }
+      platform_admins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -1291,6 +1335,53 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_count_coaches: {
+        Args: never
+        Returns: {
+          status: Database["public"]["Enums"]["coach_access_status"]
+          total: number
+        }[]
+      }
+      admin_list_actions: {
+        Args: { p_limit?: number; p_offset?: number }
+        Returns: {
+          action: string
+          admin_name: string | null
+          created_at: string
+          id: number
+          matches: number
+          reason: string
+          target_name: string | null
+        }[]
+      }
+      admin_list_coaches: {
+        Args: {
+          p_limit?: number
+          p_offset?: number
+          p_search?: string
+          p_status?: Database["public"]["Enums"]["coach_access_status"]
+        }
+        Returns: {
+          active_clients: number
+          email: string
+          email_confirmed: boolean
+          full_name: string
+          id: string
+          joined_at: string
+          last_sign_in_at: string | null
+          matches: number
+          plans: number
+          status: Database["public"]["Enums"]["coach_access_status"]
+        }[]
+      }
+      admin_set_coach_status: {
+        Args: {
+          p_coach_id: string
+          p_reason?: string
+          p_status: Database["public"]["Enums"]["coach_access_status"]
+        }
+        Returns: undefined
+      }
       admin_set_user_role: {
         Args: {
           p_role: Database["public"]["Enums"]["user_role"]
@@ -1506,6 +1597,7 @@ export type Database = {
     }
     Enums: {
       assignment_status: "active" | "completed" | "cancelled"
+      coach_access_status: "pending" | "approved" | "rejected" | "suspended"
       invitation_status: "pending" | "accepted" | "expired" | "revoked"
       meal_log_status: "pending" | "completed" | "skipped"
       plan_status: "draft" | "active"
@@ -1640,6 +1732,7 @@ export const Constants = {
   public: {
     Enums: {
       assignment_status: ["active", "completed", "cancelled"],
+      coach_access_status: ["pending", "approved", "rejected", "suspended"],
       invitation_status: ["pending", "accepted", "expired", "revoked"],
       meal_log_status: ["pending", "completed", "skipped"],
       plan_status: ["draft", "active"],

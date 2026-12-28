@@ -43,7 +43,9 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 ## Phase 3 — Launch hardening
 
 - **Email:** custom SMTP is set up: Supabase sends through Resend as no-reply@rippedtags.com. Still to do: rewrite the default email templates (the first reset email landed in spam) and limit the Resend key to sending. Invites aren't emailed; coaches share the link.
-- **Security:** coach sign-up is open to anyone with a confirmed email, so move it to Google login or approval. Run a review of the row-level security policies, including the Supabase security advisor. One to settle there: a coach who once assigned a plan can still read that client's new entries through the API after the client moves to another coach.
+- **Admin portal, part 1:** built. New coaches wait for an admin to approve them, admins can suspend and reactivate coaches, and every action is logged. See [AUTH.md](AUTH.md#admin-portal). It still needs its own Vercel project and `admin.` address.
+- **Admin portal, part 2:** an overview, clients (including moving one to another coach), invitations, and sending password resets.
+- **Security:** run a review of the row-level security policies, including the Supabase security advisor. One to settle there: a coach who once assigned a plan can still read that client's new entries through the API after the client moves to another coach.
 - **Sample data:** remove the mock data from production bundles. The demo portal stays development-only.
 - **Tests:** workout, meal and progress logging are covered by unit, database and Playwright tests. Still to do: signup → invite → accept, and the coach's plan builders.
 - **CI:** GitHub Actions builds both apps and runs every test on each PR. Still to do: add lint, once the demo portal's `set-state-in-effect` error is fixed.
@@ -66,6 +68,7 @@ Payments (Stripe), coach–client messaging, reminders and notifications, an ins
 | 2026-12-14 | **No fake data on the dashboard.** "Today's schedule" became "Needs attention" because the app has no scheduling; cards show honest empty states until clients log activity. |
 | 2026-12-22 | **No logging until it's stored.** Signed-in clients get read-only plans until 2.2 and 2.3 write to Supabase, so no workout or meal log is kept only in one browser. |
 | 2026-12-28 | **Logs stay on the plan version they were made for.** After a coach edits a plan, an unfinished workout can still be finished and meals already eaten that day still count. |
+| 2026-12-28 | **Coaches need approval.** Anyone can sign up, but an admin approves each coach. Admins see counts and dates, never private notes, logs or measurements, and there is no "log in as". |
 | 2026-12-02 | **One PR per milestone**, each reviewed on its Vercel preview before the next starts. |
 
 ## Working agreement

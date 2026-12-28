@@ -7,14 +7,16 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "concurrently -n coach,client,landing -c green,cyan,magenta \"npm:dev:coach\" \"npm:dev:client\" \"npm:dev:landing\"",
+    "dev": "concurrently -n coach,client,landing,admin -c green,cyan,magenta,yellow \"npm:dev:coach\" \"npm:dev:client\" \"npm:dev:landing\" \"npm:dev:admin\"",
     "dev:coach": "npm run dev --workspace=@formfit/coach",
     "dev:client": "npm run dev --workspace=@formfit/client",
     "dev:landing": "npm run dev --workspace=@formfit/landing",
-    "build": "npm run build --workspace=@formfit/coach && npm run build --workspace=@formfit/client && npm run build --workspace=@formfit/landing",
+    "dev:admin": "npm run dev --workspace=@formfit/admin",
+    "build": "npm run build --workspace=@formfit/coach && npm run build --workspace=@formfit/client && npm run build --workspace=@formfit/landing && npm run build --workspace=@formfit/admin",
     "build:coach": "npm run build --workspace=@formfit/coach",
     "build:client": "npm run build --workspace=@formfit/client",
     "build:landing": "npm run build --workspace=@formfit/landing",
+    "build:admin": "npm run build --workspace=@formfit/admin",
     "lint": "npm run lint --workspaces --if-present",
     "supabase:start": "npx supabase start --exclude logflare,vector --ignore-health-check",
     "supabase:stop": "npx supabase stop",

@@ -1,12 +1,12 @@
 import "server-only"
 
 import { reportError } from "@formfit/shared/monitoring/server"
-import { getAuthenticatedProfile } from "@formfit/shared/supabase/auth"
+import { getAuthenticatedProfile, isApprovedCoach } from "@formfit/shared/supabase/auth"
 
-/** Returns the coach's user id, or null when the request isn't from a signed-in coach. */
+/** Returns the coach's user id, or null when the request isn't from an approved coach. */
 export async function getApiCoachId(): Promise<string | null> {
   const session = await getAuthenticatedProfile()
-  if (!session || session.profile.role !== "coach") return null
+  if (!session || !isApprovedCoach(session)) return null
   return session.user.id
 }
 

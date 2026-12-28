@@ -2,7 +2,7 @@ import { Suspense } from "react"
 import { redirect } from "next/navigation"
 
 import { getInitials } from "@formfit/shared/clients-data"
-import { getAuthenticatedProfile } from "@formfit/shared/supabase/auth"
+import { getAuthenticatedProfile, isApprovedCoach } from "@formfit/shared/supabase/auth"
 
 import { DashboardShell } from "@/components/dashboard/dashboard-shell"
 
@@ -25,6 +25,10 @@ export default async function AppLayout({
 
   if (session.profile.role !== "coach") {
     redirect("/login?error=coach_required")
+  }
+
+  if (!isApprovedCoach(session)) {
+    redirect("/approval")
   }
 
   const email = session.profile.email || session.user.email || ""

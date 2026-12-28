@@ -8,7 +8,7 @@ export default function CoachSignupPage() {
   return (
     <AuthShell
       title="Create coach account"
-      description="For coaches only. If you're a client, open the invite link from your coach instead."
+      description="For coaches only. We review each new account before it opens. If you're a client, use the invite link from your coach instead."
     >
       <AuthForm
         action={signUpCoach}

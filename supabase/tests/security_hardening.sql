@@ -165,6 +165,7 @@ SELECT lives_ok(
   'service_role can promote coach_a'
 );
 SELECT public.admin_set_user_role(tests.uid('coach_b@test.local'), 'coach');
+UPDATE public.coach_access SET status = 'approved';
 SELECT tests.clear_auth();
 
 -- ---------------------------------------------------------------------------

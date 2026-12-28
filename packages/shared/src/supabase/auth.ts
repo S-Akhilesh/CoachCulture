@@ -8,6 +8,8 @@ export type UserRole = Database["public"]["Enums"]["user_role"]
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"]
 
+export type CoachStatus = Database["public"]["Enums"]["coach_access_status"]
+
 export type AuthUser = {
   id: string
   email: string | undefined
@@ -16,6 +18,8 @@ export type AuthUser = {
 export type AuthenticatedProfile = {
   user: AuthUser
   profile: Profile
+  /** Whether an admin lets this coach work. Null for clients. */
+  coachStatus: CoachStatus | null
 }
 
 export class AuthError extends Error {
@@ -57,19 +61,23 @@ async function getConfirmedUser(): Promise<AuthUser | null> {
   }
 }
 
-export async function getProfile(userId: string): Promise<Profile | null> {
+async function getProfile(
+  userId: string
+): Promise<Pick<AuthenticatedProfile, "profile" | "coachStatus"> | null> {
   const supabase = await createServerClient()
   const { data, error } = await supabase
     .from("profiles")
-    .select("*")
+    .select("*, coach_access(status)")
     .eq("id", userId)
     .maybeSingle()
 
   if (error) {
     throw new AuthError(error.message)
   }
+  if (!data) return null
 
-  return data
+  const { coach_access, ...profile } = data
+  return { profile, coachStatus: coach_access?.status ?? null }
 }
 
 /** Layout and page render in the same request, so they share one lookup. */
@@ -82,10 +90,10 @@ async function withProfile(
 ): Promise<AuthenticatedProfile | null> {
   if (!user) return null
 
-  const profile = await getProfile(user.id)
-  if (!profile) return null
+  const found = await getProfile(user.id)
+  if (!found) return null
 
-  return { user, profile }
+  return { user, ...found }
 }
 
 export async function requireAuthenticatedProfile(): Promise<AuthenticatedProfile> {
@@ -96,9 +104,17 @@ export async function requireAuthenticatedProfile(): Promise<AuthenticatedProfil
   return session
 }
 
+/**
+ * A coach an admin has approved and not suspended. The database applies the
+ * same rule (is_coach), so pages must not expect data for anyone else.
+ */
+export function isApprovedCoach(session: AuthenticatedProfile): boolean {
+  return session.profile.role === "coach" && session.coachStatus === "approved"
+}
+
 export async function requireCoachProfile(): Promise<AuthenticatedProfile> {
   const session = await requireAuthenticatedProfile()
-  if (session.profile.role !== "coach") {
+  if (!isApprovedCoach(session)) {
     throw new AuthError("Coach access required")
   }
   return session
