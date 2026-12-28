@@ -28,6 +28,7 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 | 1.4 | Workout plans | Create, edit and delete plans with days and exercises. Saving writes a revision, and assigning pins each client to a revision (`workout_assignments`). Done in #11. |
 | 1.5 | Diet plans | Same as workouts, using the `diet_*` tables. Done in #12. |
 | 1.6 | Dashboard | KPI cards, "needs attention", recent activity and the chart are computed from real rows, with honest empty states for a new coach. Done in #13. |
+| 1.7 | Custom library | Coaches add their own exercises (with any category) and foods (macros and micronutrients) from the pickers. Items belong to the coach: only they and their clients see them, and the shared library stays read-only. Built; needs migration `20261228140000`. |
 
 ## Phase 2 — Client portal on real data
 

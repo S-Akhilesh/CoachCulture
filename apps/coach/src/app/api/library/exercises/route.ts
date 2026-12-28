@@ -1,7 +1,7 @@
 import { listExerciseLibrary } from "@formfit/shared/coach/libraries"
 
 import {
-  PRIVATE_CACHE,
+  NO_STORE,
   getApiCoachId,
   serverError,
   unauthorized,
@@ -13,7 +13,7 @@ export async function GET() {
 
   try {
     const items = await listExerciseLibrary(coachId)
-    return Response.json({ items }, { headers: PRIVATE_CACHE })
+    return Response.json({ items }, { headers: NO_STORE })
   } catch (error) {
     return serverError(error instanceof Error ? error.message : String(error))
   }

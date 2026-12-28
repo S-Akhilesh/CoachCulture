@@ -18,5 +18,5 @@ export function serverError(message: string) {
   return Response.json({ error: "Couldn't load the library." }, { status: 500 })
 }
 
-/** Library data is per-coach: only the browser may cache it, briefly. */
-export const PRIVATE_CACHE = { "Cache-Control": "private, max-age=60" }
+/** Library data is per-coach and changes when they add items; the pickers keep it in memory. */
+export const NO_STORE = { "Cache-Control": "private, no-store" }

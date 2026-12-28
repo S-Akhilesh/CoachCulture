@@ -1,6 +1,7 @@
 import "server-only"
 
 import type { FoodLibraryItem } from "../diet-plans-data"
+import { type Micronutrients, readMicronutrients } from "../library-items"
 import { createClient } from "../supabase/server"
 import type { ExerciseLibraryItem } from "../workouts-data"
 
@@ -13,7 +14,12 @@ import type { ExerciseLibraryItem } from "../workouts-data"
 export type LibrarySource = "global" | "mine"
 
 export type ExerciseLibraryEntry = ExerciseLibraryItem & { source: LibrarySource }
-export type FoodLibraryEntry = FoodLibraryItem & { source: LibrarySource }
+export type FoodLibraryEntry = FoodLibraryItem & {
+  source: LibrarySource
+  servingAmount: number
+  servingUnit: string
+  micronutrients: Micronutrients
+}
 
 export async function listExerciseLibrary(
   coachId: string
@@ -47,7 +53,7 @@ export async function listFoodLibrary(coachId: string): Promise<FoodLibraryEntry
   const { data, error } = await supabase
     .from("foods")
     .select(
-      "id, name, serving_size, serving_unit, calories, protein, carbohydrates, fat, owner_coach_id"
+      "id, name, serving_size, serving_unit, calories, protein, carbohydrates, fat, micronutrients, owner_coach_id"
     )
     .or(`owner_coach_id.is.null,owner_coach_id.eq.${coachId}`)
     .order("name")
@@ -62,6 +68,9 @@ export async function listFoodLibrary(coachId: string): Promise<FoodLibraryEntry
     protein: Number(row.protein),
     carbs: Number(row.carbohydrates),
     fat: Number(row.fat),
+    servingAmount: Number(row.serving_size),
+    servingUnit: row.serving_unit,
+    micronutrients: readMicronutrients(row.micronutrients),
     source: row.owner_coach_id ? "mine" : "global",
   }))
 }
