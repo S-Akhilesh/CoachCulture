@@ -1,6 +1,6 @@
 import Link from "next/link"
 
-import { PAGE_SIZE } from "@/lib/coaches"
+import { PAGE_SIZE } from "@/lib/lists"
 
 export function pageNumber(value?: string): number {
   const page = Number(value)

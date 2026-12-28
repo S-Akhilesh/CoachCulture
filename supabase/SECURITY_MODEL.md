@@ -71,7 +71,7 @@ When `coach_clients.status` → `inactive`:
 1. Trigger cancels all **active** workout/diet assignments for that pair.
 2. New sessions/meal logs fail (require active assignment).
 3. New assignments fail (require active relationship).
-4. Historical sessions, set logs, meal logs, progress remain; coaches use `coach_can_view_client_history`; clients keep own rows and can still **read** revisions they were once assigned (not as a live plan).
+4. Historical sessions, set logs, meal logs, progress remain; their coach uses `coach_can_view_client_history`, which ends when the client moves to another coach; clients keep own rows and can still **read** revisions they were once assigned (not as a live plan).
 
 ## 6. Duplicate set prevention (Issue 6)
 

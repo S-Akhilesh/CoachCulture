@@ -9,7 +9,7 @@ export const instant = false
 export default async function LoginPage() {
   const state = await getAdminState()
   if (state.step === "code") redirect("/verify")
-  if (state.step === "done") redirect("/coaches")
+  if (state.step === "done") redirect("/")
 
   return (
     <SignInShell title="Admin sign in" description="For the people who run CoachCulture.">

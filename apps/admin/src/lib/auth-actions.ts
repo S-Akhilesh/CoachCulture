@@ -112,7 +112,7 @@ export async function verifyCode(_prev: SignInState, formData: FormData): Promis
     return { error: "That code didn't work. Wait for the next one and try again." }
   }
 
-  redirect("/coaches")
+  redirect("/")
 }
 
 export async function signOut() {

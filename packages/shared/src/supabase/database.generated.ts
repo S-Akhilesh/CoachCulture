@@ -1342,16 +1342,76 @@ export type Database = {
           total: number
         }[]
       }
+      admin_cancel_invitation: { Args: { p_invitation_id: string }; Returns: undefined }
+      admin_list_clients: {
+        Args: { p_limit?: number; p_offset?: number; p_search?: string; p_state?: string }
+        Returns: {
+          coach_id: string | null
+          coach_name: string | null
+          email: string
+          full_name: string
+          id: string
+          joined_at: string
+          last_active_at: string | null
+          matches: number
+          status: string
+        }[]
+      }
+      admin_list_invitations: {
+        Args: { p_expired?: boolean; p_limit?: number; p_offset?: number; p_search?: string }
+        Returns: {
+          coach_name: string
+          created_at: string
+          email: string
+          expires_at: string
+          full_name: string
+          id: string
+          matches: number
+        }[]
+      }
+      admin_move_client: {
+        Args: { p_client_id: string; p_coach_id: string; p_reason?: string }
+        Returns: undefined
+      }
+      admin_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          clients: number
+          clients_active: number
+          clients_new: number
+          coaches: number
+          coaches_active: number
+          coaches_new: number
+          coaches_waiting: number
+          invitations_pending: number
+        }[]
+      }
+      admin_quiet_coaches: {
+        Args: { p_limit?: number }
+        Returns: {
+          active_clients: number
+          email: string
+          full_name: string
+          id: string
+          last_active_at: string | null
+        }[]
+      }
+      admin_request_password_reset: {
+        Args: { p_user_id: string }
+        Returns: { email: string; role: Database["public"]["Enums"]["user_role"] }[]
+      }
       admin_list_actions: {
         Args: { p_limit?: number; p_offset?: number }
         Returns: {
           action: string
           admin_name: string | null
           created_at: string
+          from_coach_name: string | null
           id: number
           matches: number
           reason: string
           target_name: string | null
+          to_coach_name: string | null
         }[]
       }
       admin_list_coaches: {
