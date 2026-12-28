@@ -1,0 +1,39 @@
+import { defineConfig, devices } from "@playwright/test"
+
+import { localSupabase } from "./tests/e2e/local-supabase"
+
+const local = localSupabase()
+
+const env = {
+  NEXT_PUBLIC_SUPABASE_URL: local.url,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local.anonKey,
+  SUPABASE_SERVICE_ROLE_KEY: local.serviceKey,
+  NEXT_PUBLIC_COACH_APP_URL: "http://localhost:3000",
+  NEXT_PUBLIC_CLIENT_APP_URL: "http://localhost:3001",
+}
+
+// Never reuse a running server: it could be connected to the live database.
+const app = (name: string, port: number) => ({
+  command: `npm run build --workspace=@formfit/${name} && npm run start --workspace=@formfit/${name}`,
+  url: `http://localhost:${port}/login`,
+  env,
+  reuseExistingServer: false,
+  timeout: 180_000,
+})
+
+export default defineConfig({
+  testDir: "tests/e2e",
+  timeout: 45_000,
+  expect: { timeout: 10_000 },
+  workers: 2,
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  reporter: process.env.CI ? [["list"], ["github"]] : "list",
+  use: {
+    ...devices["Pixel 7"],
+    baseURL: "http://localhost:3001",
+    channel: "chrome",
+    screenshot: "only-on-failure",
+  },
+  webServer: [app("coach", 3000), app("client", 3001)],
+})
