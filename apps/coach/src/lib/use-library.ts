@@ -59,10 +59,17 @@ export function useLibrary<T>(url: string, enabled: boolean) {
 
   const retry = useCallback(() => setAttempt((n) => n + 1), [])
 
+  /** After an item was added, changed or deleted. */
+  const refresh = useCallback(() => {
+    cache.delete(url)
+    setAttempt((n) => n + 1)
+  }, [url])
+
   return {
     items: state.items,
     isLoading: enabled && (state.status === "idle" || state.status === "loading"),
     error: state.status === "error" ? state.error : null,
     retry,
+    refresh,
   }
 }

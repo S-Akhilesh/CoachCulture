@@ -624,6 +624,7 @@ export type Database = {
           created_at: string
           fat: number
           id: string
+          micronutrients: Json
           name: string
           owner_coach_id: string | null
           protein: number
@@ -637,6 +638,7 @@ export type Database = {
           created_at?: string
           fat?: number
           id?: string
+          micronutrients?: Json
           name: string
           owner_coach_id?: string | null
           protein?: number
@@ -650,6 +652,7 @@ export type Database = {
           created_at?: string
           fat?: number
           id?: string
+          micronutrients?: Json
           name?: string
           owner_coach_id?: string | null
           protein?: number
