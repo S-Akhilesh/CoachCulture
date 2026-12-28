@@ -18,6 +18,7 @@
     "./input": "./src/components/ui/input.tsx",
     "./label": "./src/components/ui/label.tsx",
     "./logo-mark": "./src/components/ui/logo-mark.tsx",
+    "./portfolio-page": "./src/components/ui/portfolio-page.tsx",
     "./select": "./src/components/ui/select.tsx",
     "./separator": "./src/components/ui/separator.tsx",
     "./sheet": "./src/components/ui/sheet.tsx",
