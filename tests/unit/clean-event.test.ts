@@ -55,6 +55,8 @@ test("a report keeps only the listed fields", () => {
   for (const secret of ["priya", "Priya", "203.0", "secret", "71", ID, "Asha", "host"]) {
     assert.ok(!sent.includes(secret), `the report contains ${secret}`)
   }
+  // This exact address is what stops Sentry from storing the sender's city.
+  assert.deepEqual(report.user, { ip_address: "0.0.0.0" })
   assert.deepEqual(report.tags, { app: "client", route: "/[id]/progress" })
   assert.equal(report.exception?.values?.[0].value, "No profile for [email]")
   assert.equal(report.exception?.values?.[0].stacktrace?.frames?.[0].lineno, 3)

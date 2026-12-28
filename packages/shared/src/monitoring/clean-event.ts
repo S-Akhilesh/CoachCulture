@@ -4,7 +4,7 @@ import type { ErrorEvent } from "@sentry/core"
  * What an error report may contain. These apps hold health data, so a report
  * is rebuilt from the few fields listed here instead of removing the bad ones
  * from whatever the SDK collected: no user, cookies, headers, form contents,
- * breadcrumbs or variables.
+ * breadcrumbs, variables or location.
  */
 export function cleanEvent(event: ErrorEvent): ErrorEvent {
   return {
@@ -16,6 +16,9 @@ export function cleanEvent(event: ErrorEvent): ErrorEvent {
     environment: event.environment,
     release: event.release,
     fingerprint: event.fingerprint,
+    // Without an address, Sentry looks up the sender's own and stores their
+    // city. Its "never infer the IP" setting still keeps the city.
+    user: { ip_address: "0.0.0.0" },
     tags: Object.fromEntries(
       ALLOWED_TAGS.flatMap((name) => {
         const value = event.tags?.[name]
