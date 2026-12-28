@@ -2,6 +2,7 @@ import {
   getActiveDietPlan,
   getActiveWorkoutPlan,
 } from "@formfit/shared/client/plans"
+import { getProgressEntries } from "@formfit/shared/client/progress"
 
 import { ClientDashboard } from "@/components/client-dashboard"
 import { ClientHome } from "@/components/client-home"
@@ -17,9 +18,16 @@ export default async function PortalHomePage({
   const clientId = await getPageClientId(params)
   if (!clientId) return <ClientDashboard />
 
-  const [workoutPlan, dietPlan] = await Promise.all([
+  const [workoutPlan, dietPlan, [latestProgress]] = await Promise.all([
     getActiveWorkoutPlan(clientId),
     getActiveDietPlan(clientId),
+    getProgressEntries(clientId, 1),
   ])
-  return <ClientHome workoutPlan={workoutPlan} dietPlan={dietPlan} />
+  return (
+    <ClientHome
+      workoutPlan={workoutPlan}
+      dietPlan={dietPlan}
+      latestProgress={latestProgress ?? null}
+    />
+  )
 }

@@ -15,10 +15,8 @@ import {
   type DailyMealLog,
   type MealLogEntry,
   type ProgressEntry,
-  type ProgressFormValues,
   type WorkoutSession,
   createDailyMealLog,
-  createProgressEntry,
   createWorkoutSession,
   getAssignedDietPlan,
   getAssignedWorkoutPlan,
@@ -58,7 +56,7 @@ type PortalContextValue = {
     mealId: string,
     updater: (meal: MealLogEntry) => MealLogEntry
   ) => void
-  addProgressEntry: (values: ProgressFormValues) => ProgressEntry | null
+  addProgressEntry: (entry: ProgressEntry) => void
   deleteProgressEntry: (entryId: string) => void
 }
 
@@ -300,17 +298,9 @@ export function PortalProvider({
     [clientId, dietPlan]
   )
 
-  const addProgressEntry = useCallback(
-    (values: ProgressFormValues) => {
-      const weight = Number(values.weight)
-      if (!Number.isFinite(weight) || weight <= 0) return null
-
-      const created = createProgressEntry(clientId, values)
-      setProgressEntries((current) => [created, ...current])
-      return created
-    },
-    [clientId]
-  )
+  const addProgressEntry = useCallback((entry: ProgressEntry) => {
+    setProgressEntries((current) => [entry, ...current])
+  }, [])
 
   const deleteProgressEntry = useCallback((entryId: string) => {
     setProgressEntries((current) =>
