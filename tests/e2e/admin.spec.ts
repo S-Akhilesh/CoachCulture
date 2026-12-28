@@ -86,7 +86,8 @@ test("an admin approves, suspends and reactivates a coach", async ({ page, studi
   await setUpAdmin(page, studio)
   await page.getByRole("link", { name: "Coaches", exact: true }).click()
   const find = async (tab: RegExp) => {
-    const link = page.getByRole("link", { name: tab })
+    // The overview has links with the same names, and can still be on screen.
+    const link = page.getByRole("navigation", { name: "Filter" }).getByRole("link", { name: tab })
     await link.click()
     await expect(link).toHaveAttribute("aria-current", "page")
     await page.getByLabel("Search coaches").fill(coach.email)
