@@ -1,5 +1,8 @@
 import { execFileSync } from "node:child_process"
 
+/** The coach sign-up code the test servers run with. */
+export const COACH_CODE = "e2e-coach-code"
+
 type LocalSupabase = { url: string; anonKey: string; serviceKey: string }
 
 /**

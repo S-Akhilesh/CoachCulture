@@ -59,7 +59,7 @@ export async function signUpCoach(
   const email = String(formData.get("email") ?? "").trim().toLowerCase()
   const password = String(formData.get("password") ?? "")
   const confirmPassword = String(formData.get("confirmPassword") ?? "")
-  const onboardingSecret = String(formData.get("onboardingSecret") ?? "")
+  const onboardingSecret = String(formData.get("onboardingSecret") ?? "").trim()
   const clientKey = await getRequestClientKey()
 
   const rate = await enforceRateLimit({
@@ -89,7 +89,10 @@ export async function signUpCoach(
   }
 
   if (onboardingSecret !== expectedSecret) {
-    return { error: "Invalid onboarding secret." }
+    return {
+      error:
+        "That onboarding secret isn't right. Check it with whoever gave it to you.",
+    }
   }
 
   const mustConfirm = requireEmailConfirmation()
