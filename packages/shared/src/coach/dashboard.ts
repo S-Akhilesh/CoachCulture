@@ -33,6 +33,9 @@ export type ActivityEvent = {
     | "diet-assigned"
     | "workout-completed"
     | "meal-logged"
+    | "weight-logged"
+  /** Null until an invited person has joined. */
+  clientId: string | null
   clientName: string
   description: string
   at: string
@@ -74,6 +77,7 @@ export async function getDashboardData(coachId: string): Promise<DashboardData> 
     dietPlansResult,
     sessionsResult,
     mealsResult,
+    weightsResult,
   ] = await Promise.all([
     supabase
       .from("coach_clients")
@@ -144,6 +148,12 @@ export async function getDashboardData(coachId: string): Promise<DashboardData> 
       .eq("status", "completed")
       .order("logged_at", { ascending: false })
       .limit(MAX_ACTIVITY),
+    supabase
+      .from("progress_entries")
+      .select("id, client_id, body_weight, created_at")
+      .not("body_weight", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(50),
   ])
 
   const relationships = check(relationshipsResult)
@@ -154,6 +164,7 @@ export async function getDashboardData(coachId: string): Promise<DashboardData> 
   const recentDietAssignments = check(recentDietAssignmentsResult)
   const sessions = check(sessionsResult)
   const meals = check(mealsResult)
+  const weights = check(weightsResult)
   if (workoutPlansResult.error) throw new Error(workoutPlansResult.error.message)
   if (dietPlansResult.error) throw new Error(dietPlansResult.error.message)
 
@@ -224,10 +235,20 @@ export async function getDashboardData(coachId: string): Promise<DashboardData> 
   }
 
   // --- Recent activity -----------------------------------------------------
+  // Only the latest weight per client: several can be added in one go.
+  const activeIds = new Set(activeClients.map((row) => row.client_id))
+  const latestWeights = new Map<string, (typeof weights)[number]>()
+  for (const row of weights) {
+    if (activeIds.has(row.client_id) && !latestWeights.has(row.client_id)) {
+      latestWeights.set(row.client_id, row)
+    }
+  }
+
   const activity: ActivityEvent[] = [
     ...relationships.map((row) => ({
       id: `joined-${row.client_id}`,
       kind: "joined" as const,
+      clientId: row.client_id,
       clientName: clientName(row.client_id),
       description: "Joined your roster",
       at: row.created_at,
@@ -237,6 +258,7 @@ export async function getDashboardData(coachId: string): Promise<DashboardData> 
       .map((invite) => ({
         id: `invited-${invite.id}`,
         kind: "invited" as const,
+        clientId: null,
         clientName: invite.full_name || invite.email,
         description: "Invitation sent",
         at: invite.created_at,
@@ -244,6 +266,7 @@ export async function getDashboardData(coachId: string): Promise<DashboardData> 
     ...recentWorkoutAssignments.map((row) => ({
       id: `wa-${row.id}`,
       kind: "workout-assigned" as const,
+      clientId: row.client_id,
       clientName: clientName(row.client_id),
       description: `Assigned workout plan “${row.plan?.name ?? "Untitled"}”`,
       at: row.assigned_at,
@@ -251,6 +274,7 @@ export async function getDashboardData(coachId: string): Promise<DashboardData> 
     ...recentDietAssignments.map((row) => ({
       id: `da-${row.id}`,
       kind: "diet-assigned" as const,
+      clientId: row.client_id,
       clientName: clientName(row.client_id),
       description: `Assigned diet plan “${row.plan?.name ?? "Untitled"}”`,
       at: row.assigned_at,
@@ -258,6 +282,7 @@ export async function getDashboardData(coachId: string): Promise<DashboardData> 
     ...sessions.slice(0, MAX_ACTIVITY).map((row) => ({
       id: `ws-${row.id}`,
       kind: "workout-completed" as const,
+      clientId: row.client_id,
       clientName: clientName(row.client_id),
       description: row.workout_revision_days?.day_name
         ? `Completed ${row.workout_revision_days.day_name}`
@@ -267,11 +292,20 @@ export async function getDashboardData(coachId: string): Promise<DashboardData> 
     ...meals.map((row) => ({
       id: `ml-${row.id}`,
       kind: "meal-logged" as const,
+      clientId: row.client_id,
       clientName: clientName(row.client_id),
       description: row.diet_revision_meals?.name
         ? `Logged ${row.diet_revision_meals.name}`
         : "Logged a meal",
       at: row.logged_at,
+    })),
+    ...[...latestWeights.values()].map((row) => ({
+      id: `pe-${row.id}`,
+      kind: "weight-logged" as const,
+      clientId: row.client_id,
+      clientName: clientName(row.client_id),
+      description: `Logged weight: ${Number(row.body_weight)} kg`,
+      at: row.created_at,
     })),
   ]
     .filter((event) => event.at)

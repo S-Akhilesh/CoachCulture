@@ -80,7 +80,19 @@ export type DailyMealLog = {
 }
 
 /** One stored meal log, with the day it belongs to. */
-export type SavedMealLog = MealLogEntry & { date: string }
+export type SavedMealLog = MealLogEntry & {
+  date: string
+  /** Daily target of the plan it was logged against. */
+  calorieTarget?: number | null
+}
+
+export type MealDay = {
+  date: string
+  /** Only what was eaten, in plan order. */
+  meals: MealLogEntry[]
+  nutrition: NutritionMacros
+  calorieTarget: number | null
+}
 
 export type ProgressEntry = {
   id: string
@@ -366,6 +378,23 @@ export function getDailyMealLogNutrition(
   return sumNutrition(log.meals.map(getMealLogNutrition))
 }
 
+/** Eaten meals by day, newest day first. Days with nothing eaten are left out. */
+export function groupMealsByDay(logs: SavedMealLog[]): MealDay[] {
+  const days = new Map<string, SavedMealLog[]>()
+  for (const log of logs) {
+    if (!log.eaten) continue
+    days.set(log.date, [...(days.get(log.date) ?? []), log])
+  }
+  return [...days]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([date, meals]) => ({
+      date,
+      meals,
+      nutrition: getDailyMealLogNutrition({ meals }),
+      calorieTarget: meals.at(-1)?.calorieTarget || null,
+    }))
+}
+
 export function getPrescribedMealNutrition(meal: DietMeal): NutritionMacros {
   return sumNutrition(meal.foods.map(getFoodItemNutrition))
 }
@@ -460,6 +489,16 @@ export function sortProgressEntries(entries: ProgressEntry[]) {
 
 export function getLatestProgressEntry(entries: ProgressEntry[]) {
   return sortProgressEntries(entries)[0] ?? null
+}
+
+/** For the weight chart: oldest first. */
+export function getWeightPoints(entries: ProgressEntry[]) {
+  return sortProgressEntries(entries)
+    .reverse()
+    .map((entry) => ({
+      label: formatSessionDate(entry.date),
+      weight: entry.weight,
+    }))
 }
 
 export function getWeightTrend(entries: ProgressEntry[]) {

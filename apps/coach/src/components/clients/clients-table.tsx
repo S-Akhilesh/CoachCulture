@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { MailPlus, MoreHorizontal, Search, Users } from "lucide-react"
 
 import { ClientStatusBadge } from "@/components/clients/client-status-badge"
@@ -52,7 +53,6 @@ type ClientsTableProps = {
   statusFilter: StatusFilter
   onSearchChange: (value: string) => void
   onStatusFilterChange: (value: StatusFilter) => void
-  onView: (client: Client) => void
   onEdit: (client: Client) => void
 }
 
@@ -64,7 +64,6 @@ export function ClientsTable({
   statusFilter,
   onSearchChange,
   onStatusFilterChange,
-  onView,
   onEdit,
 }: ClientsTableProps) {
   return (
@@ -168,7 +167,12 @@ export function ClientsTable({
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <p className="truncate font-medium">{client.fullName}</p>
+                        <Link
+                          href={`/clients/${client.id}`}
+                          className="block truncate font-medium hover:underline"
+                        >
+                          {client.fullName}
+                        </Link>
                         <p className="truncate text-xs text-muted-foreground md:hidden">
                           {client.email}
                         </p>
@@ -198,7 +202,9 @@ export function ClientsTable({
                         <MoreHorizontal className="size-4" />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => onView(client)}>
+                        <DropdownMenuItem
+                          render={<Link href={`/clients/${client.id}`} />}
+                        >
                           View
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => onEdit(client)}>

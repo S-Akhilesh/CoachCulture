@@ -9,7 +9,9 @@ import {
   getDailyMealLogNutrition,
   formatSessionDate,
   getSessionProgress,
+  getWeightPoints,
   getWeightTrend,
+  groupMealsByDay,
   localDateString,
   mergeSavedMeals,
   parseTargetReps,
@@ -151,4 +153,49 @@ test("the trend runs from the oldest to the newest entry, even within a day", ()
   ]
   assert.equal(getWeightTrend(entries)?.delta, -4)
   assert.equal(getWeightTrend(entries.slice(1)), null)
+})
+
+test("meals are grouped by day, newest first, without the ones not eaten", () => {
+  const meal = (date: string, mealId: string, eaten: boolean, actualQuantity = 1): SavedMealLog => ({
+    date,
+    mealId,
+    mealName: mealId,
+    timing: "",
+    eaten,
+    calorieTarget: 2000,
+    foods: [
+      {
+        foodItemId: mealId,
+        name: mealId,
+        servingSize: "100 g",
+        prescribedQuantity: 1,
+        actualQuantity,
+        baseCalories: 100,
+        baseProtein: 10,
+        baseCarbs: 5,
+        baseFat: 2,
+      },
+    ],
+  })
+  const days = groupMealsByDay([
+    meal("2026-01-01", "breakfast", true),
+    meal("2026-01-02", "breakfast", true, 2),
+    meal("2026-01-03", "breakfast", false),
+    meal("2026-01-02", "lunch", true),
+  ])
+  assert.deepEqual(
+    days.map((day) => [day.date, day.meals.length, day.nutrition.calories, day.calorieTarget]),
+    [
+      ["2026-01-02", 2, 300, 2000],
+      ["2026-01-01", 1, 100, 2000],
+    ]
+  )
+})
+
+test("weight chart points run oldest to newest", () => {
+  const entry = (date: string, weight: number) => ({ date, weight, createdAt: date }) as ProgressEntry
+  assert.deepEqual(
+    getWeightPoints([entry("2026-01-09", 79), entry("2026-01-02", 81)]).map((point) => point.weight),
+    [81, 79]
+  )
 })

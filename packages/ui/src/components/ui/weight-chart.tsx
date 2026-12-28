@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   CartesianGrid,
   Line,
@@ -17,28 +17,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@formfit/ui/card"
-import {
-  type ProgressEntry,
-  formatSessionDate,
-  sortProgressEntries,
-} from "@formfit/shared/portal-data"
-
 const CHART_GREEN = "#3f8f6b"
 const CHART_HEIGHT = 240
 
-export function WeightChart({ entries }: { entries: ProgressEntry[] }) {
+/** Body weight in kg, oldest first. */
+export type WeightPoint = { label: string; weight: number }
+
+export function WeightChart({ points: data }: { points: WeightPoint[] }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
-
-  const data = useMemo(() => {
-    return sortProgressEntries(entries)
-      .reverse()
-      .map((entry) => ({
-        date: entry.date,
-        label: formatSessionDate(entry.date),
-        weight: entry.weight,
-      }))
-  }, [entries])
 
   useEffect(() => {
     const node = containerRef.current

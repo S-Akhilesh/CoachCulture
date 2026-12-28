@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react"
 import { MailPlus } from "lucide-react"
 
-import { ClientDetailSheet } from "@/components/clients/client-detail-sheet"
 import { ClientDetailsDialog } from "@/components/clients/client-details-dialog"
 import { InviteClientDialog } from "@/components/clients/invite-client-dialog"
 import { PendingInvitations } from "@/components/clients/pending-invitations"
@@ -26,11 +25,9 @@ export function ClientsView({ clients, invitations }: ClientsViewProps) {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all")
   const [inviteOpen, setInviteOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
-  const [viewingId, setViewingId] = useState<string | null>(null)
 
-  // Look up by id so the sheet/dialog always show the latest server data after a save.
+  // Look up by id so the dialog always shows the latest server data after a save.
   const editingClient = clients.find((client) => client.id === editingId) ?? null
-  const viewingClient = clients.find((client) => client.id === viewingId) ?? null
 
   const headerActions = useMemo(
     () => (
@@ -73,7 +70,6 @@ export function ClientsView({ clients, invitations }: ClientsViewProps) {
         statusFilter={statusFilter}
         onSearchChange={setSearch}
         onStatusFilterChange={setStatusFilter}
-        onView={(client) => setViewingId(client.id)}
         onEdit={(client) => setEditingId(client.id)}
       />
 
@@ -86,18 +82,6 @@ export function ClientsView({ clients, invitations }: ClientsViewProps) {
       />
 
       <InviteClientDialog open={inviteOpen} onOpenChange={setInviteOpen} />
-
-      <ClientDetailSheet
-        client={viewingClient}
-        open={viewingClient !== null}
-        onOpenChange={(open) => {
-          if (!open) setViewingId(null)
-        }}
-        onEdit={(client) => {
-          setViewingId(null)
-          setEditingId(client.id)
-        }}
-      />
     </div>
   )
 }

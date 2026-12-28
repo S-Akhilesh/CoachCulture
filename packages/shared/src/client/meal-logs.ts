@@ -14,13 +14,32 @@ const DAY_MS = 24 * 60 * 60 * 1000
 export async function getRecentMealLogs(
   clientId: string
 ): Promise<SavedMealLog[]> {
+  return getMealLogs(clientId, { days: 1 })
+}
+
+/** Meals from `days` ago on, in plan order. */
+export async function getMealLogs(
+  clientId: string,
+  {
+    days,
+    coachId,
+  }: {
+    days: number
+    /** Only meals from plans this coach assigned. */
+    coachId?: string
+  }
+): Promise<SavedMealLog[]> {
   const supabase = await createClient()
-  const { data, error } = await supabase
+  let query = supabase
     .from("meal_logs")
     .select(
       `
       log_date, status,
-      meal:diet_revision_meals!inner ( id, name, timing, meal_order ),
+      assignment:diet_assignments!inner ( coach_id ),
+      meal:diet_revision_meals!inner (
+        id, name, timing, meal_order,
+        revision:diet_plan_revisions ( daily_calories )
+      ),
       items:meal_log_items (
         diet_revision_food_item_id, actual_quantity,
         prescribed:diet_revision_food_items ( quantity, item_order ),
@@ -29,7 +48,11 @@ export async function getRecentMealLogs(
     `
     )
     .eq("client_id", clientId)
-    .gte("log_date", new Date(Date.now() - DAY_MS).toISOString().slice(0, 10))
+    .gte("log_date", new Date(Date.now() - days * DAY_MS).toISOString().slice(0, 10))
+
+  if (coachId) query = query.eq("assignment.coach_id", coachId)
+
+  const { data, error } = await query
 
   if (error) throw new Error(error.message)
 
@@ -41,6 +64,7 @@ export async function getRecentMealLogs(
       mealName: row.meal.name,
       timing: row.meal.timing,
       eaten: row.status === "completed",
+      calorieTarget: Number(row.meal.revision?.daily_calories ?? 0) || null,
       foods: [...row.items]
         .sort(
           (a, b) =>

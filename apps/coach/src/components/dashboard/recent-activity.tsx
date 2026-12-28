@@ -1,7 +1,9 @@
+import Link from "next/link"
 import {
   CheckCircle2,
   ClipboardList,
   Mail,
+  Scale,
   UserPlus,
   Utensils,
 } from "lucide-react"
@@ -22,6 +24,7 @@ const KIND_STYLE = {
   "workout-assigned": { icon: ClipboardList, tone: "bg-slate-100 text-slate-700" },
   "diet-assigned": { icon: ClipboardList, tone: "bg-slate-100 text-slate-700" },
   "workout-completed": { icon: CheckCircle2, tone: "bg-emerald-50 text-emerald-700" },
+  "weight-logged": { icon: Scale, tone: "bg-sky-50 text-sky-700" },
   "meal-logged": { icon: Utensils, tone: "bg-amber-50 text-amber-700" },
 } as const
 
@@ -68,7 +71,18 @@ export function RecentActivity({
                   <Icon className="size-4" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{event.clientName}</p>
+                  <p className="truncate text-sm font-medium">
+                    {event.clientId ? (
+                      <Link
+                        href={`/clients/${event.clientId}`}
+                        className="hover:underline"
+                      >
+                        {event.clientName}
+                      </Link>
+                    ) : (
+                      event.clientName
+                    )}
+                  </p>
                   <p className="text-sm text-muted-foreground">{event.description}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {timeAgo(event.at, now)}
