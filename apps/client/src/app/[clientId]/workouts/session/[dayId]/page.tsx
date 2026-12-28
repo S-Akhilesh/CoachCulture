@@ -1,7 +1,12 @@
-import { redirect } from "next/navigation"
+import { getActiveWorkoutPlan } from "@formfit/shared/client/plans"
+import { getOpenWorkoutSession } from "@formfit/shared/client/workout-sessions"
 
-import { WorkoutSessionView } from "@/components/workout-session-view"
+import {
+  DemoWorkoutSession,
+  WorkoutSessionPage,
+} from "@/components/workout-session-view"
 import { getPageClientId } from "@/lib/client-session"
+import { isUuid } from "@/lib/log-action-utils"
 
 export const instant = false
 
@@ -10,11 +15,18 @@ export default async function PortalWorkoutSessionPage({
 }: {
   params: Promise<{ clientId: string; dayId: string }>
 }) {
-  // Sessions are only kept in the browser until logging moves to the database,
-  // so signed-in clients can't start one yet.
   const clientId = await getPageClientId(params)
-  if (clientId) redirect(`/${clientId}/workouts`)
-
   const { dayId } = await params
-  return <WorkoutSessionView dayId={dayId} />
+  if (!clientId) return <DemoWorkoutSession dayId={dayId} />
+
+  const [plan, session] = await Promise.all([
+    getActiveWorkoutPlan(clientId),
+    isUuid(dayId) ? getOpenWorkoutSession(clientId, dayId) : null,
+  ])
+  return (
+    <WorkoutSessionPage
+      day={plan?.days.find((day) => day.id === dayId) ?? null}
+      session={session}
+    />
+  )
 }

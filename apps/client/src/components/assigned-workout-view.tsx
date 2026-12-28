@@ -6,6 +6,7 @@ import { CheckCircle2, Clock, Dumbbell, Play } from "lucide-react"
 import { cn } from "cn"
 
 import { usePortal } from "@/components/portal-context"
+import { StartWorkoutButton } from "@/components/workout-session-view"
 import { Badge } from "@formfit/ui/badge"
 import { Button } from "@formfit/ui/button"
 import {
@@ -16,6 +17,7 @@ import {
   CardTitle,
 } from "@formfit/ui/card"
 import {
+  type WorkoutSession,
   formatSessionDate,
   getSessionProgress,
   wasDayCompletedToday,
@@ -23,19 +25,24 @@ import {
 import type { WorkoutPlan } from "@formfit/shared/workouts-data"
 
 /**
- * `plan` comes from the server for signed-in clients, who can't log sessions
- * until logging is stored in the database. Without it (demo portal), the plan
- * and sessions come from the browser's sample data.
+ * `plan` and `sessions` come from the server for signed-in clients. Without
+ * them (demo portal), both come from the browser's sample data.
  */
-export function AssignedWorkoutView({ plan }: { plan?: WorkoutPlan | null }) {
-  const {
-    clientId,
-    workoutPlan: demoPlan,
-    sessions,
-    getInProgressSession,
-  } = usePortal()
-  const canLog = plan === undefined
-  const workoutPlan = canLog ? demoPlan : plan
+export function AssignedWorkoutView({
+  plan,
+  sessions: saved,
+}: {
+  plan?: WorkoutPlan | null
+  sessions?: WorkoutSession[]
+}) {
+  const { clientId, workoutPlan: demoPlan, sessions: demoSessions } = usePortal()
+  const isDemo = plan === undefined
+  const workoutPlan = isDemo ? demoPlan : plan
+  const sessions = saved ?? demoSessions
+  const getInProgressSession = (dayId: string) =>
+    sessions.find(
+      (session) => session.status === "in_progress" && session.dayId === dayId
+    )
   const [selectedDayId, setSelectedDayId] = useState<string | null>(null)
 
   const selectedDay = useMemo(() => {
@@ -50,15 +57,34 @@ export function AssignedWorkoutView({ plan }: { plan?: WorkoutPlan | null }) {
     (session) => session.status === "completed"
   )
   const base = `/${clientId}`
+  const planDayIds = new Set(workoutPlan?.days.map((day) => day.id))
+  // Started before the coach last edited the plan, so no day below matches.
+  const olderOpenSessions = sessions.filter(
+    (session) =>
+      session.status === "in_progress" && !planDayIds.has(session.dayId)
+  )
+  const historyButton = (
+    <Button
+      nativeButton={false}
+      variant="outline"
+      size="sm"
+      render={<Link href={`${base}/workouts/history`} />}
+    >
+      Session history
+    </Button>
+  )
 
   if (!workoutPlan) {
     return (
       <div className="space-y-4">
-        <div>
-          <h1 className="text-2xl font-medium tracking-tight">Workouts</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Your assigned training plan
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-medium tracking-tight">Workouts</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Your assigned training plan
+            </p>
+          </div>
+          {sessions.length > 0 ? historyButton : null}
         </div>
         <Card className="shadow-none">
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
@@ -84,6 +110,7 @@ export function AssignedWorkoutView({ plan }: { plan?: WorkoutPlan | null }) {
   const selectedDone =
     selectedDay != null &&
     wasDayCompletedToday(sessions, selectedDay.id, clientId)
+  const startLabel = selectedDone ? "Train again" : "Start workout"
 
   return (
     <div className="space-y-6">
@@ -94,21 +121,12 @@ export function AssignedWorkoutView({ plan }: { plan?: WorkoutPlan | null }) {
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {workoutPlan.goal} ·{" "}
-            {canLog
+            {isDemo
               ? `${workoutPlan.daysPerWeek} days/week`
               : `${workoutPlan.daysPerWeek} training ${workoutPlan.daysPerWeek === 1 ? "day" : "days"}`}
           </p>
         </div>
-        {canLog ? (
-          <Button
-            nativeButton={false}
-            variant="outline"
-            size="sm"
-            render={<Link href={`${base}/workouts/history`} />}
-          >
-            Session history
-          </Button>
-        ) : null}
+        {historyButton}
       </div>
 
       {workoutPlan.description ? (
@@ -116,6 +134,24 @@ export function AssignedWorkoutView({ plan }: { plan?: WorkoutPlan | null }) {
           {workoutPlan.description}
         </p>
       ) : null}
+
+      {olderOpenSessions.map((session) => (
+        <Link
+          key={session.id}
+          href={`${base}/workouts/session/${session.dayId}`}
+          className="flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-3 py-3 text-sm"
+        >
+          <span>
+            <span className="font-medium">
+              {session.dayName} · {session.dayFocus}
+            </span>
+            <span className="block text-xs text-muted-foreground">
+              Unfinished workout from before your plan was updated
+            </span>
+          </span>
+          <Badge>Continue</Badge>
+        </Link>
+      ))}
 
       <div className="flex gap-2 overflow-x-auto pb-1">
         {workoutPlan.days.map((day) => {
@@ -169,7 +205,9 @@ export function AssignedWorkoutView({ plan }: { plan?: WorkoutPlan | null }) {
                     : `${selectedDay.exercises.length} exercises`}
                 </CardDescription>
               </div>
-              {canLog && !selectedDay.isRestDay ? (
+              {selectedDay.isRestDay ||
+              selectedDay.exercises.length === 0 ? null : isDemo ||
+                inProgressForSelected ? (
                 <Button
                   nativeButton={false}
                   render={
@@ -179,13 +217,13 @@ export function AssignedWorkoutView({ plan }: { plan?: WorkoutPlan | null }) {
                   }
                 >
                   <Play data-icon="inline-start" />
-                  {inProgressForSelected
-                    ? "Continue"
-                    : selectedDone
-                      ? "Train again"
-                      : "Start workout"}
+                  {inProgressForSelected ? "Continue" : startLabel}
                 </Button>
-              ) : null}
+              ) : (
+                <StartWorkoutButton dayId={selectedDay.id}>
+                  {startLabel}
+                </StartWorkoutButton>
+              )}
             </div>
           </CardHeader>
           <CardContent className="space-y-3 pt-(--card-spacing)">
@@ -234,7 +272,7 @@ export function AssignedWorkoutView({ plan }: { plan?: WorkoutPlan | null }) {
         </Card>
       ) : null}
 
-      {canLog && completedSessions.length > 0 ? (
+      {completedSessions.length > 0 ? (
         <div className="space-y-3">
           <h2 className="text-sm font-medium">Recent sessions</h2>
           <div className="space-y-2">

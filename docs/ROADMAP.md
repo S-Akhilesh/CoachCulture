@@ -16,7 +16,7 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 
 **Phase 1 — Coach app on real data: done.** Clients, the exercise and food libraries, workout and diet plans (with revisions and assignments) and the dashboard all read and write Supabase. Migrations through `20261203150000` are applied in production.
 
-**The gap now:** clients see their assigned plans (2.1), but can't log workouts or meals yet, and progress entries are only kept in the browser. That's the rest of Phase 2.
+**The gap now:** clients see their plans (2.1) and log workouts (2.2), but can't log meals yet, and progress entries are only kept in the browser. That's the rest of Phase 2.
 
 ## Phase 1 — Coach app on real data (done)
 
@@ -33,15 +33,15 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 
 | # | Milestone | What "done" means |
 |---|---|---|
-| 2.1 | My plan | The client sees the workout and diet revisions they're assigned to. Built; read-only until 2.2 and 2.3. |
-| 2.2 | Workout logging | Starting or finishing a session writes `workout_sessions` and `exercise_set_logs`. |
+| 2.1 | My plan | The client sees the workout and diet revisions they're assigned to. Done in #14. |
+| 2.2 | Workout logging | Starting or finishing a session writes `workout_sessions` and `exercise_set_logs`. Sets save as the client goes; an unfinished workout can be continued or discarded, and survives the coach editing the plan. Built; needs migration `20261228120000`. |
 | 2.3 | Meal logging | `meal_logs` and `meal_log_items` against the assigned diet. |
 | 2.4 | Progress | Weight and measurements go in `progress_entries`, with a chart. |
 | 2.5 | Coach sees it | Client activity feeds the coach dashboard and the client detail sheet. |
 
 ## Phase 3 — Launch hardening
 
-- **Email:** set up custom SMTP (for example Resend or Postmark) in Supabase. The built-in sender is rate-limited to a few emails an hour and will fail as soon as real invites go out.
+- **Email:** custom SMTP is set up: Supabase sends through Resend as no-reply@rippedtags.com. Still to do: rewrite the default email templates (the first reset email landed in spam) and limit the Resend key to sending. Invites aren't emailed; coaches share the link.
 - **Security:** remove or rotate `COACH_ONBOARDING_SECRET` and run a review of the row-level security policies, including the Supabase security advisor.
 - **Sample data:** remove the mock data from production bundles. The demo portal stays development-only.
 - **Tests:** unit tests for the data layer, plus a Playwright smoke test covering signup → invite → assign plan → client logs a workout.

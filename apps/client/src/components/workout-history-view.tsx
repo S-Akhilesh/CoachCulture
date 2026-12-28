@@ -14,13 +14,20 @@ import {
   CardTitle,
 } from "@formfit/ui/card"
 import {
+  type WorkoutSession,
   formatSessionDate,
   formatSessionTime,
   getSessionProgress,
 } from "@formfit/shared/portal-data"
 
-export function WorkoutHistoryList() {
-  const { clientId, sessions } = usePortal()
+/** `sessions` comes from the server; the demo portal reads the browser's. */
+export function WorkoutHistoryList({
+  sessions: saved,
+}: {
+  sessions?: WorkoutSession[]
+}) {
+  const { clientId, sessions: demoSessions } = usePortal()
+  const sessions = saved ?? demoSessions
   const completed = sessions.filter((session) => session.status === "completed")
   const inProgress = sessions.filter(
     (session) => session.status === "in_progress"
@@ -117,9 +124,17 @@ export function WorkoutHistoryList() {
   )
 }
 
-export function WorkoutHistoryDetail({ sessionId }: { sessionId: string }) {
-  const { clientId, getSession } = usePortal()
-  const session = getSession(sessionId)
+export function DemoWorkoutHistoryDetail({ sessionId }: { sessionId: string }) {
+  const { getSession } = usePortal()
+  return <WorkoutHistoryDetail session={getSession(sessionId) ?? null} />
+}
+
+export function WorkoutHistoryDetail({
+  session,
+}: {
+  session: WorkoutSession | null
+}) {
+  const { clientId } = usePortal()
   const base = `/${clientId}`
 
   if (!session) {
@@ -162,7 +177,7 @@ export function WorkoutHistoryDetail({ sessionId }: { sessionId: string }) {
         <CardHeader>
           <CardTitle>Summary</CardTitle>
           <CardDescription>
-            {progress.completedSets}/{progress.totalSets} sets logged ·{" "}
+            {progress.completedSets}/{progress.totalSets} sets completed ·{" "}
             {progress.completedExercises}/{progress.totalExercises} exercises
           </CardDescription>
         </CardHeader>
@@ -196,13 +211,16 @@ export function WorkoutHistoryDetail({ sessionId }: { sessionId: string }) {
                   <span className="text-muted-foreground">
                     Set {set.setNumber}
                   </span>
-                  <span className="tabular-nums">
-                    {set.actualReps ?? "—"} reps
-                    {set.actualWeight != null
-                      ? ` × ${set.actualWeight} kg`
-                      : ""}
-                    {set.completed ? "" : " (skipped)"}
-                  </span>
+                  {set.completed ? (
+                    <span className="tabular-nums">
+                      {set.actualReps ?? "—"} reps
+                      {set.actualWeight != null
+                        ? ` × ${set.actualWeight} kg`
+                        : ""}
+                    </span>
+                  ) : (
+                    <span className="text-muted-foreground">Skipped</span>
+                  )}
                 </div>
               ))}
             </CardContent>
