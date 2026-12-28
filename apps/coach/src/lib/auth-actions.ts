@@ -3,6 +3,10 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
+import {
+  reportAuthFailure,
+  reportError,
+} from "@formfit/shared/monitoring/server"
 import { requireCoachProfile } from "@formfit/shared/supabase/auth"
 import {
   isEmailConfirmed,
@@ -97,13 +101,14 @@ export async function signUpCoach(
     const supabase = await createClient()
 
     if (mustConfirm) {
-      await supabase.auth.resend({
+      const { error: emailError } = await supabase.auth.resend({
         type: "signup",
         email,
         options: {
           emailRedirectTo: `${origin}/auth/callback?next=/`,
         },
       })
+      if (emailError) reportError("send confirmation email", emailError)
       return {
         success:
           "Coach account created. Check your email to verify, then sign in.",
@@ -122,6 +127,7 @@ export async function signUpCoach(
       }
     }
   } catch (error) {
+    reportError("coach sign-up", error)
     const message =
       error instanceof Error ? error.message : "Unable to create coach account."
     return { error: message }
@@ -159,6 +165,7 @@ export async function signInCoach(
     if (message.includes("email not confirmed") || message.includes("not confirmed")) {
       return { error: unconfirmedEmailMessage() }
     }
+    reportAuthFailure("sign in", error)
     return { error: error.message }
   }
 
@@ -215,6 +222,7 @@ export async function requestPasswordReset(
   })
 
   if (error) {
+    reportAuthFailure("send password reset", error)
     return { error: error.message }
   }
 
@@ -323,6 +331,7 @@ export async function inviteClient(
       inviteUrl,
     }
   } catch (error) {
+    reportError("create invitation", error)
     const message =
       error instanceof Error ? error.message : "Unable to create invitation."
     return { error: message }

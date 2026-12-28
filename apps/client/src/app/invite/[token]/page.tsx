@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { redirect } from "next/navigation"
 
+import { reportError } from "@formfit/shared/monitoring/server"
 import {
   hashInviteToken,
   isInviteExpired,
@@ -57,6 +58,7 @@ export default async function AcceptInvitePage({
       fullName = invitation.full_name
     }
   } catch (error) {
+    reportError("open invitation", error)
     errorMessage =
       error instanceof Error
         ? error.message

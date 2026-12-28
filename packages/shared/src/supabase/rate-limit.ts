@@ -2,6 +2,7 @@ import "server-only"
 
 import { createHash } from "node:crypto"
 
+import { reportError } from "../monitoring/server"
 import { createAdminClient } from "./admin"
 
 export type RateLimitBucket =
@@ -88,6 +89,7 @@ export async function enforceRateLimit(input: {
     if (/auth_rate_limits|schema cache|does not exist/i.test(message)) {
       return handleMissingTable({ message })
     }
+    reportError("rate limit", message)
     if (process.env.NODE_ENV === "production") {
       return { ok: false, error: "Unable to process request. Try again later." }
     }
@@ -109,6 +111,7 @@ function handleMissingTable(error: {
     error.code === "PGRST205"
 
   if (!missing) {
+    reportError("rate limit", error)
     if (process.env.NODE_ENV === "production") {
       return { ok: false, error: "Unable to process request. Try again later." }
     }

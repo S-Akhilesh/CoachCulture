@@ -1,5 +1,6 @@
 import "server-only"
 
+import { reportError } from "@formfit/shared/monitoring/server"
 import { requireClientProfile } from "@formfit/shared/supabase/auth"
 
 /** Shared plumbing for the workout and meal logging server actions. */
@@ -34,6 +35,6 @@ export function optionalNumber(
 }
 
 export function saveFailed(message: string): { ok: false; error: string } {
-  console.error("[log-actions]", message)
+  reportError("save log", message)
   return { ok: false, error: "Couldn't save. Check your connection and try again." }
 }

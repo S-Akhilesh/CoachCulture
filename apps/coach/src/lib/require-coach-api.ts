@@ -1,5 +1,6 @@
 import "server-only"
 
+import { reportError } from "@formfit/shared/monitoring/server"
 import { getAuthenticatedProfile } from "@formfit/shared/supabase/auth"
 
 /** Returns the coach's user id, or null when the request isn't from a signed-in coach. */
@@ -14,7 +15,7 @@ export function unauthorized() {
 }
 
 export function serverError(message: string) {
-  console.error(message)
+  reportError("load library", message)
   return Response.json({ error: "Couldn't load the library." }, { status: 500 })
 }
 

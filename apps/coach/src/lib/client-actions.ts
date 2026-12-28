@@ -7,6 +7,7 @@ import {
   type ClientDetailsValues,
   validateClientDetails,
 } from "@formfit/shared/clients-data"
+import { reportError } from "@formfit/shared/monitoring/server"
 import { requireCoachProfile } from "@formfit/shared/supabase/auth"
 import { createClient } from "@formfit/shared/supabase/server"
 
@@ -59,7 +60,10 @@ export async function updateClientDetails(
     .eq("client_id", clientId)
     .select("id")
 
-  if (error) return { ok: false, error: "Couldn't save changes. Try again." }
+  if (error) {
+    reportError("save client details", error)
+    return { ok: false, error: "Couldn't save changes. Try again." }
+  }
   const relationship = data[0]
   if (!relationship) return { ok: false, error: "Client not found." }
 
@@ -69,6 +73,7 @@ export async function updateClientDetails(
     .upsert({ coach_client_id: relationship.id, notes: values.notes })
 
   if (notesError) {
+    reportError("save client notes", notesError)
     return { ok: false, error: "Couldn't save the notes. Try again." }
   }
 
@@ -94,7 +99,10 @@ export async function revokeInvitation(
     .eq("status", "pending")
     .select("id")
 
-  if (error) return { ok: false, error: "Couldn't cancel the invitation. Try again." }
+  if (error) {
+    reportError("cancel invitation", error)
+    return { ok: false, error: "Couldn't cancel the invitation. Try again." }
+  }
   if (!data || data.length === 0) {
     return { ok: false, error: "That invitation was already used or cancelled." }
   }

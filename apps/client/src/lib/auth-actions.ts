@@ -3,6 +3,10 @@
 import { redirect } from "next/navigation"
 
 import {
+  reportAuthFailure,
+  reportError,
+} from "@formfit/shared/monitoring/server"
+import {
   isEmailConfirmed,
   requireEmailConfirmation,
   unconfirmedEmailMessage,
@@ -79,6 +83,7 @@ export async function signInClient(
     if (message.includes("email not confirmed") || message.includes("not confirmed")) {
       return { error: unconfirmedEmailMessage() }
     }
+    reportAuthFailure("sign in", error)
     return { error: error.message }
   }
 
@@ -155,6 +160,7 @@ export async function requestPasswordReset(
   })
 
   if (error) {
+    reportAuthFailure("send password reset", error)
     return { error: error.message }
   }
 
@@ -326,6 +332,7 @@ export async function acceptClientInvitation(
     await adminMarkInvitationAccepted(invitation.id, userId)
   } catch (error) {
     if (isNextRedirect(error)) throw error
+    reportError("accept invitation", error)
     const message =
       error instanceof Error ? error.message : "Unable to accept invitation."
     return { error: message }
