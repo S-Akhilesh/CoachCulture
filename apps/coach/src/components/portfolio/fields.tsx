@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { ArrowDown, ArrowUp, Plus, Trash2, X } from "lucide-react"
 
 import { Button } from "@formfit/ui/button"
@@ -89,31 +88,40 @@ export function Field({
   )
 }
 
-/** Short words added one at a time, by typing or from a few ideas. */
+/**
+ * Short words added one at a time, by typing or from a few ideas. The editor
+ * holds what's typed but not added, and includes it when saving. Adding it when
+ * the field loses focus would move the page under the button being clicked.
+ */
 export function TagField({
   id,
   label,
+  noun,
   value,
   onChange,
+  draft,
+  onDraft,
   max,
   ideas,
 }: {
   id: string
   label: string
+  noun: string
   value: string[]
   onChange: (value: string[]) => void
+  draft: string
+  onDraft: (draft: string) => void
   max: number
   ideas: string[]
 }) {
-  const [draft, setDraft] = useState("")
   const has = (tag: string) => value.some((item) => item.toLowerCase() === tag.toLowerCase())
   const full = value.length >= max
   const unused = ideas.filter((idea) => !has(idea))
 
   function add(text: string) {
     const tag = text.trim()
-    if (tag && !has(tag) && !full) onChange([...value, tag])
-    setDraft("")
+    if (tag && !has(tag)) onChange([...value, tag])
+    onDraft("")
   }
 
   return (
@@ -147,18 +155,25 @@ export function TagField({
             <Input
               id={id}
               value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              // Typed but not added yet would be lost on save.
-              onBlur={() => add(draft)}
+              onChange={(event) => onDraft(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key !== "Enter" && event.key !== ",") return
                 event.preventDefault()
                 add(draft)
               }}
               maxLength={PORTFOLIO_LIMITS.tag}
-              placeholder="Type and press Enter"
+              placeholder="Type your own"
               autoComplete="off"
             />
+            <Button
+              type="button"
+              variant="outline"
+              aria-label={`Add ${noun}`}
+              disabled={!draft.trim()}
+              onClick={() => add(draft)}
+            >
+              Add
+            </Button>
           </div>
           {unused.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
