@@ -40,6 +40,7 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 | 2.4 | Progress | Weight and measurements go in `progress_entries`, with a chart. Entries made earlier on a device can be moved into the account. Done in #20. |
 | 2.5 | Coach sees it | Each client has a page with their logged sets, meals against the calorie target, and weight chart. Weight entries also show in the dashboard's activity. Built. |
 | 2.6 | Progress photos | Clients add dated front, side and back photos. They and their coach compare any two days side by side, with the weight at each. See [AUTH.md](AUTH.md#progress-photos). |
+| 2.7 | Exercise demos | Coaches add a YouTube video to any exercise, shared or their own. Clients watch it from their plan or mid-workout, with the written steps. Uploaded videos can follow on a paid storage plan. See [AUTH.md](AUTH.md#exercise-videos). |
 
 ## Phase 3 — Launch hardening
 
@@ -74,6 +75,7 @@ Payments (Stripe), coach–client messaging, reminders and notifications, an ins
 | 2026-12-29 | **A client's history follows them.** After a move, the new coach sees the client's progress and the old coach no longer can. The old coach's plans stop and their private notes are deleted. |
 | 2026-12-30 | **Portfolios are public only when a coach publishes.** Contact goes to WhatsApp and Instagram, not a form. No client photos or testimonials until clients can agree to them in the app. |
 | 2026-12-29 | **Progress photos stay private.** Only the client and their current coach can open them, every request is checked, and they never appear on a portfolio. |
+| 2026-12-29 | **YouTube links first, uploads later.** Links are free and need no storage. Uploads wait for a paid storage plan. |
 | 2026-12-02 | **One PR per milestone**, each reviewed on its Vercel preview before the next starts. |
 
 ## Working agreement

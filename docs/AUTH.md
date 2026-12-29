@@ -147,6 +147,14 @@ Clients add dated front, side and back photos under Progress, one per angle and 
 
 Apply `20270101120000_progress_photos.sql` **before** deploying the client and coach apps.
 
+## Exercise videos
+
+`exercise_videos` holds one YouTube video per coach and exercise, so each coach can have their own for a shared exercise. A coach reads and changes only their own; their clients can read them. Only the video's id is stored, never an address.
+
+Videos aren't part of a plan version: adding one shows it in plans that are already assigned. The player loads from `youtube-nocookie.com`, and only after someone opens a demo.
+
+Apply `20270102120000_exercise_videos.sql` **before** deploying the client and coach apps.
+
 ## Demo / mock portal isolation
 
 | Route | Development (`NODE_ENV !== production`) | Production |

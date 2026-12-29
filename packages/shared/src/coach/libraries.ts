@@ -1,6 +1,7 @@
 import "server-only"
 
 import type { FoodLibraryItem } from "../diet-plans-data"
+import { type ExerciseVideo, pickVideo } from "../exercise-demos"
 import { type Micronutrients, readMicronutrients } from "../library-items"
 import { createClient } from "../supabase/server"
 import type { ExerciseLibraryItem } from "../workouts-data"
@@ -13,7 +14,10 @@ import type { ExerciseLibraryItem } from "../workouts-data"
 
 export type LibrarySource = "global" | "mine"
 
-export type ExerciseLibraryEntry = ExerciseLibraryItem & { source: LibrarySource }
+export type ExerciseLibraryEntry = ExerciseLibraryItem & {
+  source: LibrarySource
+  video: ExerciseVideo | null
+}
 export type FoodLibraryEntry = FoodLibraryItem & {
   source: LibrarySource
   servingAmount: number
@@ -27,7 +31,7 @@ export async function listExerciseLibrary(
   const supabase = await createClient()
   const { data, error } = await supabase
     .from("exercises")
-    .select("id, name, muscle_group, equipment, owner_coach_id")
+    .select("id, name, muscle_group, equipment, owner_coach_id, videos:exercise_videos ( coach_id, youtube_id, start_seconds )")
     .or(`owner_coach_id.is.null,owner_coach_id.eq.${coachId}`)
     .order("muscle_group")
     .order("name")
@@ -40,6 +44,7 @@ export async function listExerciseLibrary(
     muscleGroup: row.muscle_group || "Other",
     equipment: row.equipment || "None",
     source: row.owner_coach_id ? "mine" : "global",
+    video: pickVideo(row.videos, coachId),
   }))
 }
 

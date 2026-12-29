@@ -7,6 +7,7 @@ import { useState } from "react"
 
 import { AssignPlanDialog } from "@/components/plans/assign-plan-dialog"
 import { DeletePlanDialog } from "@/components/plans/delete-plan-dialog"
+import { ExerciseVideoButton } from "@/components/workouts/exercise-video-button"
 import { WorkoutStatusBadge } from "@/components/workouts/workout-status-badge"
 import { Badge } from "@formfit/ui/badge"
 import { Button } from "@formfit/ui/button"
@@ -170,18 +171,26 @@ export function WorkoutDetailView({
                 {day.exercises.map((exercise) => (
                   <div
                     key={exercise.id}
-                    className="rounded-lg border border-border px-3 py-2"
+                    className="flex items-start justify-between gap-3 rounded-lg border border-border px-3 py-2"
                   >
-                    <p className="text-sm font-medium">{exercise.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {exercise.muscleGroup} · {exercise.sets} sets ·{" "}
-                      {exercise.reps} reps · {exercise.restSeconds}s rest
-                    </p>
-                    {exercise.notes ? (
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {exercise.notes}
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium">{exercise.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {exercise.muscleGroup} · {exercise.sets} sets ·{" "}
+                        {exercise.reps} reps · {exercise.restSeconds}s rest
                       </p>
-                    ) : null}
+                      {exercise.notes ? (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {exercise.notes}
+                        </p>
+                      ) : null}
+                    </div>
+                    <ExerciseVideoButton
+                      exerciseId={exercise.libraryExerciseId}
+                      name={exercise.name}
+                      video={exercise.demo?.video ?? null}
+                      onSaved={() => router.refresh()}
+                    />
                   </div>
                 ))}
               </CardContent>

@@ -5,6 +5,7 @@ import { useMemo, useState } from "react"
 import { CheckCircle2, Clock, Dumbbell, Play } from "lucide-react"
 import { cn } from "cn"
 
+import { ExerciseDemoButton } from "@/components/exercise-demo-button"
 import { usePortal } from "@/components/portal-context"
 import { StartWorkoutButton } from "@/components/workout-session-view"
 import { Badge } from "@formfit/ui/badge"
@@ -265,6 +266,9 @@ export function AssignedWorkoutView({
                       Coach note: {exercise.notes}
                     </p>
                   ) : null}
+                  <div className="mt-2">
+                    <ExerciseDemoButton name={exercise.name} demo={exercise.demo} />
+                  </div>
                 </div>
               ))
             )}

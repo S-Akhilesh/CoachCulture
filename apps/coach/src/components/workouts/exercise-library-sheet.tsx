@@ -17,6 +17,7 @@ import type { ExerciseLibraryEntry } from "@formfit/shared/coach/libraries"
 
 import { LibraryStatus } from "@/components/library-status"
 import { CustomExerciseForm } from "@/components/workouts/custom-exercise-form"
+import { ExerciseVideoButton } from "@/components/workouts/exercise-video-button"
 import { useLibrary } from "@/lib/use-library"
 
 type ExerciseLibrarySheetProps = {
@@ -159,6 +160,14 @@ export function ExerciseLibrarySheet({
                     <p className="text-xs text-muted-foreground">
                       {exercise.muscleGroup} · {exercise.equipment}
                     </p>
+                    <div className="mt-1.5">
+                      <ExerciseVideoButton
+                        exerciseId={exercise.id}
+                        name={exercise.name}
+                        video={exercise.video}
+                        onSaved={refresh}
+                      />
+                    </div>
                   </div>
                   <div className="flex shrink-0 gap-1">
                     {exercise.source === "mine" ? (
