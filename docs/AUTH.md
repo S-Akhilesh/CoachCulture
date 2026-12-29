@@ -143,9 +143,19 @@ Clients add dated front, side and back photos under Progress, one per angle and 
 
 - Files are in the private `progress-photos` bucket, which has no storage policies. `GET /api/progress-photos/<id>` in the client and coach apps checks the `progress_photos` row with the reader's own session, then fetches the file with the service role. There are no public or signed links to leak.
 - Only the client app's server writes. Clients can delete a day's photos, which removes the files too. Browsers shrink photos first, which also removes their location.
-- Deleting an account in Supabase removes the rows but not the files. Delete the person's folder in the bucket as well.
+- Deleting an account in Supabase removes the rows but not the files. See [Deleting an account](#deleting-an-account).
 
 Apply `20270101120000_progress_photos.sql` **before** deploying the client and coach apps.
+
+## Deleting an account
+
+The privacy policy (`apps/landing/src/app/privacy/page.tsx`) promises this within 30 days of a request. There is no button for it yet. Check the request came from the account's own email address, then for a **client**:
+
+1. Copy their user id, and delete their folder in the `progress-photos` bucket.
+2. Delete their invitations: `DELETE FROM public.client_invitations WHERE lower(email) = lower('person@example.com');`. This has to come first: an accepted invitation stops the account from being deleted, and it holds their name and email.
+3. Delete the user under Authentication → Users. Their logs, measurements, plans and coach link go with it.
+
+A **coach** who has published a plan can't be deleted this way yet: published plans point at whoever published them.
 
 ## Exercise videos
 

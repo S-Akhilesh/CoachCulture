@@ -2,6 +2,7 @@ import Link from "next/link"
 
 import { AuthForm } from "@/components/auth/auth-form"
 import { AuthShell } from "@/components/auth/auth-shell"
+import { getLandingUrl } from "@/lib/app-urls"
 import { signUpCoach } from "@/lib/auth-actions"
 
 export default function CoachSignupPage() {
@@ -13,6 +14,19 @@ export default function CoachSignupPage() {
       <AuthForm
         action={signUpCoach}
         submitLabel="Create coach account"
+        notice={
+          <>
+            By creating an account, you agree to how we use your information. Read the{" "}
+            <a
+              href={`${getLandingUrl()}/privacy`}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-primary underline underline-offset-4"
+            >
+              privacy policy
+            </a>.
+          </>
+        }
         fields={[
           {
             name: "fullName",

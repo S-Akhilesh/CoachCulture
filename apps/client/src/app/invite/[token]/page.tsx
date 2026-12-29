@@ -13,6 +13,7 @@ import {
 
 import { AuthForm } from "@/components/auth/auth-form"
 import { AuthShell } from "@/components/auth/auth-shell"
+import { getLandingUrl } from "@/lib/app-urls"
 import { acceptClientInvitation } from "@/lib/auth-actions"
 
 export const instant = false
@@ -85,6 +86,20 @@ export default async function AcceptInvitePage({
       <AuthForm
         action={acceptClientInvitation}
         submitLabel="Accept invitation"
+        notice={
+          <>
+            By accepting, you agree that CoachCulture stores your plans, logs, measurements and
+            photos and shows them to your coach. You must be 18 or over. Read the{" "}
+            <a
+              href={`${getLandingUrl()}/privacy`}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-primary underline underline-offset-4"
+            >
+              privacy policy
+            </a>.
+          </>
+        }
         hiddenFields={{ token }}
         fields={[
           {

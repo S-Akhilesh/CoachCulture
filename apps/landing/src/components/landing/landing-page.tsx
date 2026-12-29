@@ -1,3 +1,4 @@
+import Link from "next/link"
 import {
   Apple,
   ArrowRight,
@@ -576,12 +577,9 @@ export function LandingPage({
                 </span>
               </li>
               <li>
-                <span className="cursor-default" title="Coming soon">
-                  Privacy Policy{" "}
-                  <span className="text-xs text-muted-foreground/80">
-                    (soon)
-                  </span>
-                </span>
+                <Link href="/privacy" className="hover:text-foreground">
+                  Privacy policy
+                </Link>
               </li>
               <li>
                 <span className="cursor-default" title="Coming soon">
