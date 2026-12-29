@@ -48,6 +48,7 @@ The original `*.vercel.app` addresses keep working, and the old rippedtags.com o
 - **Admin portal, part 1:** built. New coaches wait for an admin to approve them, admins can suspend and reactivate coaches, and every action is logged. See [AUTH.md](AUTH.md#admin-portal). Live at admin.coachculture.in.
 - **Admin portal, part 2:** built. An overview, clients (including moving one to another coach), invitations, and sending password resets.
 - **Deleting accounts:** built. Admins delete a client's or coach's account and pictures. See [AUTH.md](AUTH.md#deleting-an-account).
+- **Google sign-in:** built, for coaches and clients. See [AUTH.md](AUTH.md#google-sign-in). Phone sign-in is for later: it needs a paid SMS service and sender registration in India, and accounts and invitations are built around an email address.
 - **Coach portfolios:** built. Coaches fill in a Portfolio section and publish a page at `<site>/<username>`; admins can hide one. Later: testimonials and before-and-after photos with the client's consent, themes, visit counts. See [AUTH.md](AUTH.md#coach-portfolios).
 - **Security:** run a review of the row-level security policies, including the Supabase security advisor.
 - **Sample data:** remove the mock data from production bundles. The demo portal stays development-only.

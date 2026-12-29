@@ -13,6 +13,7 @@ import {
   requireEmailConfirmation,
   unconfirmedEmailMessage,
 } from "@formfit/shared/supabase/email-policy"
+import { googleSignInUrl } from "@formfit/shared/supabase/google"
 import {
   generateInviteToken,
   hashInviteToken,
@@ -134,6 +135,18 @@ export async function signUpCoach(
   }
 
   redirect("/")
+}
+
+async function goToGoogle(flow: "login" | "signup"): Promise<never> {
+  redirect((await googleSignInUrl(getSiteOrigin(), flow)) ?? "/login?error=google")
+}
+
+export async function signInCoachWithGoogle() {
+  await goToGoogle("login")
+}
+
+export async function signUpCoachWithGoogle() {
+  await goToGoogle("signup")
 }
 
 export async function signInCoach(

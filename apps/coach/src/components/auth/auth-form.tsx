@@ -22,7 +22,6 @@ export function AuthForm({
   action,
   fields,
   submitLabel,
-  notice,
   footer,
   initialState = {},
 }: {
@@ -32,8 +31,6 @@ export function AuthForm({
   ) => Promise<AuthActionState>
   fields: Field[]
   submitLabel: string
-  /** What someone agrees to by pressing the button. */
-  notice?: React.ReactNode
   footer?: React.ReactNode
   initialState?: AuthActionState
 }) {
@@ -80,8 +77,6 @@ export function AuthForm({
           </Link>
         </div>
       ) : null}
-
-      {notice ? <p className="text-sm text-muted-foreground">{notice}</p> : null}
 
       <Button type="submit" className="h-10 w-full" disabled={pending}>
         {pending ? "Please wait…" : submitLabel}
