@@ -25,12 +25,26 @@ test("visitors see a published page, and nothing private", async ({ page, studio
   await page.getByText("Do I need a gym?").click()
   await expect(page.getByText("No, a mat is enough.")).toBeVisible()
   await expect(page.getByRole("heading", { name: "Photos" })).toHaveCount(0)
+  await expect(
+    page.getByRole("link", { name: "Ask about Online coaching on WhatsApp" })
+  ).toHaveAttribute("href", /^https:\/\/wa\.me\/919876543210\?text=.*Online%20coaching/)
+  // Nothing sticks out sideways on a phone.
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+  ).toBe(true)
 
   // In the first response, where apps that preview links look for it.
   const html = await response!.text()
   expect(html).toContain('property="og:title" content="Asha Rao"')
   expect(html).not.toContain(studio.coach.email)
   expect(html).not.toContain(studio.client.id)
+})
+
+test("a page with only a name shows its contact button once", async ({ page, studio }) => {
+  const username = await studio.savePortfolio({ whatsapp: "919876543210" })
+  await page.goto(`${site}/${username}`)
+  await expect(page.getByRole("link", { name: "Message on WhatsApp" })).toHaveCount(1)
+  await expect(page.getByRole("heading", { name: "Train with Asha" })).toHaveCount(0)
 })
 
 test("old links and capitals lead to the page", async ({ page, studio }) => {
