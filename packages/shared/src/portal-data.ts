@@ -1,3 +1,4 @@
+import type { ExerciseDemo } from "@formfit/shared/exercise-demos"
 import {
   type DietFoodItem,
   type DietMeal,
@@ -29,6 +30,8 @@ export type WorkoutExerciseLog = {
   prescribedReps: string
   restSeconds: number
   coachNotes: string
+  /** Only while the workout is open. */
+  demo?: ExerciseDemo
   completed: boolean
   sets: WorkoutSetLog[]
 }
@@ -232,6 +235,7 @@ export function createExerciseLog(
     prescribedReps: exercise.reps,
     restSeconds: exercise.restSeconds,
     coachNotes: exercise.notes,
+    demo: exercise.demo,
     completed: false,
     sets: Array.from({ length: Math.max(1, exercise.sets) }, (_, index) => ({
       setNumber: index + 1,

@@ -1,5 +1,6 @@
 import "server-only"
 
+import { pickVideo } from "../exercise-demos"
 import {
   type WorkoutExerciseLog,
   type WorkoutSession,
@@ -37,7 +38,10 @@ async function fetchSessions(clientId: string, filter: SessionFilter = {}) {
         revision:workout_plan_revisions!inner ( workout_plan_id, name ),
         exercises:workout_revision_exercises (
           id, exercise_order, sets, reps, rest_seconds, coach_notes,
-          exercise:exercises ( name, muscle_group )
+          exercise:exercises (
+            name, muscle_group, instructions,
+            videos:exercise_videos ( coach_id, youtube_id, start_seconds )
+          )
         )
       ),
       sets:exercise_set_logs (
@@ -103,6 +107,14 @@ function toWorkoutSession(row: SessionRow): WorkoutSession {
         prescribedReps: item.reps,
         restSeconds: item.rest_seconds ?? 0,
         coachNotes: item.coach_notes,
+        ...(inProgress
+          ? {
+              demo: {
+                video: pickVideo(item.exercise?.videos, row.assignment.coach_id),
+                instructions: item.exercise?.instructions ?? "",
+              },
+            }
+          : {}),
         completed: sets.every((set) => set.completed),
         sets,
       }

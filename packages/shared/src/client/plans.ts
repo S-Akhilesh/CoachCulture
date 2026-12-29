@@ -2,6 +2,7 @@ import "server-only"
 
 import { formatServing } from "../coach/libraries"
 import type { DietGoal, DietPlan } from "../diet-plans-data"
+import { pickVideo } from "../exercise-demos"
 import { createClient } from "../supabase/server"
 import type { WorkoutGoal, WorkoutPlan } from "../workouts-data"
 
@@ -23,14 +24,17 @@ export async function getActiveWorkoutPlan(
     .from("workout_assignments")
     .select(
       `
-      workout_plan_id,
+      workout_plan_id, coach_id,
       revision:workout_plan_revisions!inner (
         name, goal, description, published_at,
         days:workout_revision_days (
           id, day_name, day_order, focus, is_rest_day,
           exercises:workout_revision_exercises (
             id, exercise_order, sets, reps, rest_seconds, coach_notes,
-            exercise:exercises ( id, name, muscle_group, equipment )
+            exercise:exercises (
+              id, name, muscle_group, equipment, instructions,
+              videos:exercise_videos ( coach_id, youtube_id, start_seconds )
+            )
           )
         )
       )
@@ -63,6 +67,10 @@ export async function getActiveWorkoutPlan(
           reps: item.reps,
           restSeconds: item.rest_seconds ?? 0,
           notes: item.coach_notes,
+          demo: {
+            video: pickVideo(item.exercise?.videos, data.coach_id),
+            instructions: item.exercise?.instructions ?? "",
+          },
         })),
     }))
 

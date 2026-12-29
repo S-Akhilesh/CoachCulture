@@ -1,5 +1,6 @@
 import "server-only"
 
+import { pickVideo } from "../exercise-demos"
 import { createClient } from "../supabase/server"
 import type {
   WorkoutDay,
@@ -19,7 +20,10 @@ const PLAN_SELECT = `
     id, day_name, day_order, focus, is_rest_day,
     exercises:workout_exercises (
       id, exercise_order, sets, reps, rest_seconds, coach_notes,
-      exercise:exercises ( id, name, muscle_group, equipment )
+      exercise:exercises (
+        id, name, muscle_group, equipment, instructions,
+        videos:exercise_videos ( coach_id, youtube_id, start_seconds )
+      )
     )
   ),
   assignments:workout_assignments ( client_id, status )
@@ -51,13 +55,15 @@ type PlanRow = {
         name: string
         muscle_group: string
         equipment: string
+        instructions: string
+        videos: { coach_id: string; youtube_id: string; start_seconds: number }[]
       } | null
     }[]
   }[]
   assignments: { client_id: string; status: string }[]
 }
 
-function toWorkoutPlan(row: PlanRow): WorkoutPlan {
+function toWorkoutPlan(row: PlanRow, coachId: string): WorkoutPlan {
   const days: WorkoutDay[] = [...row.days]
     .sort((a, b) => a.day_order - b.day_order)
     .map((day) => ({
@@ -77,6 +83,10 @@ function toWorkoutPlan(row: PlanRow): WorkoutPlan {
           reps: item.reps,
           restSeconds: item.rest_seconds ?? 0,
           notes: item.coach_notes,
+          demo: {
+            video: pickVideo(item.exercise?.videos, coachId),
+            instructions: item.exercise?.instructions ?? "",
+          },
         })),
     }))
 
@@ -107,7 +117,7 @@ export async function listWorkoutPlans(coachId: string): Promise<WorkoutPlan[]> 
     .overrideTypes<PlanRow[], { merge: false }>()
 
   if (error) throw new Error(error.message)
-  return data.map(toWorkoutPlan)
+  return data.map((row) => toWorkoutPlan(row, coachId))
 }
 
 export async function getWorkoutPlan(
@@ -127,5 +137,5 @@ export async function getWorkoutPlan(
 
   if (error) throw new Error(error.message)
   const row = data[0]
-  return row ? toWorkoutPlan(row) : null
+  return row ? toWorkoutPlan(row, coachId) : null
 }

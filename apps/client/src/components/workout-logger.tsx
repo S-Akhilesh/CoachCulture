@@ -4,6 +4,7 @@ import Link from "next/link"
 import { ArrowLeft, Check, CheckCircle2 } from "lucide-react"
 import { cn } from "cn"
 
+import { ExerciseDemoButton } from "@/components/exercise-demo-button"
 import { Badge } from "@formfit/ui/badge"
 import { Button } from "@formfit/ui/button"
 import { Checkbox } from "@formfit/ui/checkbox"
@@ -79,6 +80,10 @@ function ExerciseCard({
           Coach: {exercise.coachNotes}
         </p>
       ) : null}
+
+      <div className="mt-2">
+        <ExerciseDemoButton name={exercise.name} demo={exercise.demo} />
+      </div>
 
       <div className="mt-4 space-y-2">
         <div className="grid grid-cols-[2rem_1fr_1fr_2.5rem] gap-2 px-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">

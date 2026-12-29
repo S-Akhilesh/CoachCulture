@@ -1032,6 +1032,42 @@ export type Database = {
           },
         ]
       }
+      exercise_videos: {
+        Row: {
+          coach_id: string
+          exercise_id: string
+          start_seconds: number
+          youtube_id: string
+        }
+        Insert: {
+          coach_id: string
+          exercise_id: string
+          start_seconds?: number
+          youtube_id: string
+        }
+        Update: {
+          coach_id?: string
+          exercise_id?: string
+          start_seconds?: number
+          youtube_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exercise_videos_coach_id_fkey"
+            columns: ["coach_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exercise_videos_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "exercises"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       progress_photos: {
         Row: {
           angle: string

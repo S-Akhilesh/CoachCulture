@@ -8,6 +8,7 @@ import {
   parseExerciseInput,
   parseFoodInput,
 } from "@formfit/shared/library-items"
+import { parseYouTubeLink } from "@formfit/shared/exercise-demos"
 import { reportError } from "@formfit/shared/monitoring/server"
 import { createClient } from "@formfit/shared/supabase/server"
 
@@ -106,6 +107,38 @@ export async function saveCustomFood(
   if (data.length === 0) return gone("food")
 
   if (id) revalidatePath("/diet-plans", "layout")
+  return { ok: true }
+}
+
+/** Sets the coach's demo video for a shared or own exercise; an empty link removes it. */
+export async function saveExerciseVideo(
+  exerciseId: string,
+  link: string
+): Promise<PlanActionResult> {
+  const coachId = await getCoachId()
+  if (!coachId) return { ok: false, error: SESSION_EXPIRED }
+  if (!UUID_RE.test(String(exerciseId))) return gone("exercise")
+
+  const supabase = await createClient()
+  const table = supabase.from("exercise_videos")
+  let error
+  if (link === "") {
+    ;({ error } = await table.delete().eq("coach_id", coachId).eq("exercise_id", exerciseId))
+  } else {
+    const video = parseYouTubeLink(link)
+    if (!video) return { ok: false, error: "Paste a link to one YouTube video." }
+    ;({ error } = await table.upsert({
+      coach_id: coachId,
+      exercise_id: exerciseId,
+      youtube_id: video.id,
+      start_seconds: video.start,
+    }))
+  }
+  // Row-level security refuses exercises that aren't shared or the coach's own.
+  if (error?.code === "42501" || error?.code === "23503") return gone("exercise")
+  if (error) return failed("exercise", error)
+
+  revalidatePath("/workouts", "layout")
   return { ok: true }
 }
 

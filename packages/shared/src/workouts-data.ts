@@ -1,3 +1,5 @@
+import type { ExerciseDemo } from "@formfit/shared/exercise-demos"
+
 export type WorkoutStatus = "draft" | "active"
 
 export type WorkoutGoal =
@@ -24,6 +26,8 @@ export type WorkoutExercise = {
   reps: string
   restSeconds: number
   notes: string
+  /** Missing for sample data and exercises just added in the builder. */
+  demo?: ExerciseDemo
 }
 
 export type WorkoutDay = {

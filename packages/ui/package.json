@@ -28,7 +28,8 @@
     "./table": "./src/components/ui/table.tsx",
     "./tabs": "./src/components/ui/tabs.tsx",
     "./textarea": "./src/components/ui/textarea.tsx",
-    "./weight-chart": "./src/components/ui/weight-chart.tsx"
+    "./weight-chart": "./src/components/ui/weight-chart.tsx",
+    "./youtube-player": "./src/components/ui/youtube-player.tsx"
   },
   "peerDependencies": {
     "react": "^19",
