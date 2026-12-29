@@ -449,7 +449,7 @@ export function PortfolioEditor({
       </div>
 
       <Dialog open={previewing} onOpenChange={setPreviewing}>
-        <DialogContent className="block h-[90svh] max-w-[calc(100%-1rem)] overflow-hidden p-0 sm:max-w-5xl">
+        <DialogContent className="block h-[90svh] max-w-[calc(100%-1rem)] overflow-hidden p-0 sm:max-w-5xl [&>[data-slot=dialog-close]]:bg-background [&>[data-slot=dialog-close]]:hover:bg-muted">
           <DialogTitle className="sr-only">Preview</DialogTitle>
           <DialogDescription className="sr-only">
             How your page will look to visitors.
