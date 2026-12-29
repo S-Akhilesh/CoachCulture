@@ -2,6 +2,7 @@ import { Suspense } from "react"
 
 import { createClient } from "@formfit/shared/supabase/server"
 
+import { DeleteAccountButton } from "@/components/delete-account-button"
 import { ListFilter, cleanSearch, listHref } from "@/components/list-filter"
 import { MoveClientButton } from "@/components/move-client-button"
 import { EmptyList, List, ListLoading, PageTitle, PersonRow } from "@/components/page-parts"
@@ -25,7 +26,7 @@ export default function ClientsPage({ searchParams }: { searchParams: Promise<Se
   return (
     <div className="space-y-5">
       <PageTitle title="Clients">
-        Find a client, see who coaches them, or move them to another coach.
+        Find a client, see who coaches them, move them to another coach, or delete their account.
       </PageTitle>
       <Suspense fallback={<ListLoading label="Loading clients" />}>
         <ClientList searchParams={searchParams} />
@@ -93,6 +94,9 @@ async function ClientList({ searchParams }: { searchParams: Promise<Search> }) {
                     coachId: client.coach_id,
                     coachName: client.coach_name,
                   }}
+                />
+                <DeleteAccountButton
+                  user={{ id: client.id, name, email: client.email, role: "client" }}
                 />
               </PersonRow>
             )

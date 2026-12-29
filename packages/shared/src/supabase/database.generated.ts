@@ -345,13 +345,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "diet_assignments_coach_id_fkey"
-            columns: ["coach_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "diet_assignments_diet_plan_id_fkey"
             columns: ["diet_plan_id"]
             isOneToOne: false
@@ -513,13 +506,6 @@ export type Database = {
             referencedRelation: "diet_plans"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "diet_plan_revisions_published_by_fkey"
-            columns: ["published_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
         ]
       }
       diet_plans: {
@@ -571,15 +557,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["plan_status"]
           updated_at?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "diet_plans_coach_id_fkey"
-            columns: ["coach_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       diet_revision_food_items: {
         Row: {
@@ -752,15 +730,7 @@ export type Database = {
           owner_coach_id?: string | null
           updated_at?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "exercises_owner_coach_id_fkey"
-            columns: ["owner_coach_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       foods: {
         Row: {
@@ -805,15 +775,7 @@ export type Database = {
           serving_unit?: string
           updated_at?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "foods_owner_coach_id_fkey"
-            columns: ["owner_coach_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       meal_log_items: {
         Row: {
@@ -1149,13 +1111,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "workout_assignments_coach_id_fkey"
-            columns: ["coach_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "workout_assignments_workout_plan_id_fkey"
             columns: ["workout_plan_id"]
             isOneToOne: false
@@ -1302,13 +1257,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "workout_plan_revisions_published_by_fkey"
-            columns: ["published_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "workout_plan_revisions_workout_plan_id_fkey"
             columns: ["workout_plan_id"]
             isOneToOne: false
@@ -1357,15 +1305,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["plan_status"]
           updated_at?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "workout_plans_coach_id_fkey"
-            columns: ["coach_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       workout_revision_days: {
         Row: {
@@ -1527,6 +1467,11 @@ export type Database = {
         }[]
       }
       admin_cancel_invitation: { Args: { p_invitation_id: string }; Returns: undefined }
+      admin_check_delete_account: { Args: { p_user_id: string }; Returns: undefined }
+      admin_delete_account: {
+        Args: { p_reason: string; p_user_id: string }
+        Returns: undefined
+      }
       admin_list_clients: {
         Args: { p_limit?: number; p_offset?: number; p_search?: string; p_state?: string }
         Returns: {
@@ -1727,6 +1672,11 @@ export type Database = {
         Args: { p_revision_id: string }
         Returns: boolean
       }
+      client_can_read_exercise: {
+        Args: { p_exercise_id: string }
+        Returns: boolean
+      }
+      client_can_read_food: { Args: { p_food_id: string }; Returns: boolean }
       client_can_read_workout_revision: {
         Args: { p_revision_id: string }
         Returns: boolean

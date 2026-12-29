@@ -53,7 +53,7 @@ Same pattern for diet (`publish_diet_plan`, `diet_plan_revisions`, …).
 - Publishing increments `current_revision` and freezes a full copy.
 - Existing assignments keep their revision; clients do **not** silently get workspace edits.
 - New assignments use `assign_latest_*` → latest published revision.
-- Direct INSERT/UPDATE/DELETE on revision tables is blocked except via `formfit.publishing` (set inside publish) or service_role.
+- Direct INSERT/UPDATE/DELETE on revision tables is blocked except via `formfit.publishing` (set inside publish) or service_role. Deleting an account can also delete revisions no log needs (`formfit.deleting_account`, set inside `delete_coach_work`).
 - Later: coach can explicitly re-assign a client to a newer revision (separate action using `assign_latest_*` or a dedicated upgrade function).
 
 ## 4. SECURITY DEFINER permissions (Issue 4)

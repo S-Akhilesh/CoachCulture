@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache"
 
-import { reportAuthFailure } from "@formfit/shared/monitoring/server"
+import { reportAuthFailure, reportError } from "@formfit/shared/monitoring/server"
+import { createAdminClient } from "@formfit/shared/supabase/admin"
 import type { CoachStatus } from "@formfit/shared/supabase/auth"
 import { sendPasswordResetFor } from "@formfit/shared/supabase/password-reset"
 import { createClient } from "@formfit/shared/supabase/server"
@@ -163,5 +164,79 @@ export async function setPortfolioHidden(
   }
 
   revalidatePath("/", "layout")
+  return { ok: true }
+}
+
+/** Where people's pictures are, each in a folder named after their id. */
+const PICTURE_BUCKETS = ["progress-photos", "portfolio"]
+
+async function removePictures(userId: string): Promise<boolean> {
+  const { storage } = createAdminClient()
+  for (const name of PICTURE_BUCKETS) {
+    const bucket = storage.from(name)
+    // A page at a time. Nobody can have anywhere near this many.
+    for (let page = 0; page < 10; page++) {
+      const { data: files, error: listError } = await bucket.list(userId, { limit: 100 })
+      if (listError) {
+        reportError("list pictures of a deleted account", listError)
+        return false
+      }
+      if (files.length === 0) break
+      const { error } = await bucket.remove(files.map((file) => `${userId}/${file.name}`))
+      if (error) {
+        reportError("remove pictures of a deleted account", error)
+        return false
+      }
+    }
+  }
+  return true
+}
+
+/** For good. The database refuses admins, and coaches who still have clients. */
+export async function deleteAccount(userId: string, reason: string): Promise<Result> {
+  if (!isId(userId)) return STALE
+  const note = cleanReason(reason)
+  if (note === null) return { ok: false, error: "Keep the reason under 500 characters." }
+  if (!note) return { ok: false, error: "Add a reason." }
+
+  const refused = (error: { code?: string; message: string }): Result =>
+    error.code === "23503"
+      ? {
+          ok: false,
+          error:
+            "This coach still has clients. Search for the coach under Clients, move everyone listed, then try again.",
+        }
+      : adminError(
+          "delete account",
+          error,
+          "This account belongs to an admin or is already deleted, so it can't be deleted here."
+        )
+
+  // The pictures go with the service role, so ask the database first whether
+  // this admin may do this. They go before the account: if this stops halfway,
+  // the account is still in the list to try again.
+  const supabase = await createClient()
+  const { error: checkError } = await supabase.rpc("admin_check_delete_account", {
+    p_user_id: userId,
+  })
+  if (checkError) return refused(checkError)
+  if (!(await removePictures(userId))) {
+    return { ok: false, error: "Couldn't delete their pictures, so the account is still there. Try again." }
+  }
+
+  const { error } = await supabase.rpc("admin_delete_account", {
+    p_user_id: userId,
+    p_reason: note,
+  })
+  if (error) return refused(error)
+  revalidatePath("/", "layout")
+
+  // Anything they uploaded in between. Nothing can be added from here on.
+  if (!(await removePictures(userId))) {
+    return {
+      ok: false,
+      error: `The account is deleted, but a picture may be left. In Supabase Storage, delete the folder ${userId} from ${PICTURE_BUCKETS.join(" and ")}.`,
+    }
+  }
   return { ok: true }
 }
