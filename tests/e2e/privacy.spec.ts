@@ -12,6 +12,12 @@ test("the website links to the privacy policy", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Privacy policy" })).toBeVisible()
   await expect(page.getByRole("heading", { name: "Who can see it" })).toBeVisible()
 
+  // Whoever wants their data has somewhere to write, not a placeholder.
+  await expect(page.getByRole("link", { name: /@/ }).first()).toHaveAttribute(
+    "href",
+    /^mailto:[^@\s[\]]+@[^@\s[\]]+$/
+  )
+
   // Nothing sticks out sideways on a phone.
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth
