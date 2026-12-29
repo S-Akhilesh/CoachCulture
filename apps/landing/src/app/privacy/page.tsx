@@ -77,8 +77,8 @@ export default function PrivacyPage() {
           <Section id="who" title="Who we are">
             <p>
               CoachCulture is an app that fitness coaches use to plan training and meals for their
-              clients. It is run by {LEGAL.operator} in India, and &ldquo;we&rdquo; in this policy
-              means them. It covers coachculture.in and the coach, client and admin apps on it.
+              clients. It is run from India, and &ldquo;we&rdquo; in this policy means {LEGAL.operator}.
+              The policy covers coachculture.in and the coach, client and admin apps on it.
             </p>
             <p>
               Your coach is not our employee. They decide what to ask you for and how they use it in
