@@ -149,7 +149,7 @@ Apply `20270101120000_progress_photos.sql` **before** deploying the client and c
 
 ## Deleting an account
 
-Check that the request came from the account's own email address, then use **Delete** under Clients or Coaches in the admin app. It asks for the account's email and a reason, and can't be undone.
+The privacy policy (`apps/landing/src/app/privacy/page.tsx`) promises this within 30 days of a request. Check that the request came from the account's own email address, then use **Delete** under Clients or Coaches in the admin app. It asks for the account's email and a reason, and can't be undone.
 
 **A client.** Their sign-in, logs, measurements, photos, plan assignments, coach link (with the coach's private notes) and every invitation to their address go.
 
