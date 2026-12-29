@@ -6,6 +6,7 @@ import { ArrowLeft, Pencil } from "lucide-react"
 
 import {
   MealsPanel,
+  PhotosPanel,
   ProgressPanel,
   WorkoutsPanel,
 } from "@/components/clients/client-activity-panels"
@@ -23,6 +24,7 @@ export function ClientDetailView({
   sessions,
   mealDays,
   progress,
+  photos,
 }: ClientActivity) {
   const [editing, setEditing] = useState(false)
 
@@ -108,6 +110,9 @@ export function ClientDetailView({
           <TabsTrigger value="progress" className="px-3">
             Progress
           </TabsTrigger>
+          <TabsTrigger value="photos" className="px-3">
+            Photos
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="workouts">
           <WorkoutsPanel sessions={sessions} />
@@ -117,6 +122,9 @@ export function ClientDetailView({
         </TabsContent>
         <TabsContent value="progress">
           <ProgressPanel entries={progress} />
+        </TabsContent>
+        <TabsContent value="photos">
+          <PhotosPanel photos={photos} entries={progress} />
         </TabsContent>
       </Tabs>
 

@@ -2,6 +2,7 @@ import "server-only"
 
 import { getMealLogs } from "../client/meal-logs"
 import { getProgressEntries } from "../client/progress"
+import { getProgressPhotos } from "../client/progress-photos"
 import { getWorkoutSessions } from "../client/workout-sessions"
 import type { Client } from "../clients-data"
 import {
@@ -10,6 +11,7 @@ import {
   type WorkoutSession,
   groupMealsByDay,
 } from "../portal-data"
+import type { ProgressPhoto } from "../progress-photos"
 import { getCoachClient } from "./clients"
 
 /** How far back a client's page goes. */
@@ -21,6 +23,7 @@ export type ClientActivity = {
   sessions: WorkoutSession[]
   mealDays: MealDay[]
   progress: ProgressEntry[]
+  photos: ProgressPhoto[]
 }
 
 /**
@@ -32,12 +35,13 @@ export async function getClientActivity(
   coachId: string,
   clientId: string
 ): Promise<ClientActivity | null> {
-  const [client, sessions, meals, progress] = await Promise.all([
+  const [client, sessions, meals, progress, photos] = await Promise.all([
     getCoachClient(coachId, clientId),
     getWorkoutSessions(clientId, { coachId, limit: WORKOUT_LIMIT }),
     getMealLogs(clientId, { coachId, days: MEAL_DAYS }),
     getProgressEntries(clientId),
+    getProgressPhotos(clientId),
   ])
   if (!client) return null
-  return { client, sessions, mealDays: groupMealsByDay(meals), progress }
+  return { client, sessions, mealDays: groupMealsByDay(meals), progress, photos }
 }

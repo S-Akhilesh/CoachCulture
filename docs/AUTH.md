@@ -137,6 +137,16 @@ A published portfolio is public at `<landing site>/<username>`. The tables have 
 
 Apply `20261231120000_coach_portfolios.sql` **before** deploying the coach, landing and admin apps.
 
+## Progress photos
+
+Clients add dated front, side and back photos under Progress, one per angle and day. The client and their coach can see them, by the same rule as weight entries (`coach_can_view_client_history`): a new coach gains access after a move and the old one loses it. Admins can't see them.
+
+- Files are in the private `progress-photos` bucket, which has no storage policies. `GET /api/progress-photos/<id>` in the client and coach apps checks the `progress_photos` row with the reader's own session, then fetches the file with the service role. There are no public or signed links to leak.
+- Only the client app's server writes. Clients can delete a day's photos, which removes the files too. Browsers shrink photos first, which also removes their location.
+- Deleting an account in Supabase removes the rows but not the files. Delete the person's folder in the bucket as well.
+
+Apply `20270101120000_progress_photos.sql` **before** deploying the client and coach apps.
+
 ## Demo / mock portal isolation
 
 | Route | Development (`NODE_ENV !== production`) | Production |

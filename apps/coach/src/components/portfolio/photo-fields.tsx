@@ -6,7 +6,7 @@ import { ImagePlus, Trash2, User } from "lucide-react"
 import { Button } from "@formfit/ui/button"
 
 import { uploadPortfolioPicture } from "@/lib/portfolio-actions"
-import { shrinkPhoto } from "@/lib/shrink-photo"
+import { shrinkPhoto } from "@formfit/shared/shrink-photo"
 
 const pictureUrl = (supabaseUrl: string, path: string) =>
   `${supabaseUrl}/storage/v1/object/public/portfolio/${path}`

@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto"
+import { deflateSync } from "node:zlib"
 
 import { type Page, test as base, expect } from "@playwright/test"
 import { type SupabaseClient, createClient } from "@supabase/supabase-js"
@@ -187,6 +188,40 @@ export async function signIn(page: Page, user: User, origin = "") {
   await page.getByLabel("Password").fill(user.password)
   await page.getByRole("button", { name: "Sign in" }).click()
   await page.waitForURL((url) => !url.pathname.startsWith("/login"))
+}
+
+/** A plain PNG, large enough that it has to be shrunk. */
+export function photo(size = 2000, shade = 120) {
+  const crc = (data: Buffer) => {
+    let c = ~0
+    for (const byte of data) {
+      c ^= byte
+      for (let i = 0; i < 8; i++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1
+    }
+    return ~c >>> 0
+  }
+  const chunk = (type: string, data: Buffer) => {
+    const body = Buffer.concat([Buffer.from(type), data])
+    const out = Buffer.alloc(body.length + 8)
+    out.writeUInt32BE(data.length)
+    body.copy(out, 4)
+    out.writeUInt32BE(crc(body), body.length + 4)
+    return out
+  }
+  const header = Buffer.from([0, 0, 0, 0, 0, 0, 0, 0, 8, 2, 0, 0, 0])
+  header.writeUInt32BE(size, 0)
+  header.writeUInt32BE(size, 4)
+  const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(size * 3, shade)])
+  return {
+    name: "me.png",
+    mimeType: "image/png",
+    buffer: Buffer.concat([
+      Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+      chunk("IHDR", header),
+      chunk("IDAT", deflateSync(Buffer.concat(Array(size).fill(row)))),
+      chunk("IEND", Buffer.alloc(0)),
+    ]),
+  }
 }
 
 export { check, expect }

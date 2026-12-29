@@ -1032,6 +1032,38 @@ export type Database = {
           },
         ]
       }
+      progress_photos: {
+        Row: {
+          angle: string
+          client_id: string
+          created_at: string
+          id: string
+          taken_on: string
+        }
+        Insert: {
+          angle: string
+          client_id: string
+          created_at?: string
+          id: string
+          taken_on: string
+        }
+        Update: {
+          angle?: string
+          client_id?: string
+          created_at?: string
+          id?: string
+          taken_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "progress_photos_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workout_assignments: {
         Row: {
           assigned_at: string
