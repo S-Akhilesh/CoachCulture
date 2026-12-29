@@ -40,6 +40,11 @@ function describe(entry: Entry) {
       return <>cancelled the invitation for {target}</>
     case "request_password_reset":
       return <>asked for a password reset for {target}</>
+    // Nobody's name is left to show.
+    case "delete_client":
+      return <>deleted a client&apos;s account</>
+    case "delete_coach":
+      return <>deleted a coach&apos;s account</>
     case "hide_portfolio":
       return <>hid the portfolio of {target}</>
     case "show_portfolio":

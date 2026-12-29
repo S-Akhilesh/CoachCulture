@@ -1,8 +1,8 @@
-import { createHash, createHmac, randomBytes } from "node:crypto"
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto"
 
 import type { Page } from "@playwright/test"
 
-import { type Studio, check, expect, signIn, test } from "./fixtures"
+import { type Studio, check, expect, photo, signIn, test } from "./fixtures"
 import { localSupabase } from "./local-supabase"
 
 const adminApp = "http://localhost:3003"
@@ -302,4 +302,213 @@ test("an admin hides a coach's page and shows it again", async ({ page, studio, 
   await page.getByRole("dialog").getByRole("button", { name: "Show page" }).click()
   await expect(page.getByText("No portfolios here match")).toBeVisible()
   expect((await request.get(url)).status()).toBe(200)
+})
+
+/** A finished workout and an eaten meal from the client's current plans. */
+async function logWorkoutAndMeal({ admin, client }: Studio) {
+  const workout = check(
+    await admin
+      .from("workout_assignments")
+      .select("id, revision:workout_plan_revisions!inner(days:workout_revision_days(id, day_order, exercises:workout_revision_exercises(id)))")
+      .eq("client_id", client.id)
+      .single()
+  ) as unknown as {
+    id: string
+    revision: { days: { id: string; day_order: number; exercises: { id: string }[] }[] }
+  }
+  const day = workout.revision.days.find((item) => item.day_order === 1)!
+  const now = new Date().toISOString()
+  const session = check(
+    await admin
+      .from("workout_sessions")
+      .insert({
+        client_id: client.id,
+        workout_assignment_id: workout.id,
+        workout_revision_day_id: day.id,
+        started_at: now,
+        completed_at: now,
+        status: "completed",
+      })
+      .select("id")
+      .single()
+  )
+  check(
+    await admin
+      .from("exercise_set_logs")
+      .insert({
+        workout_session_id: session.id,
+        workout_revision_exercise_id: day.exercises[0].id,
+        set_number: 1,
+        actual_reps: 10,
+        is_completed: true,
+      })
+      .select("id")
+  )
+  const diet = check(
+    await admin
+      .from("diet_assignments")
+      .select("id, revision:diet_plan_revisions!inner(meals:diet_revision_meals(id))")
+      .eq("client_id", client.id)
+      .single()
+  ) as unknown as { id: string; revision: { meals: { id: string }[] } }
+  check(
+    await admin
+      .from("meal_logs")
+      .insert({
+        client_id: client.id,
+        diet_assignment_id: diet.id,
+        diet_revision_meal_id: diet.revision.meals[0].id,
+        status: "completed",
+      })
+      .select("id")
+  )
+  return session.id as string
+}
+
+async function addPicture(studio: Studio, bucket: string, folder: string) {
+  const id = randomUUID()
+  // The buckets only take JPEGs, going by what the upload says it is.
+  check(
+    await studio.admin.storage
+      .from(bucket)
+      .upload(`${folder}/${id}.jpg`, photo(20).buffer, { contentType: "image/jpeg" })
+  )
+  return id
+}
+
+async function picturesIn(studio: Studio, bucket: string, folder: string) {
+  return check(await studio.admin.storage.from(bucket).list(folder)).length
+}
+
+/** Fills in the dialog, which stays locked until the email matches. */
+async function confirmDelete(page: Page, email: string) {
+  const dialog = page.getByRole("dialog")
+  const button = dialog.getByRole("button", { name: "Delete account" })
+  await dialog.getByLabel("Reason").fill("Asked by email")
+  await dialog.getByLabel("Their email, to confirm").fill("someone@example.com")
+  await expect(button).toBeDisabled()
+  await dialog.getByLabel("Their email, to confirm").fill(email)
+  await button.click()
+  return dialog
+}
+
+test("an admin deletes a client and everything they stored", async ({ page, studio, browser }) => {
+  const { admin, client, coach } = studio
+  await logWorkoutAndMeal(studio)
+  const picture = await addPicture(studio, "progress-photos", client.id)
+  check(
+    await admin
+      .from("progress_photos")
+      .insert({ id: picture, client_id: client.id, taken_on: "2026-12-01", angle: "front" })
+      .select("id")
+  )
+  const now = Date.now()
+  check(
+    await admin
+      .from("client_invitations")
+      .insert({
+        coach_id: coach.id,
+        email: client.email,
+        full_name: "Invited Client",
+        token_hash: createHash("sha256").update(randomBytes(32)).digest("hex"),
+        expires_at: new Date(now + 86_400_000).toISOString(),
+        status: "accepted",
+        accepted_at: new Date(now).toISOString(),
+        accepted_by: client.id,
+      })
+      .select("id")
+  )
+  const theirs = await (await browser.newContext()).newPage()
+  await signIn(theirs, client, clientApp)
+
+  await setUpAdmin(page, studio)
+  const row = await search(page, "/clients", "Search clients", client.email)
+  await row.getByRole("button", { name: /^Delete account/ }).click()
+  await expect(await confirmDelete(page, client.email)).toHaveCount(0)
+  await expect(page.getByText("No clients here match")).toBeVisible()
+
+  for (const [table, column] of [
+    ["profiles", "id"],
+    ["workout_sessions", "client_id"],
+    ["meal_logs", "client_id"],
+    ["progress_photos", "client_id"],
+    ["client_invitations", "accepted_by"],
+  ]) {
+    expect(check(await admin.from(table).select(column).eq(column, client.id)), table).toEqual([])
+  }
+  expect(await picturesIn(studio, "progress-photos", client.id)).toBe(0)
+
+  await page.getByRole("link", { name: "Activity log" }).click()
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "deleted a client's account" }).first()
+  ).toContainText("Reason: Asked by email")
+
+  // Being signed in already doesn't help.
+  await theirs.goto(`${clientApp}/${client.id}/workouts`)
+  await expect(theirs).toHaveURL(/\/login/)
+  await theirs.getByLabel("Email").fill(client.email)
+  await theirs.getByLabel("Password").fill(client.password)
+  await theirs.getByRole("button", { name: "Sign in" }).click()
+  await expect(theirs.getByText("Invalid login credentials")).toBeVisible()
+  await expect(theirs).toHaveURL(/\/login/)
+})
+
+test("an admin deletes a coach, and past clients keep their history", async ({
+  page,
+  studio,
+  browser,
+  request,
+}) => {
+  const { admin, client, coach } = studio
+  const sessionId = await logWorkoutAndMeal(studio)
+  const picture = await addPicture(studio, "portfolio", coach.id)
+  const publicPage = `${coachApp}/api/portfolio/${await studio.savePortfolio({
+    photo: `${coach.id}/${picture}.jpg`,
+  })}`
+  expect((await request.get(publicPage)).status()).toBe(200)
+  const newCoach = await studio.addCoach()
+
+  // Refused while they have a client, and nothing is touched.
+  await setUpAdmin(page, studio)
+  const row = await search(page, "/coaches?status=approved", "Search coaches", coach.email)
+  await row.getByRole("button", { name: /^Delete account/ }).click()
+  await expect(await confirmDelete(page, coach.email)).toContainText("This coach still has clients")
+  expect(await picturesIn(studio, "portfolio", coach.id)).toBe(1)
+
+  const clientRow = await search(page, "/clients", "Search clients", client.email)
+  await clientRow.getByRole("button", { name: /^Move/ }).click()
+  const move = page.getByRole("dialog")
+  await move.getByLabel("New coach").fill(newCoach.email)
+  await move.getByRole("radio", { name: newCoach.email }).check()
+  await move.getByLabel("Reason").fill("Coach is leaving")
+  await move.getByRole("button", { name: "Move client" }).click()
+  await expect(move).toHaveCount(0)
+
+  await search(page, "/coaches?status=approved", "Search coaches", coach.email)
+  await row.getByRole("button", { name: /^Delete account/ }).click()
+  await expect(await confirmDelete(page, coach.email)).toHaveCount(0)
+  await expect(page.getByText("No coaches here match")).toBeVisible()
+
+  expect(check(await admin.from("profiles").select("id").eq("id", coach.id))).toEqual([])
+  expect(await picturesIn(studio, "portfolio", coach.id)).toBe(0)
+  expect((await request.get(publicPage)).status()).toBe(404)
+
+  const theirs = await (await browser.newContext()).newPage()
+  await signIn(theirs, client, clientApp)
+  await theirs.goto(`${clientApp}/${client.id}/workouts/history/${sessionId}`)
+  await expect(theirs.getByText("Plan A").first()).toBeVisible()
+  await expect(theirs.getByText(studio.exercises[0]).first()).toBeVisible()
+})
+
+test("an admin can't delete an admin", async ({ page, studio }) => {
+  // The coach becomes an admin too.
+  const { admin, coach, client } = studio
+  check(await admin.from("platform_admins").insert({ user_id: coach.id }).select("user_id"))
+  check(await admin.from("coach_clients").delete().eq("client_id", client.id).select("id"))
+
+  await setUpAdmin(page, studio)
+  const row = await search(page, "/coaches?status=approved", "Search coaches", coach.email)
+  await row.getByRole("button", { name: /^Delete account/ }).click()
+  await expect(await confirmDelete(page, coach.email)).toContainText("belongs to an admin")
+  expect(check(await admin.from("profiles").select("id").eq("id", coach.id))).toHaveLength(1)
 })

@@ -4,6 +4,7 @@ import { createClient } from "@formfit/shared/supabase/server"
 import { Badge } from "@formfit/ui/badge"
 
 import { CoachActions } from "@/components/coach-actions"
+import { DeleteAccountButton } from "@/components/delete-account-button"
 import { ListFilter, cleanSearch, listHref } from "@/components/list-filter"
 import { EmptyList, List, ListLoading, PageTitle, PersonRow } from "@/components/page-parts"
 import { Pager, pageNumber } from "@/components/pager"
@@ -19,7 +20,7 @@ export default function CoachesPage({ searchParams }: { searchParams: Promise<Se
   return (
     <div className="space-y-5">
       <PageTitle title="Coaches">
-        Approve new coaches, and suspend or reactivate existing ones.
+        Approve new coaches, suspend or reactivate existing ones, or delete an account.
       </PageTitle>
       <Suspense fallback={<ListLoading label="Loading coaches" />}>
         <CoachList searchParams={searchParams} />
@@ -99,6 +100,9 @@ async function CoachList({ searchParams }: { searchParams: Promise<Search> }) {
               >
                 <ResetPasswordButton user={{ id: coach.id, name, email: coach.email }} />
                 <CoachActions coach={{ id: coach.id, name, status: coach.status }} />
+                <DeleteAccountButton
+                  user={{ id: coach.id, name, email: coach.email, role: "coach" }}
+                />
               </PersonRow>
             )
           })}

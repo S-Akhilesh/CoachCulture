@@ -156,7 +156,9 @@ export default function PrivacyPage() {
               <li>
                 <strong className="font-semibold">Your coach</strong> can see your plans, logs,
                 measurements and photos while you are their client. If you move to another coach on
-                CoachCulture, the new coach can see your history and the old one no longer can.
+                CoachCulture, the old coach can no longer see any of it. The new coach can see your
+                measurements and photos, but the app doesn&apos;t show them the workouts and meals
+                you logged before.
               </li>
               <li>
                 <strong className="font-semibold">Other coaches and clients</strong> can&apos;t see
@@ -212,6 +214,11 @@ export default function PrivacyPage() {
               delete it, along with your logs, measurements and photos, within 30 days. We may keep
               something longer only if the law requires it. Our providers&apos; technical records are
               cleared on their own schedules.
+            </p>
+            <p>
+              If you are a coach, we move your clients to another coach before deleting your account.
+              Plans that past clients logged workouts or meals against stay in their history, without
+              your name on them unless you wrote it in the plan.
             </p>
           </Section>
 
