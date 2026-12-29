@@ -23,6 +23,7 @@ type Props = {
   destructive?: boolean
   /** Asks why, for the activity log. */
   askReason?: boolean
+  reasonHint?: string
   /** Until the fields in children are filled in. */
   disabled?: boolean
   onConfirm: (reason: string) => Promise<Result>
@@ -50,6 +51,7 @@ function ConfirmForm({
   confirmLabel,
   destructive,
   askReason,
+  reasonHint = "Kept in the activity log. Only admins see it.",
   disabled,
   onConfirm,
   onDone,
@@ -90,9 +92,7 @@ function ConfirmForm({
               maxLength={500}
               required
             />
-            <p className="text-xs text-muted-foreground">
-              Kept in the activity log. Only admins see it.
-            </p>
+            <p className="text-xs text-muted-foreground">{reasonHint}</p>
           </div>
         ) : null}
         {error ? (

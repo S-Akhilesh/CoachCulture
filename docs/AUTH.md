@@ -101,7 +101,7 @@ Apply `20261229120000_admin_and_coach_approval.sql` **before** deploying the app
 
 ## Admin portal
 
-Signing in takes a password and a code from an authenticator app. The database checks both (`is_admin()` needs `aal2`), so a password alone opens nothing, in the app or through the API. The app works through `admin_*` database functions with the admin's own session; its service-role key is only for limiting sign-in attempts. Each change and its `admin_actions` log entry are saved together, and the log can't be edited.
+Signing in takes a password and a code from an authenticator app. The database checks both (`is_admin()` needs `aal2`), so a password alone opens nothing, in the app or through the API. The app works through `admin_*` database functions with the admin's own session; its service-role key is only for limiting sign-in attempts and removing a deleted account's pictures. Each change and its `admin_actions` log entry are saved together, and the log can't be edited.
 
 **What admins see.** Names, emails, who coaches whom, and when someone joined or last used the app. Never notes, goals, logs or measurements.
 
@@ -143,9 +143,27 @@ Clients add dated front, side and back photos under Progress, one per angle and 
 
 - Files are in the private `progress-photos` bucket, which has no storage policies. `GET /api/progress-photos/<id>` in the client and coach apps checks the `progress_photos` row with the reader's own session, then fetches the file with the service role. There are no public or signed links to leak.
 - Only the client app's server writes. Clients can delete a day's photos, which removes the files too. Browsers shrink photos first, which also removes their location.
-- Deleting an account in Supabase removes the rows but not the files. Delete the person's folder in the bucket as well.
+- Deleting an account from the admin app removes the files too. See [Deleting an account](#deleting-an-account).
 
 Apply `20270101120000_progress_photos.sql` **before** deploying the client and coach apps.
+
+## Deleting an account
+
+Check that the request came from the account's own email address, then use **Delete** under Clients or Coaches in the admin app. It asks for the account's email and a reason, and can't be undone.
+
+**A client.** Their sign-in, logs, measurements, photos, plan assignments, coach link (with the coach's private notes) and every invitation to their address go.
+
+**A coach.** All their clients, inactive ones too, have to be moved to another coach first: a client without a coach can't open the app. Then their sign-in, public page, pictures, videos, plans, and own exercises and foods go. What a past client logged stays, so the plan versions, exercises and foods those logs need stay too. They keep the coach's id, which leads to nobody, and only the clients who used them can read them. Text the coach wrote in them, such as a plan's name, isn't changed. They go when the last client who needs them is deleted.
+
+**An admin.** Refused, for yourself as well. Remove them as an admin first (see [Admin portal](#admin-portal)).
+
+- `admin_delete_account` deletes the account and writes the log entry together. The log keeps ids and reasons, not names, so leave names out of the reason.
+- The cleaning up is a trigger on `profiles` (`clean_up_account`), so deleting a user in the Supabase dashboard does the same, except for pictures: delete the folder named after their id in the `progress-photos` and `portfolio` buckets.
+- Portfolio pictures were public, so copies can stay in browsers and Supabase's CDN for a while after the files are gone.
+- Database backups and Supabase's own auth logs keep their copies until they expire.
+- `workout_plans.coach_id`, `exercises.owner_coach_id` and the similar columns have no foreign key, because of the plan versions that stay. A new table that points at a coach or client needs `ON DELETE CASCADE`, or a line in `clean_up_account`.
+
+Apply `20270103120000_delete_accounts.sql` **before** deploying the admin app.
 
 ## Exercise videos
 
