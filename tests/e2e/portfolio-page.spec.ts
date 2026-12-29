@@ -40,6 +40,21 @@ test("visitors see a published page, and nothing private", async ({ page, studio
   expect(html).not.toContain(studio.client.id)
 })
 
+test("on a laptop the contact buttons stay in view", async ({ page, studio }) => {
+  await page.setViewportSize({ width: 1440, height: 790 })
+  const username = await studio.savePortfolio({
+    bio: "Ten years on the gym floor.\n".repeat(40),
+    whatsapp: "919876543210",
+  })
+  await page.goto(`${site}/${username}`)
+  const button = page.getByRole("link", { name: "Message on WhatsApp" })
+  await expect(button).toHaveCount(1)
+  await expect(button).toBeInViewport({ ratio: 1 })
+  await page.evaluate(() => window.scrollTo(0, 500))
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300)
+  await expect(button).toBeInViewport({ ratio: 1 })
+})
+
 test("a page with only a name shows its contact button once", async ({ page, studio }) => {
   const username = await studio.savePortfolio({ whatsapp: "919876543210" })
   await page.goto(`${site}/${username}`)
