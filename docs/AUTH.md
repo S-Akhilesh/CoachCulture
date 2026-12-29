@@ -62,15 +62,15 @@ Do **not** use broad wildcards like `http://localhost:3001/invite/**` for Auth r
 
 ### Production
 
-**Site URL:** `https://coach.rippedtags.com`
+**Site URL:** `https://coach.coachculture.in`
 
 **Additional Redirect URLs:**
 
 ```text
-https://coach.rippedtags.com/auth/callback
-https://coach.rippedtags.com/auth/update-password
-https://app.rippedtags.com/auth/callback
-https://app.rippedtags.com/auth/update-password
+https://coach.coachculture.in/auth/callback
+https://coach.coachculture.in/auth/update-password
+https://app.coachculture.in/auth/callback
+https://app.coachculture.in/auth/update-password
 ```
 
 Keep the matching `*.vercel.app` entries while those addresses are still in use.

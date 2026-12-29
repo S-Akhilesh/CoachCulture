@@ -8,11 +8,11 @@ _Last updated: 2026-12-28_
 
 | App | Live URL |
 |---|---|
-| Landing | https://rippedtags.com (`www` redirects here) |
-| Coach | https://coach.rippedtags.com |
-| Client | https://app.rippedtags.com |
+| Landing | https://coachculture.in (`www` redirects here) |
+| Coach | https://coach.coachculture.in |
+| Client | https://app.coachculture.in |
 
-The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
+The original `*.vercel.app` addresses keep working, and the old rippedtags.com ones redirect here. DNS is managed at GoDaddy.
 
 **Phase 1 — Coach app on real data: done.** Clients, the exercise and food libraries, workout and diet plans (with revisions and assignments) and the dashboard all read and write Supabase. Migrations through `20261203150000` are applied in production.
 
@@ -44,17 +44,17 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 
 ## Phase 3 — Launch hardening
 
-- **Email:** custom SMTP is set up: Supabase sends through Resend as no-reply@rippedtags.com. Still to do: rewrite the default email templates (the first reset email landed in spam) and limit the Resend key to sending. Invites aren't emailed; coaches share the link.
-- **Admin portal, part 1:** built. New coaches wait for an admin to approve them, admins can suspend and reactivate coaches, and every action is logged. See [AUTH.md](AUTH.md#admin-portal). Live at admin.rippedtags.com.
+- **Email:** custom SMTP is set up: Supabase sends through Resend as no-reply@coachculture.in. Still to do: rewrite the default email templates (the first reset email landed in spam) and limit the Resend key to sending. Invites aren't emailed; coaches share the link.
+- **Admin portal, part 1:** built. New coaches wait for an admin to approve them, admins can suspend and reactivate coaches, and every action is logged. See [AUTH.md](AUTH.md#admin-portal). Live at admin.coachculture.in.
 - **Admin portal, part 2:** built. An overview, clients (including moving one to another coach), invitations, and sending password resets.
-- **Coach portfolios:** built. Coaches fill in a Portfolio section and publish a page at `<site>/<username>`; admins can hide one. Announce it after the move to coachculture.in. Later: testimonials and before-and-after photos with the client's consent, themes, visit counts. See [AUTH.md](AUTH.md#coach-portfolios).
+- **Coach portfolios:** built. Coaches fill in a Portfolio section and publish a page at `<site>/<username>`; admins can hide one. Later: testimonials and before-and-after photos with the client's consent, themes, visit counts. See [AUTH.md](AUTH.md#coach-portfolios).
 - **Security:** run a review of the row-level security policies, including the Supabase security advisor.
 - **Sample data:** remove the mock data from production bundles. The demo portal stays development-only.
 - **Tests:** workout, meal and progress logging are covered by unit, database and Playwright tests. Still to do: signup → invite → accept, and the coach's plan builders.
 - **CI:** GitHub Actions builds both apps and runs every test on each PR. Still to do: add lint, once the demo portal's `set-state-in-effect` error is fixed.
 - **Error tracking:** both apps report failures to Sentry once `NEXT_PUBLIC_SENTRY_DSN` is set in Vercel; without it nothing is sent. The code is in `packages/shared/src/monitoring`. A report holds only the error, where it happened and the release: no names, emails, health data, cookies, IP addresses or locations, and `tests/e2e/error-reports.spec.ts` checks that. In a server action that catches an error to show a friendly message, call `reportError`, or no one will hear about it. Still to do: source maps, so browser errors point at our own code.
 - **Analytics:** Vercel analytics.
-- **Domains:** done. The three apps run on rippedtags.com. When an origin changes, update the Supabase redirect list, the `NEXT_PUBLIC_*_APP_URL` variables in the Vercel coach and client projects, and `apps/landing/.env.production`.
+- **Domains:** done. All four apps run on coachculture.in. When an origin changes, update the Supabase site URL and redirect list, the `NEXT_PUBLIC_*_APP_URL` variables in the Vercel coach, client and admin projects, the `.env.production` files, and the sending domain in Resend and Supabase.
 - **Legal:** a privacy policy and terms on the landing site.
 
 ## Phase 4 — After launch
