@@ -1,4 +1,5 @@
 import { getProgressEntries } from "@formfit/shared/client/progress"
+import { getProgressPhotos } from "@formfit/shared/client/progress-photos"
 
 import { ProgressView } from "@/components/progress-view"
 import { getPageClientId } from "@/lib/client-session"
@@ -13,5 +14,9 @@ export default async function PortalProgressPage({
   const clientId = await getPageClientId(params)
   if (!clientId) return <ProgressView />
 
-  return <ProgressView entries={await getProgressEntries(clientId)} />
+  const [entries, photos] = await Promise.all([
+    getProgressEntries(clientId),
+    getProgressPhotos(clientId),
+  ])
+  return <ProgressView entries={entries} photos={photos} />
 }

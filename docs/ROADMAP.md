@@ -39,6 +39,7 @@ The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 | 2.3 | Meal logging | `meal_logs` and `meal_log_items` against the assigned diet, one log per meal per day in the client's own time zone. Done in #19. |
 | 2.4 | Progress | Weight and measurements go in `progress_entries`, with a chart. Entries made earlier on a device can be moved into the account. Done in #20. |
 | 2.5 | Coach sees it | Each client has a page with their logged sets, meals against the calorie target, and weight chart. Weight entries also show in the dashboard's activity. Built. |
+| 2.6 | Progress photos | Clients add dated front, side and back photos. They and their coach compare any two days side by side, with the weight at each. See [AUTH.md](AUTH.md#progress-photos). |
 
 ## Phase 3 — Launch hardening
 
@@ -72,6 +73,7 @@ Payments (Stripe), coach–client messaging, reminders and notifications, an ins
 | 2026-12-28 | **Coaches need approval.** Anyone can sign up, but an admin approves each coach. Admins see counts and dates, never private notes, logs or measurements, and there is no "log in as". |
 | 2026-12-29 | **A client's history follows them.** After a move, the new coach sees the client's progress and the old coach no longer can. The old coach's plans stop and their private notes are deleted. |
 | 2026-12-30 | **Portfolios are public only when a coach publishes.** Contact goes to WhatsApp and Instagram, not a form. No client photos or testimonials until clients can agree to them in the app. |
+| 2026-12-29 | **Progress photos stay private.** Only the client and their current coach can open them, every request is checked, and they never appear on a portfolio. |
 | 2026-12-02 | **One PR per milestone**, each reviewed on its Vercel preview before the next starts. |
 
 ## Working agreement

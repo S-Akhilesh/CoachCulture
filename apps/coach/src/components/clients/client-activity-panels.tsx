@@ -16,8 +16,10 @@ import {
   getWeightPoints,
   getWeightTrend,
 } from "@formfit/shared/portal-data"
+import { type ProgressPhoto, groupPhotosByDay } from "@formfit/shared/progress-photos"
 import { Badge } from "@formfit/ui/badge"
 import { Card, CardContent } from "@formfit/ui/card"
+import { PhotoCompare, PhotoHistory } from "@formfit/ui/progress-photos"
 import { WeightChart } from "@formfit/ui/weight-chart"
 
 const noSubscription = () => () => {}
@@ -246,6 +248,31 @@ export function ProgressPanel({ entries }: { entries: ProgressEntry[] }) {
           </li>
         ))}
       </ul>
+    </div>
+  )
+}
+
+export function PhotosPanel({
+  photos,
+  entries,
+}: {
+  photos: ProgressPhoto[]
+  entries: ProgressEntry[]
+}) {
+  if (photos.length === 0) {
+    return <Empty>No progress photos yet. Clients add them under Progress in their app.</Empty>
+  }
+  const days = groupPhotosByDay(photos, entries)
+  return (
+    <div className="space-y-8">
+      <section className="max-w-2xl space-y-3">
+        <h3 className="font-medium">Compare</h3>
+        <PhotoCompare days={days} />
+      </section>
+      <section className="space-y-3">
+        <h3 className="font-medium">All photos</h3>
+        <PhotoHistory days={days} />
+      </section>
     </div>
   )
 }

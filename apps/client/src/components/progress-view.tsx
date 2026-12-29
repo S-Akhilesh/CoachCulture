@@ -1,10 +1,12 @@
 "use client"
 
 import { useState, useTransition } from "react"
-import { LineChart, Trash2 } from "lucide-react"
+import { LineChart } from "lucide-react"
 import { toast } from "sonner"
 
+import { DeleteEntry } from "@/components/delete-entry"
 import { usePortal } from "@/components/portal-context"
+import { ProgressPhotos } from "@/components/progress-photos"
 import type { LogActionResult } from "@/lib/log-action-utils"
 import { deleteProgressEntry, saveProgressEntries } from "@/lib/progress-actions"
 import { useToday } from "@/lib/use-today"
@@ -31,6 +33,7 @@ import {
   type ProgressEntry,
   type ProgressFormValues,
 } from "@formfit/shared/portal-data"
+import type { ProgressPhoto } from "@formfit/shared/progress-photos"
 
 const OFFLINE: LogActionResult = {
   ok: false,
@@ -38,8 +41,14 @@ const OFFLINE: LogActionResult = {
 }
 
 /** `entries` comes from the server; the demo portal keeps its own in the browser. */
-export function ProgressView({ entries }: { entries?: ProgressEntry[] }) {
-  if (entries) return <LiveProgress entries={entries} />
+export function ProgressView({
+  entries,
+  photos = [],
+}: {
+  entries?: ProgressEntry[]
+  photos?: ProgressPhoto[]
+}) {
+  if (entries) return <LiveProgress entries={entries} photos={photos} />
   return <DemoProgress />
 }
 
@@ -61,11 +70,18 @@ function DemoProgress() {
 }
 
 /** Signed-in clients: entries live in the database. */
-function LiveProgress({ entries }: { entries: ProgressEntry[] }) {
+function LiveProgress({
+  entries,
+  photos,
+}: {
+  entries: ProgressEntry[]
+  photos: ProgressPhoto[]
+}) {
   return (
     <ProgressLog
       entries={entries}
       notice={<DeviceEntries />}
+      photos={<ProgressPhotos photos={photos} entries={entries} />}
       onAdd={(entry) => saveProgressEntries([entry]).catch(() => OFFLINE)}
       onDelete={(id) => deleteProgressEntry(id).catch(() => OFFLINE)}
     />
@@ -114,11 +130,13 @@ function DeviceEntries() {
 function ProgressLog({
   entries: progressEntries,
   notice,
+  photos,
   onAdd,
   onDelete,
 }: {
   entries: ProgressEntry[]
   notice?: React.ReactNode
+  photos?: React.ReactNode
   onAdd: (entry: ProgressEntry) => Promise<LogActionResult>
   onDelete: (entryId: string) => Promise<LogActionResult>
 }) {
@@ -167,7 +185,7 @@ function ProgressLog({
       <div>
         <h1 className="text-2xl font-medium tracking-tight">Progress</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Track weight and basic measurements
+          Track your weight, measurements and photos
         </p>
       </div>
 
@@ -340,6 +358,8 @@ function ProgressLog({
         </CardContent>
       </Card>
 
+      {photos}
+
       <div className="space-y-3">
         <h2 className="text-sm font-medium">Recent entries</h2>
         {progressEntries.length === 0 ? (
@@ -373,7 +393,8 @@ function ProgressLog({
                   ) : null}
                 </div>
                 <DeleteEntry
-                  label={formatSessionDate(entry.date)}
+                  label={`entry for ${formatSessionDate(entry.date)}`}
+                  done="Entry deleted"
                   onDelete={() => onDelete(entry.id)}
                 />
               </CardContent>
@@ -388,50 +409,4 @@ function ProgressLog({
 function newDraft(clientId: string, weight = "") {
   const form = createEmptyProgressFormValues({ date: "", weight })
   return { id: createProgressEntry(clientId, form).id, form }
-}
-
-function DeleteEntry({
-  label,
-  onDelete,
-}: {
-  label: string
-  onDelete: () => Promise<LogActionResult>
-}) {
-  const [confirming, setConfirming] = useState(false)
-  const [deleting, startDeleting] = useTransition()
-
-  if (!confirming) {
-    return (
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={`Delete entry for ${label}`}
-        onClick={() => setConfirming(true)}
-      >
-        <Trash2 />
-      </Button>
-    )
-  }
-
-  return (
-    <div className="flex shrink-0 gap-2">
-      <Button
-        size="sm"
-        variant="destructive"
-        disabled={deleting}
-        onClick={() =>
-          startDeleting(async () => {
-            const result = await onDelete()
-            if (result.ok) toast.success("Entry deleted")
-            else toast.error(result.error)
-          })
-        }
-      >
-        Delete
-      </Button>
-      <Button size="sm" variant="outline" onClick={() => setConfirming(false)}>
-        Keep
-      </Button>
-    </div>
-  )
 }
