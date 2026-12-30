@@ -78,6 +78,7 @@ Payments (Stripe), coach–client messaging, reminders and notifications, an ins
 | 2026-12-29 | **Move clients before deleting their coach.** A coach's account can't be deleted while they have clients. Past clients keep what they logged, without the coach's name. |
 | 2026-12-30 | **Portfolios are public only when a coach publishes.** Contact goes to WhatsApp and Instagram, not a form. No client photos or testimonials until clients can agree to them in the app. |
 | 2026-12-29 | **Progress photos stay private.** Only the client and their current coach can open them, every request is checked, and they never appear on a portfolio. |
+| 2026-12-30 | **Invitations go only to the client's inbox.** Coaches can resend or cancel one but never see the link, because whoever has it can set the password for that email. |
 | 2026-12-29 | **YouTube links first, uploads later.** Links are free and need no storage. Uploads wait for a paid storage plan. |
 | 2026-12-02 | **One PR per milestone**, each reviewed on its Vercel preview before the next starts. |
 

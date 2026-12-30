@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test"
 
 import { ERROR_INBOX } from "./tests/e2e/error-inbox"
 import { FAKE_GOOGLE_PORT } from "./tests/e2e/fake-google"
+import { FAKE_RESEND } from "./tests/e2e/fake-resend"
 import { localSupabase } from "./tests/e2e/local-supabase"
 
 const local = localSupabase()
@@ -13,6 +14,9 @@ const env = {
   NEXT_PUBLIC_COACH_APP_URL: "http://localhost:3000",
   NEXT_PUBLIC_CLIENT_APP_URL: "http://localhost:3001",
   NEXT_PUBLIC_LANDING_APP_URL: "http://localhost:3002",
+  // Emails go to tests/e2e/fake-resend-server.ts, never to Resend.
+  RESEND_API_KEY: "e2e",
+  RESEND_API_URL: `${FAKE_RESEND}/emails`,
   // Error reports go to the inbox in tests/e2e/error-inbox.ts, never to Sentry.
   NEXT_PUBLIC_SENTRY_DSN: `http://test@${ERROR_INBOX}/1`,
 }
@@ -45,6 +49,11 @@ export default defineConfig({
     {
       command: "node tests/e2e/fake-google-server.ts",
       url: `http://localhost:${FAKE_GOOGLE_PORT}/ready`,
+      reuseExistingServer: false,
+    },
+    {
+      command: "node tests/e2e/fake-resend-server.ts",
+      url: `${FAKE_RESEND}/sent`,
       reuseExistingServer: false,
     },
     app("coach", 3000),

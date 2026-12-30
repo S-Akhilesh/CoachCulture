@@ -166,6 +166,39 @@ export async function adminInsertInvitation(row: ClientInvitationInsert) {
   return data
 }
 
+/** For an invitation that never reached anyone. */
+export async function adminDeleteInvitation(invitationId: string) {
+  const admin = createAdminClient()
+  const { error } = await admin
+    .from("client_invitations")
+    .delete()
+    .eq("id", invitationId)
+
+  if (error) {
+    throw new Error(error.message)
+  }
+}
+
+/** Gives a pending invitation another link, which stops the last one working. */
+export async function adminReplaceInvitationToken(
+  invitationId: string,
+  link: Pick<ClientInvitationInsert, "token_hash" | "expires_at">
+) {
+  const admin = createAdminClient()
+  const { data, error } = await admin
+    .from("client_invitations")
+    .update(link)
+    .eq("id", invitationId)
+    .eq("status", "pending")
+    .select("id")
+
+  if (error) {
+    throw new Error(error.message)
+  }
+
+  return data.length > 0
+}
+
 export async function adminFindInvitationByTokenHash(tokenHash: string) {
   const admin = createAdminClient()
   const { data, error } = await invitations(admin)

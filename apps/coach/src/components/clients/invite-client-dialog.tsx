@@ -26,13 +26,13 @@ export function InviteClientDialog({
         <DialogHeader>
           <DialogTitle>Invite client</DialogTitle>
           <DialogDescription>
-            Send a secure invitation. The client chooses their password when they
-            accept. Invitations expire in 7 days and can only be used once.
+            We&apos;ll email your client a link to join. It works once, for 7
+            days. Use an address they can open now.
           </DialogDescription>
         </DialogHeader>
         <AuthForm
           action={inviteClient}
-          submitLabel="Create invitation"
+          submitLabel="Send invitation"
           fields={[
             {
               name: "fullName",

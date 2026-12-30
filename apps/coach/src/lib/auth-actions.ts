@@ -18,15 +18,18 @@ import {
   generateInviteToken,
   hashInviteToken,
   inviteExpiresAt,
+  isInviteExpired,
   validateEmail,
   validatePassword,
 } from "@formfit/shared/supabase/invitations"
 import {
   adminCreateAuthUser,
+  adminDeleteInvitation,
   adminFindPendingInvitation,
   adminFindProfileByEmail,
   adminClientHasAnyCoach,
   adminInsertInvitation,
+  adminMarkInvitationExpired,
   adminSetUserRole,
   adminUpdateProfileName,
 } from "@formfit/shared/supabase/provisioning"
@@ -36,12 +39,11 @@ import {
 } from "@formfit/shared/supabase/rate-limit"
 import { createClient } from "@formfit/shared/supabase/server"
 
-import { getClientAppUrl } from "@/lib/app-urls"
+import { sendInvitation } from "@/lib/send-invitation"
 
 export type AuthActionState = {
   error?: string
   success?: string
-  inviteUrl?: string
 }
 
 function getSiteOrigin() {
@@ -340,12 +342,16 @@ export async function inviteClient(
     }
 
     const pending = await adminFindPendingInvitation(coach.user.id, email)
-    if (pending) {
-      return { error: "A pending invitation already exists for this email." }
+    if (pending && isInviteExpired(pending.expires_at)) {
+      await adminMarkInvitationExpired(pending.id)
+    } else if (pending) {
+      return {
+        error: "You've already invited this email. Use Resend under Pending invitations.",
+      }
     }
 
     const token = generateInviteToken()
-    await adminInsertInvitation({
+    const invitation = await adminInsertInvitation({
       coach_id: coach.user.id,
       email,
       full_name: fullName,
@@ -354,13 +360,22 @@ export async function inviteClient(
       status: "pending",
     })
 
-    const inviteUrl = `${getClientAppUrl()}/invite/${token}`
+    try {
+      await sendInvitation({
+        token,
+        email,
+        clientName: fullName,
+        coachName: coach.profile.full_name,
+      })
+    } catch (error) {
+      reportError("send invitation", error)
+      await adminDeleteInvitation(invitation.id)
+      return { error: "Couldn't send the invitation. Check the email address and try again." }
+    }
     revalidatePath("/clients")
 
     return {
-      success:
-        "Invitation created. Share the secure link with your client (single-use, expires in 7 days).",
-      inviteUrl,
+      success: `Invitation sent to ${email}. If they don't see it in a few minutes, ask them to check spam.`,
     }
   } catch (error) {
     reportError("create invitation", error)

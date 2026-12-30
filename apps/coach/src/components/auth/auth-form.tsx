@@ -1,7 +1,6 @@
 "use client"
 
 import { useActionState } from "react"
-import Link from "next/link"
 
 import { Button } from "@formfit/ui/button"
 import { Input } from "@formfit/ui/input"
@@ -64,18 +63,6 @@ export function AuthForm({
         <p className="rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary">
           {state.success}
         </p>
-      ) : null}
-
-      {state.inviteUrl ? (
-        <div className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm">
-          <p className="mb-1 font-medium text-foreground">Invitation link</p>
-          <Link
-            href={state.inviteUrl}
-            className="break-all text-primary underline-offset-2 hover:underline"
-          >
-            {state.inviteUrl}
-          </Link>
-        </div>
       ) : null}
 
       <Button type="submit" className="h-10 w-full" disabled={pending}>

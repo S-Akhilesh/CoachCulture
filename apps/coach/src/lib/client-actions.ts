@@ -9,7 +9,16 @@ import {
 } from "@formfit/shared/clients-data"
 import { reportError } from "@formfit/shared/monitoring/server"
 import { requireCoachProfile } from "@formfit/shared/supabase/auth"
+import {
+  generateInviteToken,
+  hashInviteToken,
+  inviteExpiresAt,
+} from "@formfit/shared/supabase/invitations"
+import { adminReplaceInvitationToken } from "@formfit/shared/supabase/provisioning"
+import { enforceRateLimit } from "@formfit/shared/supabase/rate-limit"
 import { createClient } from "@formfit/shared/supabase/server"
+
+import { sendInvitation } from "@/lib/send-invitation"
 
 export type ClientActionResult =
   | { ok: true }
@@ -80,6 +89,69 @@ export async function updateClientDetails(
   revalidatePath("/clients")
   revalidatePath(`/clients/${clientId}`)
   revalidatePath("/")
+  return { ok: true }
+}
+
+/** Emails a new link and stops the last one working. */
+export async function resendInvitation(invitationId: string): Promise<ClientActionResult> {
+  let coach
+  try {
+    coach = await requireCoachProfile()
+  } catch {
+    return { ok: false, error: "Your session expired. Sign in again." }
+  }
+  if (!UUID_RE.test(invitationId)) return { ok: false, error: "Unknown invitation." }
+
+  const supabase = await createClient()
+  const { data: invitation, error } = await supabase
+    .from("client_invitations")
+    .select("id, email, full_name, token_hash, expires_at")
+    .eq("id", invitationId)
+    .eq("coach_id", coach.user.id)
+    .eq("status", "pending")
+    .maybeSingle()
+
+  if (error) {
+    reportError("find invitation", error)
+    return { ok: false, error: "Couldn't resend the invitation. Try again." }
+  }
+  if (!invitation) {
+    return { ok: false, error: "That invitation was already used or cancelled." }
+  }
+
+  const rate = await enforceRateLimit({
+    bucket: "invite_create",
+    subjects: [coach.user.id, invitation.email],
+  })
+  if (!rate.ok) return { ok: false, error: rate.error }
+
+  const { token_hash, expires_at } = invitation
+  const token = generateInviteToken()
+  try {
+    const replaced = await adminReplaceInvitationToken(invitation.id, {
+      token_hash: hashInviteToken(token),
+      expires_at: inviteExpiresAt().toISOString(),
+    })
+    if (!replaced) return { ok: false, error: "That invitation was already used or cancelled." }
+
+    try {
+      await sendInvitation({
+        token,
+        email: invitation.email,
+        clientName: invitation.full_name,
+        coachName: coach.profile.full_name,
+      })
+    } catch (error) {
+      // The link they already have should go on working.
+      await adminReplaceInvitationToken(invitation.id, { token_hash, expires_at })
+      throw error
+    }
+  } catch (error) {
+    reportError("resend invitation", error)
+    return { ok: false, error: "Couldn't resend the invitation. Try again." }
+  }
+
+  revalidatePath("/clients")
   return { ok: true }
 }
 

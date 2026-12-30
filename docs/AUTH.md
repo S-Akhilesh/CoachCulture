@@ -27,6 +27,7 @@ Copy each app’s `.env.example` into `.env.local`.
 | `NEXT_PUBLIC_COACH_APP_URL` | both | Coach origin (redirects, emails) |
 | `NEXT_PUBLIC_CLIENT_APP_URL` | both | Client origin (invites, emails) |
 | `SUPABASE_SERVICE_ROLE_KEY` | both (server) | Trusted provisioning + invitations + rate limits |
+| `RESEND_API_KEY` | coach (server) | Emails invitations. Sending access to coachculture.in only. Without it, production refuses to invite; in development the email is printed in the terminal |
 | `AUTH_REQUIRE_EMAIL_CONFIRMATION` | both (optional) | `true`/`false` override. Default: required in production, optional in development |
 
 Never prefix secrets with `NEXT_PUBLIC_`. Never commit real secret values.
@@ -89,7 +90,7 @@ Keep the matching `*.vercel.app` entries while those addresses are still in use.
 | Production | Confirmation **required** | Unconfirmed users cannot sign in; clear error shown |
 | Override | `AUTH_REQUIRE_EMAIL_CONFIRMATION=true\|false` | Forces either mode |
 
-**Client invitations:** new users created via a verified hashed invite are email-confirmed (coach-vouched address). Existing unconfirmed users must confirm before accept/login when the policy requires it.
+**Client invitations:** new users created via a verified hashed invite are email-confirmed (only that inbox received the link). Existing unconfirmed users must confirm before accept/login when the policy requires it.
 
 Public coach self-registration never silently bypasses confirmation in production.
 
@@ -239,9 +240,10 @@ The plan is to replace this with Google login or another safer check before a pu
 1. Authenticated coach: **Clients → Invite Client**.
 2. Server verifies coach session; `coach_id` from session only.
 3. Insert `client_invitations` (hashed token, 7-day expiry).
-4. Coach shares `{CLIENT_APP}/invite/{token}`.
+4. Email `{CLIENT_APP}/invite/{token}` to the client through Resend (`sendInvitation` in the coach app). The coach never sees the link: whoever opens it can set that address's password, so having it has to prove the address is theirs. If the email isn't accepted, the invitation is removed.
 5. Client accepts; server verifies hash; creates/links user; inserts `coach_clients`; marks accepted.
-6. Replay / expiry rejected; one client → one coach (`UNIQUE client_id`).
+6. **Resend** makes a new link and stops the last one working.
+7. Replay / expiry rejected; one client → one coach (`UNIQUE client_id`).
 
 ## Routes
 
@@ -274,7 +276,7 @@ Anyone signed in can call the database without going through the apps, so these 
 | `login` | 20 / 15 min | 60 / hour per email |
 | `coach_signup` | 5 / hour | |
 | `password_reset` | 5 / hour | 10 / hour per email |
-| `invite_create` | 30 / hour | 100 / hour per coach |
+| `invite_create` (and resend) | 5 / hour | 50 / day per coach |
 | `invite_accept` | 20 / hour | |
 | `admin_login` | 10 / 15 min | 30 / hour per email |
 | `admin_code` | 10 / 15 min per account | |
