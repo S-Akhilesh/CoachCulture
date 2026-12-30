@@ -15,7 +15,7 @@ export function SignOutButton() {
       type="button"
       variant="ghost"
       size="sm"
-      className="h-8 gap-1.5 text-muted-foreground"
+      className="h-8 w-full justify-start gap-2 px-1 text-muted-foreground"
       disabled={pending}
       onClick={() => startTransition(() => signOutClient())}
     >

@@ -21,6 +21,7 @@
     "./label": "./src/components/ui/label.tsx",
     "./logo-mark": "./src/components/ui/logo-mark.tsx",
     "./not-found-page": "./src/components/ui/not-found-page.tsx",
+    "./notifications": "./src/components/ui/notifications.tsx",
     "./portfolio-page": "./src/components/ui/portfolio-page.tsx",
     "./progress-photos": "./src/components/ui/progress-photos.tsx",
     "./select": "./src/components/ui/select.tsx",

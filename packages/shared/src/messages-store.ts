@@ -1,7 +1,10 @@
 import "server-only"
 
+import { after } from "next/server"
+
 import { MAX_MESSAGE_LENGTH, type ChatPage, type Conversation } from "./messages"
 import { reportError } from "./monitoring/server"
+import { alertAboutMessage } from "./push/send"
 import { createClient } from "./supabase/server"
 
 /**
@@ -95,7 +98,12 @@ export async function getMyCoach(clientId: string): Promise<{ id: string; name: 
 export type SendResult = { ok: true } | { ok: false; error: string }
 
 /** Callers check who is signed in first. `id` is the browser's, so retrying is safe. */
-export async function sendMessage(clientId: string, id: string, body: string): Promise<SendResult> {
+export async function sendMessage(
+  senderId: string,
+  clientId: string,
+  id: string,
+  body: string
+): Promise<SendResult> {
   if (![clientId, id].every((value) => typeof value === "string" && UUID_RE.test(value))) {
     return { ok: false, error: "That message couldn't be sent." }
   }
@@ -109,7 +117,10 @@ export async function sendMessage(clientId: string, id: string, body: string): P
     p_client_id: clientId,
     p_body: body,
   })
-  if (!error) return { ok: true }
+  if (!error) {
+    after(() => alertAboutMessage(id, senderId))
+    return { ok: true }
+  }
   if (error.code === "54000") {
     return { ok: false, error: "That's a lot of messages. Wait a minute, then try again." }
   }

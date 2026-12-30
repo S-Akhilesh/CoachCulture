@@ -19,6 +19,11 @@ const services = [
   ["Supabase", "Accounts, database and photos", "Singapore"],
   ["Vercel", "Runs the website and apps", "Singapore, the United States and other countries"],
   ["Resend", "Sends account emails, such as invitations and password resets", "Japan and the United States"],
+  [
+    "Google, Apple, Mozilla or Microsoft",
+    "Deliver notifications to your device, if you turn them on. We lock each one so they can't read it",
+    "Worldwide",
+  ],
   ["Sentry", "Error reports, without names, emails or health details", "United States"],
 ]
 
@@ -73,6 +78,11 @@ export default function PrivacyPage() {
         <h3 className="font-semibold">For everyone</h3>
         <List>
           <li>When you joined and when you last signed in.</li>
+          <li>
+            If you turn on notifications, the address your browser gives us for that device. A
+            notification says who wrote to you, not what they said. We delete the address when you
+            turn notifications off or sign out.
+          </li>
           <li>
             If you sign in with Google: your name, your email address and a link to your Google
             profile picture. We never see your Google password or anything else in your Google

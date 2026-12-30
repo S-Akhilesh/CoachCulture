@@ -7,6 +7,7 @@ import { cn } from "cn"
 import { Avatar, AvatarFallback } from "@formfit/ui/avatar"
 import { UnreadBadge, useUnreadMessages } from "@formfit/ui/chat"
 import { LogoMark } from "@formfit/ui/logo-mark"
+import { NotificationsButton } from "@formfit/ui/notifications"
 import { navItems } from "@formfit/shared/mock-data"
 
 import { SignOutButton } from "@/components/auth/sign-out-button"
@@ -83,7 +84,7 @@ export function Sidebar({ open = false, onNavigate }: SidebarProps) {
             })}
         </nav>
 
-        <div className="border-t border-sidebar-border p-4">
+        <div className="border-t border-sidebar-border p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
           <div className="flex items-center gap-3 rounded-lg px-1 py-1">
             <Avatar size="sm">
               <AvatarFallback className="bg-primary/15 text-primary">
@@ -97,7 +98,10 @@ export function Sidebar({ open = false, onNavigate }: SidebarProps) {
               </p>
             </div>
           </div>
-          <SignOutButton />
+          <div className="mt-2">
+            <NotificationsButton />
+            <SignOutButton />
+          </div>
         </div>
       </aside>
     </>
