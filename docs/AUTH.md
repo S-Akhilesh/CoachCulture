@@ -177,6 +177,15 @@ Clients add dated front, side and back photos under Progress, one per angle and 
 
 Apply `20270101120000_progress_photos.sql` **before** deploying the client and coach apps.
 
+## Messages
+
+Each client has one chat with their coach, in `messages` (`20270105120000_messages.sql`). Apply it **before** deploying the client and coach apps.
+
+- People write only through `send_message`, which works out who is writing and to whom from who is signed in. Up to 30 a minute each. Nobody can edit or delete a message in the app.
+- A client can read all their own messages. A coach can read a chat while the client is on their roster, and write while the client is active.
+- After a move, the old coach can't open the chat and the new coach never sees it. It is deleted with either person's account.
+- The apps ask for new messages: every 4 seconds in an open chat, 15 once it has been quiet for two minutes, and every minute for the badge. Nothing is asked while the page is hidden.
+
 ## Deleting an account
 
 The privacy policy (`apps/landing/src/app/privacy/page.tsx`) promises this within 30 days of a request. Check that the request came from the account's own email address, then use **Delete** under Clients or Coaches in the admin app. It asks for the account's email and a reason, and can't be undone.

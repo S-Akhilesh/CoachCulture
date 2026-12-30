@@ -117,7 +117,7 @@ export default function TermsPage() {
             about them.
           </li>
           <li>
-            Your coach can see your plans, logs, measurements and photos. Add only what you are happy
+            Your coach can see your plans, logs, measurements, photos and messages. Add only what you are happy
             for them to see.
           </li>
           <li>Follow a plan only as far as it feels safe for you.</li>

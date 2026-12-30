@@ -9,6 +9,7 @@ import {
   Home,
   LineChart,
   Menu,
+  MessageCircle,
   X,
 } from "lucide-react"
 import { useState } from "react"
@@ -18,12 +19,13 @@ import { SignOutButton } from "@/components/auth/sign-out-button"
 import { usePortal } from "@/components/portal-context"
 import { Avatar, AvatarFallback } from "@formfit/ui/avatar"
 import { Button } from "@formfit/ui/button"
+import { UnreadBadge, useUnreadMessages } from "@formfit/ui/chat"
 import { LogoMark } from "@formfit/ui/logo-mark"
 import { getInitials } from "@formfit/shared/clients-data"
 import { isDemoModeEnabled, isMockClientId } from "@formfit/shared/demo-mode"
 import { getCoachAppUrl } from "@/lib/app-urls"
 
-const navItems = [
+const allNavItems = [
   { href: "", label: "Home", icon: Home, match: "exact" as const },
   {
     href: "/workouts",
@@ -36,6 +38,12 @@ const navItems = [
     href: "/progress",
     label: "Progress",
     icon: LineChart,
+    match: "prefix" as const,
+  },
+  {
+    href: "/messages",
+    label: "Messages",
+    icon: MessageCircle,
     match: "prefix" as const,
   },
 ]
@@ -57,6 +65,11 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const basePath = `/${clientId}`
   const isDemoClient = isDemoModeEnabled() && isMockClientId(clientId)
+  const unread = useUnreadMessages(!isDemoClient)
+  // The demo has nobody to write to.
+  const navItems = isDemoClient
+    ? allNavItems.filter((item) => item.href !== "/messages")
+    : allNavItems
 
   if (!isReady) {
     return (
@@ -99,6 +112,9 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
           >
             <Icon className="size-4 shrink-0" />
             {item.label}
+            {item.href === "/messages" ? (
+              <UnreadBadge count={unread} className="ml-auto" />
+            ) : null}
           </Link>
         )
       })}
@@ -242,7 +258,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
 
         {/* Mobile bottom nav */}
         <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background md:hidden">
-          <div className="mx-auto grid max-w-3xl grid-cols-4">
+          <div className="mx-auto grid max-w-3xl auto-cols-fr grid-flow-col">
             {navItems.map((item) => {
               const Icon = item.icon
               const active = isActive(
@@ -256,12 +272,18 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                   key={item.href || "home"}
                   href={`${basePath}${item.href}`}
                   className={cn(
-                    "flex flex-col items-center gap-1 px-2 py-2.5 text-[11px] font-medium",
+                    "relative flex flex-col items-center gap-1 px-1 py-2.5 text-[11px] font-medium",
                     active ? "text-primary" : "text-muted-foreground"
                   )}
                 >
                   <Icon className="size-5" />
                   {item.label}
+                  {item.href === "/messages" ? (
+                    <UnreadBadge
+                      count={unread}
+                      className="absolute top-1 left-1/2 ml-1 h-4 min-w-4 px-1 text-[10px]"
+                    />
+                  ) : null}
                 </Link>
               )
             })}

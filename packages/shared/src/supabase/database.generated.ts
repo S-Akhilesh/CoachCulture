@@ -1030,6 +1030,54 @@ export type Database = {
           },
         ]
       }
+      messages: {
+        Row: {
+          body: string
+          client_id: string
+          coach_id: string
+          created_at: string
+          from_coach: boolean
+          id: string
+          read_at: string | null
+          seq: number
+        }
+        Insert: {
+          body: string
+          client_id: string
+          coach_id: string
+          created_at?: string
+          from_coach: boolean
+          id: string
+          read_at?: string | null
+          seq?: never
+        }
+        Update: {
+          body?: string
+          client_id?: string
+          coach_id?: string
+          created_at?: string
+          from_coach?: boolean
+          id?: string
+          read_at?: string | null
+          seq?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_coach_id_fkey"
+            columns: ["coach_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       progress_photos: {
         Row: {
           angle: string
@@ -1515,6 +1563,28 @@ export type Database = {
       }
       get_own_portfolio: { Args: Record<PropertyKey, never>; Returns: Json }
       get_public_portfolio: { Args: { p_username: string }; Returns: Json }
+      list_conversations: {
+        Args: never
+        Returns: {
+          active: boolean
+          client_id: string
+          email: string
+          full_name: string
+          last_at: string | null
+          last_body: string | null
+          last_from_coach: boolean | null
+          unread: number
+        }[]
+      }
+      mark_messages_read: {
+        Args: { p_client_id: string; p_up_to: number }
+        Returns: undefined
+      }
+      send_message: {
+        Args: { p_body: string; p_client_id: string; p_id: string }
+        Returns: undefined
+      }
+      unread_message_count: { Args: never; Returns: number }
       save_coach_portfolio: {
         Args: { p_portfolio: Json; p_publish: boolean }
         Returns: undefined

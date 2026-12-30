@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { CheckCircle2, ChevronRight, ClipboardX, MailWarning } from "lucide-react"
+import { CheckCircle2, ChevronRight, ClipboardX, MailWarning, MessageCircle } from "lucide-react"
 
 import {
   Card,
@@ -21,7 +21,7 @@ export function NeedsAttention({
     <Card className="shadow-none">
       <CardHeader>
         <CardTitle>Needs attention</CardTitle>
-        <CardDescription>Clients without plans and invites about to expire</CardDescription>
+        <CardDescription>Unread messages, clients without plans and invites about to expire</CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">
         {items.length === 0 ? (
@@ -29,12 +29,17 @@ export function NeedsAttention({
             <CheckCircle2 className="size-5 text-emerald-600" />
             <p className="text-sm font-medium">You&apos;re all caught up</p>
             <p className="text-sm text-muted-foreground">
-              Every active client has a workout and a diet plan.
+              No unread messages, and every active client has both plans.
             </p>
           </div>
         ) : (
           items.map((item) => {
-            const Icon = item.kind === "invite-expiring" ? MailWarning : ClipboardX
+            const Icon =
+              item.kind === "unread"
+                ? MessageCircle
+                : item.kind === "invite-expiring"
+                  ? MailWarning
+                  : ClipboardX
             return (
               <Link
                 key={item.id}

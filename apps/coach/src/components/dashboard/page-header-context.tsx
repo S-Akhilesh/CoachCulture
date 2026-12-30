@@ -36,6 +36,13 @@ function getHeaderCopy(pathname: string, firstName: string) {
     }
   }
 
+  if (pathname.startsWith("/messages")) {
+    return {
+      title: "Messages",
+      description: "Private chats with your clients",
+    }
+  }
+
   if (pathname.startsWith("/workouts")) {
     const isBuilder =
       pathname.includes("/new") || pathname.includes("/edit")
