@@ -163,7 +163,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
             </Button>
           ) : (
             <>
-              <NotificationsButton />
+              <NotificationsButton extra="You also get a reminder if you haven't done your weekly check-in." />
               <SignOutButton />
             </>
           )}
@@ -219,7 +219,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                 </Button>
               ) : (
                 <>
-                  <NotificationsButton />
+                  <NotificationsButton extra="You also get a reminder if you haven't done your weekly check-in." />
                   <SignOutButton />
                 </>
               )}

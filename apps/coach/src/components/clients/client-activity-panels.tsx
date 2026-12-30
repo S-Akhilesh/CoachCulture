@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react"
 import { ChevronDown } from "lucide-react"
 
+import { type CheckIn, weekLabel } from "@formfit/shared/check-ins"
 import { formatDisplayDate } from "@formfit/shared/clients-data"
 import {
   type MealDay,
@@ -19,6 +20,7 @@ import {
 import { type ProgressPhoto, groupPhotosByDay } from "@formfit/shared/progress-photos"
 import { Badge } from "@formfit/ui/badge"
 import { Card, CardContent } from "@formfit/ui/card"
+import { CheckInAnswers } from "@formfit/ui/check-in-answers"
 import { PhotoCompare, PhotoHistory } from "@formfit/ui/progress-photos"
 import { WeightChart } from "@formfit/ui/weight-chart"
 
@@ -186,6 +188,20 @@ export function MealsPanel({ days }: { days: MealDay[] }) {
         </LogRow>
       ))}
     </div>
+  )
+}
+
+export function CheckInsPanel({ checkIns }: { checkIns: CheckIn[] }) {
+  if (checkIns.length === 0) return <Empty>No weekly check-ins yet.</Empty>
+  return (
+    <ul className="space-y-3">
+      {checkIns.map((checkIn) => (
+        <li key={checkIn.week} className="space-y-3 rounded-xl border border-border bg-card p-4">
+          <h3 className="text-sm font-medium">Week ending {weekLabel(checkIn.week)}</h3>
+          <CheckInAnswers checkIn={checkIn} />
+        </li>
+      ))}
+    </ul>
   )
 }
 

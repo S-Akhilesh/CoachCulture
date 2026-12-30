@@ -196,6 +196,15 @@ Each new message notifies the other person's devices, if they turned it on there
 - A device belongs to a sign-in session. Signing out or deleting the account stops its notifications. Signing in again on a device that allowed them turns them back on. Up to ten devices each.
 - Signed with a key pair: `NEXT_PUBLIC_PUSH_PUBLIC_KEY` is in `.env.production` of both apps, and `PUSH_PRIVATE_KEY` is a secret in both Vercel projects. **Changing the pair turns notifications off for everyone** until they turn them on again.
 
+## Weekly check-ins
+
+`check_ins` (`20270107120000_check_ins.sql`) has one row per client and week. Apply it **before** deploying the client and coach apps.
+
+- A check-in is for a week ending on a Sunday and is open from that Friday to the Thursday after, by the clock in India. `check_in_week()` is the only place that decides this. A client is first asked about a week if they joined by its Thursday.
+- People write only through `save_check_in`, for the open week. A weight goes into `progress_entries`, so it is on the Progress page too.
+- Like progress, check-ins follow a client to a new coach. The old one can't open them.
+- **Reminder:** Vercel calls `/api/reminders` in the client app once a day (`apps/client/vercel.json`), some time from 10:00 to 11:00 in India. `claim_check_in_reminders` answers only from Sunday 9:00 to Monday 21:00 and once per client a week, so a missed Sunday is made up on Monday, and calling the address by hand does nothing extra. That is why it needs no secret.
+
 ## Deleting an account
 
 The privacy policy (`apps/landing/src/app/privacy/page.tsx`) promises this within 30 days of a request. Check that the request came from the account's own email address, then use **Delete** under Clients or Coaches in the admin app. It asks for the account's email and a reason, and can't be undone.

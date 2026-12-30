@@ -5,6 +5,7 @@ import Link from "next/link"
 import { ArrowLeft, MessageCircle, Pencil } from "lucide-react"
 
 import {
+  CheckInsPanel,
   MealsPanel,
   PhotosPanel,
   ProgressPanel,
@@ -25,6 +26,7 @@ export function ClientDetailView({
   mealDays,
   progress,
   photos,
+  checkIns,
 }: ClientActivity) {
   const [editing, setEditing] = useState(false)
 
@@ -106,20 +108,25 @@ export function ClientDetailView({
       </Card>
 
       <Tabs defaultValue="workouts" className="gap-4">
-        <TabsList>
-          <TabsTrigger value="workouts" className="px-3">
-            Workouts
-          </TabsTrigger>
-          <TabsTrigger value="meals" className="px-3">
-            Meals
-          </TabsTrigger>
-          <TabsTrigger value="progress" className="px-3">
-            Progress
-          </TabsTrigger>
-          <TabsTrigger value="photos" className="px-3">
-            Photos
-          </TabsTrigger>
-        </TabsList>
+        <div className="overflow-x-auto">
+          <TabsList>
+            <TabsTrigger value="workouts" className="px-2 sm:px-3">
+              Workouts
+            </TabsTrigger>
+            <TabsTrigger value="meals" className="px-2 sm:px-3">
+              Meals
+            </TabsTrigger>
+            <TabsTrigger value="progress" className="px-2 sm:px-3">
+              Progress
+            </TabsTrigger>
+            <TabsTrigger value="photos" className="px-2 sm:px-3">
+              Photos
+            </TabsTrigger>
+            <TabsTrigger value="check-ins" className="px-2 sm:px-3">
+              Check-ins
+            </TabsTrigger>
+          </TabsList>
+        </div>
         <TabsContent value="workouts">
           <WorkoutsPanel sessions={sessions} />
         </TabsContent>
@@ -131,6 +138,9 @@ export function ClientDetailView({
         </TabsContent>
         <TabsContent value="photos">
           <PhotosPanel photos={photos} entries={progress} />
+        </TabsContent>
+        <TabsContent value="check-ins">
+          <CheckInsPanel checkIns={checkIns} />
         </TabsContent>
       </Tabs>
 

@@ -167,14 +167,25 @@ const about: Record<Status, string> = {
   on: "This device gets a notification for every new message. It shows who wrote, not what they said.",
 }
 
-function NotificationsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+function NotificationsDialog({
+  open,
+  onOpenChange,
+  extra,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  extra?: string
+}) {
   const { status, busy, error, install } = useNotifications()
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>App and notifications</DialogTitle>
-          <DialogDescription>{about[status]}</DialogDescription>
+          <DialogDescription>
+            {about[status]}
+            {extra && (status === "on" || status === "off") ? ` ${extra}` : null}
+          </DialogDescription>
         </DialogHeader>
         {status === "needs-install" ? (
           <ol className="list-decimal space-y-2 pl-5 text-sm">
@@ -227,8 +238,8 @@ function NotificationsDialog({ open, onOpenChange }: { open: boolean; onOpenChan
   )
 }
 
-/** For the menu. */
-export function NotificationsButton() {
+/** For the menu. `extra` says what else this app sends. */
+export function NotificationsButton({ extra }: { extra?: string }) {
   const { status } = useNotifications()
   const [open, setOpen] = useState(false)
   if (!PUBLIC_KEY) return null
@@ -244,7 +255,7 @@ export function NotificationsButton() {
         App and notifications
         {status === "on" ? <span className="ml-auto text-xs">On</span> : null}
       </Button>
-      <NotificationsDialog open={open} onOpenChange={setOpen} />
+      <NotificationsDialog open={open} onOpenChange={setOpen} extra={extra} />
     </>
   )
 }

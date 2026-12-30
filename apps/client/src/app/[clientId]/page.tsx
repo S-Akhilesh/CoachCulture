@@ -1,3 +1,4 @@
+import { getCheckIns, getMyCheckInWeek } from "@formfit/shared/check-ins-store"
 import {
   getActiveDietPlan,
   getActiveWorkoutPlan,
@@ -18,16 +19,25 @@ export default async function PortalHomePage({
   const clientId = await getPageClientId(params)
   if (!clientId) return <ClientDashboard />
 
-  const [workoutPlan, dietPlan, [latestProgress]] = await Promise.all([
+  const [workoutPlan, dietPlan, [latestProgress], { week, expected }, [checkIn]] = await Promise.all([
     getActiveWorkoutPlan(clientId),
     getActiveDietPlan(clientId),
     getProgressEntries(clientId, 1),
+    getMyCheckInWeek(),
+    getCheckIns(clientId, 1),
   ])
   return (
     <ClientHome
       workoutPlan={workoutPlan}
       dietPlan={dietPlan}
       latestProgress={latestProgress ?? null}
+      checkIn={
+        checkIn?.week === week
+          ? { week, done: true }
+          : expected
+            ? { week, done: false }
+            : null
+      }
     />
   )
 }
