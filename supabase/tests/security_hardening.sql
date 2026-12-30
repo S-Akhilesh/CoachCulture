@@ -200,10 +200,11 @@ SELECT tests.clear_auth();
 -- Coach A data
 -- ---------------------------------------------------------------------------
 
-SELECT tests.as_user(tests.uid('coach_a@test.local'), 'authenticated');
-
+-- Linked by server code when an invitation is accepted.
 INSERT INTO public.coach_clients (coach_id, client_id)
 VALUES (tests.uid('coach_a@test.local'), tests.uid('client_a@test.local'));
+
+SELECT tests.as_user(tests.uid('coach_a@test.local'), 'authenticated');
 
 INSERT INTO public.exercises (owner_coach_id, name)
 VALUES (tests.uid('coach_a@test.local'), 'Squat');
@@ -274,10 +275,11 @@ SELECT tests.clear_auth();
 -- Coach B foreign plan
 -- ---------------------------------------------------------------------------
 
-SELECT tests.as_user(tests.uid('coach_b@test.local'), 'authenticated');
-
+-- Linked by server code when an invitation is accepted.
 INSERT INTO public.coach_clients (coach_id, client_id)
 VALUES (tests.uid('coach_b@test.local'), tests.uid('client_b@test.local'));
+
+SELECT tests.as_user(tests.uid('coach_b@test.local'), 'authenticated');
 
 INSERT INTO public.exercises (owner_coach_id, name)
 VALUES (tests.uid('coach_b@test.local'), 'Bench');

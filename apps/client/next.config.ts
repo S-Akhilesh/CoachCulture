@@ -10,6 +10,20 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_APP_RELEASE: process.env.VERCEL_GIT_COMMIT_SHA ?? "",
   },
   partialPrefetching: true,
+  // Never shown inside another site's page. The referrer stays: YouTube needs it.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ]
+  },
   transpilePackages: ["@formfit/ui", "@formfit/shared"],
   turbopack: {
     root: path.join(__dirname, "../.."),
