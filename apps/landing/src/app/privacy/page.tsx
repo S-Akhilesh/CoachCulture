@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 }
 
 const summary = [
-  "Your plans, logs, measurements, photos and messages are for you and your coach.",
+  "Your plans, logs, check-ins, measurements, photos and messages are for you and your coach.",
   "We don't sell your information, show ads or use tracking cookies.",
   "You can ask for a copy of your information, or ask us to delete it.",
 ]
@@ -48,6 +48,10 @@ export default function PrivacyPage() {
           <li>Your name and email address. Your password is stored only in scrambled form.</li>
           <li>Your fitness goal, and the workout and diet plans your coach gives you.</li>
           <li>The workouts and meals you log, with any notes you add.</li>
+          <li>
+            Weekly check-ins: how you rate your training, food, sleep and energy, with any notes and
+            weight you add.
+          </li>
           <li>Weight, waist, chest and hip measurements you enter, and your notes on them.</li>
           <li>
             Progress photos you choose to add. Your browser shrinks each photo before sending
@@ -80,7 +84,7 @@ export default function PrivacyPage() {
           <li>When you joined and when you last signed in.</li>
           <li>
             If you turn on notifications, the address your browser gives us for that device. A
-            notification says who wrote to you, not what they said. We delete the address when you
+            notification says who wrote to you, not what they said, or reminds you to check in. We delete the address when you
             turn notifications off or sign out.
           </li>
           <li>
@@ -122,9 +126,9 @@ export default function PrivacyPage() {
         <List>
           <li>
             <strong className="font-semibold">Your coach</strong> can see your plans, logs,
-            measurements, photos and messages while you are their client. If you move to another coach on
+            check-ins, measurements, photos and messages while you are their client. If you move to another coach on
             CoachCulture, the old coach can no longer see any of it. The new coach can see your
-            measurements and photos, but the app doesn&apos;t show them the workouts and meals
+            check-ins, measurements and photos, but the app doesn&apos;t show them the workouts and meals
             you logged before, or your messages with the old coach.
           </li>
           <li>
@@ -134,7 +138,7 @@ export default function PrivacyPage() {
           <li>
             <strong className="font-semibold">Us.</strong> Our admin pages show names, email
             addresses, who coaches whom and when people last signed in, but not logs,
-            measurements, photos, notes or messages. We could reach those in the database, and do so only
+            check-ins, measurements, photos, notes or messages. We could reach those in the database, and do so only
             to fix a problem, answer a request from you, or follow the law.
           </li>
           <li>
@@ -182,7 +186,7 @@ export default function PrivacyPage() {
         <p>
           We keep your information while you have an account, including when your coaching ends,
           so your history is there if you come back. When you ask us to delete your account, we
-          delete it, along with your logs, measurements, photos and messages, within 30 days. We may keep
+          delete it, along with your logs, check-ins, measurements, photos and messages, within 30 days. We may keep
           something longer only if the law requires it. Our providers&apos; technical records are
           cleared on their own schedules.
         </p>

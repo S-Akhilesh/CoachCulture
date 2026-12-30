@@ -125,7 +125,7 @@ export default async function AcceptInvitePage({
           >
             terms of service
           </a>{" "}
-          and that CoachCulture stores your plans, logs, measurements,
+          and that CoachCulture stores your plans, logs, check-ins, measurements,
           photos and messages and shows them to your coach. You must be 18 or over. Read the{" "}
           <a
             href={`${getLandingUrl()}/privacy`}

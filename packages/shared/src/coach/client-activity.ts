@@ -1,5 +1,7 @@
 import "server-only"
 
+import type { CheckIn } from "../check-ins"
+import { getCheckIns } from "../check-ins-store"
 import { getMealLogs } from "../client/meal-logs"
 import { getProgressEntries } from "../client/progress"
 import { getProgressPhotos } from "../client/progress-photos"
@@ -24,6 +26,7 @@ export type ClientActivity = {
   mealDays: MealDay[]
   progress: ProgressEntry[]
   photos: ProgressPhoto[]
+  checkIns: CheckIn[]
 }
 
 /**
@@ -35,13 +38,14 @@ export async function getClientActivity(
   coachId: string,
   clientId: string
 ): Promise<ClientActivity | null> {
-  const [client, sessions, meals, progress, photos] = await Promise.all([
+  const [client, sessions, meals, progress, photos, checkIns] = await Promise.all([
     getCoachClient(coachId, clientId),
     getWorkoutSessions(clientId, { coachId, limit: WORKOUT_LIMIT }),
     getMealLogs(clientId, { coachId, days: MEAL_DAYS }),
     getProgressEntries(clientId),
     getProgressPhotos(clientId),
+    getCheckIns(clientId),
   ])
   if (!client) return null
-  return { client, sessions, mealDays: groupMealsByDay(meals), progress, photos }
+  return { client, sessions, mealDays: groupMealsByDay(meals), progress, photos, checkIns }
 }

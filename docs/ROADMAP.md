@@ -43,6 +43,7 @@ The original `*.vercel.app` addresses keep working, and the old rippedtags.com o
 | 2.7 | Exercise demos | Coaches add a YouTube video to any exercise, shared or their own. Clients watch it from their plan or mid-workout, with the written steps. Uploaded videos can follow on a paid storage plan. See [AUTH.md](AUTH.md#exercise-videos). |
 | 2.8 | Messages | A private chat between each client and their coach, with unread badges. The apps check for new messages every few seconds while a chat is open. Not yet: pictures. See [AUTH.md](AUTH.md#messages). |
 | 2.9 | App and notifications | Both apps can be installed on a phone or computer, and notify people of each new message on the devices where they turn it on. An iPhone needs the app on its home screen first. Needs a connection: nothing is kept for offline use. See [AUTH.md](AUTH.md#notifications). |
+| 2.10 | Weekly check-ins | Once a week a client rates training, food, sleep and energy, with an optional weight and note. The coach sees who has answered and who hasn't, and replies in the chat. Clients with notifications on get one reminder. See [AUTH.md](AUTH.md#weekly-check-ins). |
 
 ## Phase 3 — Launch hardening
 

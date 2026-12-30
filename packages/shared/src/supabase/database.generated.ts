@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      check_ins: {
+        Row: {
+          client_id: string
+          created_at: string
+          energy: number
+          food: number
+          notes: string
+          progress_entry_id: string | null
+          seen_at: string | null
+          sleep: number
+          training: number
+          week: string
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          energy: number
+          food: number
+          notes?: string
+          progress_entry_id?: string | null
+          seen_at?: string | null
+          sleep: number
+          training: number
+          week: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          energy?: number
+          food?: number
+          notes?: string
+          progress_entry_id?: string | null
+          seen_at?: string | null
+          sleep?: number
+          training?: number
+          week?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "check_ins_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "check_ins_progress_entry_id_fkey"
+            columns: ["progress_entry_id"]
+            isOneToOne: false
+            referencedRelation: "progress_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_invitations: {
         Row: {
           accepted_at: string | null
@@ -1614,6 +1668,15 @@ export type Database = {
           unread: number
         }[]
       }
+      claim_check_in_reminders: {
+        Args: { p_now?: string }
+        Returns: {
+          auth: string
+          client_id: string
+          endpoint: string
+          p256dh: string
+        }[]
+      }
       claim_message_alert: {
         Args: { p_id: string; p_sender_id: string }
         Returns: {
@@ -1625,11 +1688,45 @@ export type Database = {
           sender_name: string
         }[]
       }
+      list_check_ins: {
+        Args: never
+        Returns: {
+          client_id: string
+          created_at: string | null
+          email: string
+          energy: number | null
+          food: number | null
+          full_name: string
+          notes: string | null
+          seen_at: string | null
+          sleep: number | null
+          training: number | null
+          week: string
+          weight: number | null
+        }[]
+      }
+      mark_check_ins_seen: { Args: { p_client_ids: string[] }; Returns: undefined }
       mark_messages_read: {
         Args: { p_client_id: string; p_up_to: number }
         Returns: undefined
       }
+      my_check_in_week: {
+        Args: never
+        Returns: { expected: boolean; week: string }[]
+      }
       remove_push_device: { Args: { p_endpoint: string }; Returns: undefined }
+      save_check_in: {
+        Args: {
+          p_energy: number
+          p_food: number
+          p_notes: string
+          p_sleep: number
+          p_training: number
+          p_week: string
+          p_weight: number | null
+        }
+        Returns: undefined
+      }
       save_push_device: {
         Args: { p_auth: string; p_endpoint: string; p_p256dh: string }
         Returns: undefined

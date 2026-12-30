@@ -1,8 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import { Apple, Dumbbell, LineChart } from "lucide-react"
+import { Apple, CheckCircle2, ClipboardCheck, Dumbbell, LineChart } from "lucide-react"
 
+import { weekLabel } from "@formfit/shared/check-ins"
 import type { DietPlan } from "@formfit/shared/diet-plans-data"
 import {
   type ProgressEntry,
@@ -25,10 +26,13 @@ export function ClientHome({
   workoutPlan,
   dietPlan,
   latestProgress,
+  checkIn,
 }: {
   workoutPlan: WorkoutPlan | null
   dietPlan: DietPlan | null
   latestProgress: ProgressEntry | null
+  /** This week's, or null when it is too soon to ask. */
+  checkIn: { week: string; done: boolean } | null
 }) {
   const { client, clientId } = usePortal()
   if (!client) return null
@@ -44,6 +48,37 @@ export function ClientHome({
           The plans your coach has set for you.
         </p>
       </div>
+
+      {checkIn?.done ? (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <CheckCircle2 className="size-4 shrink-0 text-primary" />
+          You&apos;ve checked in for this week.
+          <Link href={`${base}/check-in`} className="font-medium text-primary underline underline-offset-4">
+            See it
+          </Link>
+        </p>
+      ) : checkIn ? (
+        <Card className="border-primary/30 bg-primary/5 shadow-none">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <ClipboardCheck className="size-4 text-primary" />
+              How was your week?
+            </CardTitle>
+            <CardDescription>
+              Tell your coach about the week ending {weekLabel(checkIn.week)}. It takes a minute.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button
+              nativeButton={false}
+              className="w-full sm:w-auto"
+              render={<Link href={`${base}/check-in`} />}
+            >
+              Check in
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Card className="shadow-none">
         <CardHeader className="border-b">
