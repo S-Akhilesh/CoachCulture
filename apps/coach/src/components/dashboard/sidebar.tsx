@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { cn } from "cn"
 
 import { Avatar, AvatarFallback } from "@formfit/ui/avatar"
+import { UnreadBadge, useUnreadMessages } from "@formfit/ui/chat"
 import { LogoMark } from "@formfit/ui/logo-mark"
 import { navItems } from "@formfit/shared/mock-data"
 
@@ -25,6 +26,7 @@ function isNavActive(pathname: string, href: string) {
 export function Sidebar({ open = false, onNavigate }: SidebarProps) {
   const { coach } = usePageHeader()
   const pathname = usePathname()
+  const unread = useUnreadMessages()
 
   return (
     <>
@@ -73,6 +75,9 @@ export function Sidebar({ open = false, onNavigate }: SidebarProps) {
                 >
                   <Icon className="size-4 shrink-0" />
                   {item.label}
+                  {item.href === "/messages" ? (
+                    <UnreadBadge count={unread} className="ml-auto" />
+                  ) : null}
                 </Link>
               )
             })}

@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { ArrowLeft, Pencil } from "lucide-react"
+import { ArrowLeft, MessageCircle, Pencil } from "lucide-react"
 
 import {
   MealsPanel,
@@ -71,10 +71,16 @@ export function ClientDetailView({
               </p>
             </div>
           </div>
-          <Button variant="outline" onClick={() => setEditing(true)}>
-            <Pencil className="size-4" />
-            Edit details
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button nativeButton={false} render={<Link href={`/messages/${client.id}`} />}>
+              <MessageCircle className="size-4" />
+              Message
+            </Button>
+            <Button variant="outline" onClick={() => setEditing(true)}>
+              <Pencil className="size-4" />
+              Edit details
+            </Button>
+          </div>
         </div>
       </div>
 

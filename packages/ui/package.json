@@ -12,6 +12,7 @@
     "./badge": "./src/components/ui/badge.tsx",
     "./button": "./src/components/ui/button.tsx",
     "./card": "./src/components/ui/card.tsx",
+    "./chat": "./src/components/ui/chat.tsx",
     "./checkbox": "./src/components/ui/checkbox.tsx",
     "./dialog": "./src/components/ui/dialog.tsx",
     "./dropdown-menu": "./src/components/ui/dropdown-menu.tsx",

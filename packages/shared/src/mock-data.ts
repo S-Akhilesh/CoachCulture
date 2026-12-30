@@ -7,6 +7,7 @@ import {
   Dumbbell,
   IdCard,
   LayoutDashboard,
+  MessageCircle,
   MessageSquare,
   Settings,
   TrendingUp,
@@ -186,6 +187,7 @@ export type NavItem = {
 export const navItems: NavItem[] = [
   { label: "Dashboard", href: "/", icon: LayoutDashboard },
   { label: "Clients", href: "/clients", icon: Users },
+  { label: "Messages", href: "/messages", icon: MessageCircle },
   { label: "Workouts", href: "/workouts", icon: Dumbbell },
   { label: "Diet Plans", href: "/diet-plans", icon: Apple },
   { label: "Portfolio", href: "/portfolio", icon: IdCard },

@@ -1,5 +1,6 @@
 import "server-only"
 
+import { listConversations } from "../messages-store"
 import { createClient } from "../supabase/server"
 
 /**
@@ -18,7 +19,7 @@ export type DashboardKpis = {
 
 export type AttentionItem = {
   id: string
-  kind: "no-plans" | "no-workout" | "no-diet" | "invite-expiring"
+  kind: "unread" | "no-plans" | "no-workout" | "no-diet" | "invite-expiring"
   title: string
   detail: string
   href: string
@@ -78,6 +79,7 @@ export async function getDashboardData(coachId: string): Promise<DashboardData> 
     sessionsResult,
     mealsResult,
     weightsResult,
+    conversations,
   ] = await Promise.all([
     supabase
       .from("coach_clients")
@@ -154,6 +156,7 @@ export async function getDashboardData(coachId: string): Promise<DashboardData> 
       .not("body_weight", "is", null)
       .order("created_at", { ascending: false })
       .limit(50),
+    listConversations(),
   ])
 
   const relationships = check(relationshipsResult)
@@ -185,7 +188,15 @@ export async function getDashboardData(coachId: string): Promise<DashboardData> 
   // --- Needs attention -----------------------------------------------------
   const onWorkout = new Set(activeWorkouts.map((row) => row.client_id))
   const onDiet = new Set(activeDiets.map((row) => row.client_id))
-  const attention: AttentionItem[] = []
+  const attention: AttentionItem[] = conversations
+    .filter((chat) => chat.unread > 0)
+    .map((chat) => ({
+      id: `unread-${chat.clientId}`,
+      kind: "unread",
+      title: chat.name,
+      detail: chat.unread === 1 ? "1 unread message" : `${chat.unread} unread messages`,
+      href: `/messages/${chat.clientId}`,
+    }))
 
   for (const row of activeClients) {
     const name = clientName(row.client_id)
