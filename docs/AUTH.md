@@ -259,15 +259,27 @@ The plan is to replace this with Google login or another safer check before a pu
 - `/[clientId]` requires matching client + active coach (or demo mock ID in development only)
 - `/demo` — development only
 
+## What the database allows directly
+
+Anyone signed in can call the database without going through the apps, so these rules live there (`20270104120000_tighten_access.sql`):
+
+- Coaches can't link clients or make invitations. Server code does both. They can edit a linked client's goal, start date and status, and cancel a pending invitation.
+- An account without an active coach can't store progress, workouts or meals.
+- Visitors who aren't signed in can't use any table, and only one function: `get_public_portfolio`. New tables and functions start closed to them, so grant access on purpose if a public page needs it.
+
 ## Rate limits
 
-| Bucket | Default |
-|--------|---------|
-| `login` | 20 / 15 min |
-| `coach_signup` | 5 / hour |
-| `password_reset` | 5 / hour |
-| `invite_create` | 30 / hour |
-| `invite_accept` | 20 / hour |
+| Bucket | Default | Overall |
+|--------|---------|---------|
+| `login` | 20 / 15 min | 60 / hour per email |
+| `coach_signup` | 5 / hour | |
+| `password_reset` | 5 / hour | 10 / hour per email |
+| `invite_create` | 30 / hour | 100 / hour per coach |
+| `invite_accept` | 20 / hour | |
+| `admin_login` | 10 / 15 min | 30 / hour per email |
+| `admin_code` | 10 / 15 min per account | |
+
+The default counts each pair (email + IP, or coach + email). The overall limit counts the email or coach alone, so spreading attempts over many networks doesn't get around it.
 
 Subjects are hashed (email + IP or user id). No secrets logged.
 

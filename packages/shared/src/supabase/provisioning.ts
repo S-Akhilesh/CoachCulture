@@ -87,7 +87,8 @@ export async function adminFindProfileByEmail(email: string) {
   const { data, error } = await admin
     .from("profiles")
     .select("*")
-    .ilike("email", email.trim().toLowerCase())
+    // Not ilike: "_" is common in addresses and would match any character.
+    .eq("email", email.trim().toLowerCase())
     .maybeSingle()
 
   if (error) {
