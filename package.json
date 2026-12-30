@@ -24,6 +24,7 @@
     "supabase:push": "npx supabase db push --remote",
     "supabase:types": "npx supabase gen types typescript --remote --schema public > packages/shared/src/supabase/database.generated.ts",
     "supabase:test": "npx supabase test db",
+    "emails": "node scripts/build-emails.ts",
     "test:unit": "node --test \"tests/unit/**/*.test.ts\"",
     "test:e2e": "playwright test"
   },

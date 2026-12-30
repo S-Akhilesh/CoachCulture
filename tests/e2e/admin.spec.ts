@@ -2,8 +2,7 @@ import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto"
 
 import type { Page } from "@playwright/test"
 
-import { type Studio, check, expect, photo, signIn, test } from "./fixtures"
-import { localSupabase } from "./local-supabase"
+import { check, emailedLink, expect, photo, signIn, test, type Studio } from "./fixtures"
 
 const adminApp = "http://localhost:3003"
 const coachApp = "http://localhost:3000"
@@ -228,19 +227,6 @@ test("an admin cancels an invitation", async ({ page, studio, browser }) => {
   await invited.goto(`${clientApp}/invite/${token}`)
   await expect(invited.getByLabel("Confirm password")).toHaveCount(0)
 })
-
-/** The link in the last email sent to someone. */
-async function emailedLink(email: string) {
-  const { mailUrl } = localSupabase()
-  let html = ""
-  await expect(async () => {
-    const found = await fetch(`${mailUrl}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)
-    const { messages } = await found.json()
-    expect(messages).toHaveLength(1)
-    html = (await (await fetch(`${mailUrl}/api/v1/message/${messages[0].ID}`)).json()).HTML
-  }).toPass({ timeout: 10_000 })
-  return html.match(/href="([^"]+)"/)![1].replaceAll("&amp;", "&")
-}
 
 for (const kind of ["coach", "client"] as const) {
   test(`a ${kind} chooses a new password from an admin's link`, async ({ page, studio, browser }) => {

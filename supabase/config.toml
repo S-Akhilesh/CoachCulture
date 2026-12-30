@@ -31,6 +31,15 @@ enable_signup = true
 enabled = true
 enable_confirmations = false
 
+# Made by `npm run emails`. Real projects have these in the dashboard (docs/AUTH.md).
+[auth.email.template.confirmation]
+subject = "Confirm your email for CoachCulture"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Reset your CoachCulture password"
+content_path = "./supabase/templates/recovery.html"
+
 # Authenticator app codes, for the admin app. On by default in hosted projects.
 [auth.mfa.totp]
 enroll_enabled = true

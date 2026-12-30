@@ -82,6 +82,15 @@ Keep the matching `*.vercel.app` entries while those addresses are still in use.
 2. **Production:** enable “Confirm email”.
 3. Optional custom SMTP for reliable delivery.
 
+### How our emails look
+
+All of them share one design in `packages/shared/src/email/templates.ts`. The coach app sends invitations itself. Supabase sends **Confirm sign up** and **Reset password**, so after changing the design:
+
+1. Run `npm run emails`, which writes `supabase/templates/*.html`. A unit test fails if they're out of date.
+2. In Supabase, open **Authentication → Emails** and paste each file into its template: `confirmation.html` into **Confirm sign up**, `recovery.html` into **Reset password**. The subjects are in `supabase/config.toml`.
+
+The logo is `apps/landing/public/email/logo.png`, served from coachculture.in. Sent emails keep pointing at it, so don't move it.
+
 ## Email confirmation policy
 
 | Environment | Default | Behavior |
