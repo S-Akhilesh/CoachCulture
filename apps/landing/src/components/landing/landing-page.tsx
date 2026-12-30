@@ -582,12 +582,9 @@ export function LandingPage({
                 </Link>
               </li>
               <li>
-                <span className="cursor-default" title="Coming soon">
-                  Terms of Service{" "}
-                  <span className="text-xs text-muted-foreground/80">
-                    (soon)
-                  </span>
-                </span>
+                <Link href="/terms" className="hover:text-foreground">
+                  Terms of service
+                </Link>
               </li>
             </ul>
           </div>

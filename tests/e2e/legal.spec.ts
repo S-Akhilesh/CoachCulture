@@ -25,8 +25,23 @@ test("the website links to the privacy policy", async ({ page }) => {
   expect(overflow).toBe(0)
 })
 
-test("coaches see the privacy policy before signing up", async ({ page }) => {
+test("the website links to the terms", async ({ page }) => {
+  await page.goto(site)
+  await page.getByRole("link", { name: "Terms of service" }).click()
+  await expect(page).toHaveURL(`${site}/terms`)
+  await expect(page).toHaveTitle("Terms of service | CoachCulture")
+  await expect(page.getByRole("heading", { level: 1, name: "Terms of service" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Your health comes first" })).toBeVisible()
+  await expect(page.getByRole("link", { name: "privacy policy" }).first()).toHaveAttribute("href", "/privacy")
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+  )
+  expect(overflow).toBe(0)
+})
+
+test("coaches see the terms and privacy policy before signing up", async ({ page }) => {
   await page.goto("http://localhost:3000/signup")
+  await expect(page.getByRole("link", { name: "terms of service" })).toHaveAttribute("href", `${site}/terms`)
   await expect(page.getByRole("link", { name: "privacy policy" })).toHaveAttribute(
     "href",
     `${site}/privacy`
@@ -49,6 +64,7 @@ test("clients are told what is stored before they accept an invitation", async (
   )
   await page.goto(`/invite/${token}`)
   await expect(page.getByText("shows them to your coach")).toBeVisible()
+  await expect(page.getByRole("link", { name: "terms of service" })).toHaveAttribute("href", `${site}/terms`)
   await expect(page.getByRole("link", { name: "privacy policy" })).toHaveAttribute(
     "href",
     `${site}/privacy`
