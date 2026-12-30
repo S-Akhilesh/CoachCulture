@@ -53,8 +53,9 @@ export function CoachActions({
   function runNow(change: Change) {
     startTransition(async () => {
       const result = await setCoachStatus(coach.id, change.to, "")
-      if (result.ok) toast.success(`${coach.name} ${change.done}`)
-      else toast.error(result.error)
+      if (!result.ok) toast.error(result.error)
+      else if (result.note) toast.warning(`${coach.name} ${change.done}`, { description: result.note })
+      else toast.success(`${coach.name} ${change.done}`)
     })
   }
 

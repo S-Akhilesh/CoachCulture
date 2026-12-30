@@ -14,7 +14,7 @@ const messages = {
   pending: {
     title: "Waiting for approval",
     description:
-      "Thanks for signing up. We're reviewing your account. Once it's approved, refresh this page to open your studio.",
+      "Thanks for signing up. We're reviewing your account and will email you once it's approved.",
   },
   rejected: {
     title: "Account not approved",

@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_actions: {
+        Row: {
+          action: string
+          admin_id: string
+          created_at: string
+          id: number
+          reason: string
+          target_id: string
+        }
+        Insert: {
+          action: string
+          admin_id: string
+          created_at?: string
+          id?: never
+          reason?: string
+          target_id: string
+        }
+        Update: {
+          action?: string
+          admin_id?: string
+          created_at?: string
+          id?: never
+          reason?: string
+          target_id?: string
+        }
+        Relationships: []
+      }
       check_ins: {
         Row: {
           client_id: string
