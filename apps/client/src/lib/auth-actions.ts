@@ -319,8 +319,8 @@ export async function acceptClientInvitation(
         await adminUpdateProfileName(userId, name)
       }
     } else {
-      // Coach-vouched invite: confirm email so the client can use the portal
-      // immediately after accepting a single-use hashed invite.
+      // The link was emailed to this address and nobody else has seen it, so
+      // having it confirms the address is theirs.
       const user = await adminCreateAuthUser({
         email,
         password,

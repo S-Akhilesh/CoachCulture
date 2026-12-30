@@ -31,7 +31,8 @@ const DEFAULTS: Record<RateLimitBucket, RateLimitConfig> = {
   login: { limit: 20, windowSeconds: 15 * 60, overall: { limit: 60, windowSeconds: HOUR } },
   coach_signup: { limit: 5, windowSeconds: HOUR },
   password_reset: { limit: 5, windowSeconds: HOUR, overall: { limit: 10, windowSeconds: HOUR } },
-  invite_create: { limit: 30, windowSeconds: HOUR, overall: { limit: 100, windowSeconds: HOUR } },
+  // Each one is an email, so these also protect the person receiving them.
+  invite_create: { limit: 5, windowSeconds: HOUR, overall: { limit: 50, windowSeconds: 24 * HOUR } },
   invite_accept: { limit: 20, windowSeconds: HOUR },
   admin_login: { limit: 10, windowSeconds: 15 * 60, overall: { limit: 30, windowSeconds: HOUR } },
   admin_code: { limit: 10, windowSeconds: 15 * 60 },

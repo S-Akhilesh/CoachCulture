@@ -153,7 +153,6 @@ export type PendingInvitation = {
   id: string
   fullName: string
   email: string
-  createdAt: string
   expiresAt: string
 }
 

@@ -8,7 +8,7 @@
  * Override with AUTH_REQUIRE_EMAIL_CONFIRMATION=true|false.
  *
  * Client invitation acceptance creates users as email-confirmed because the
- * coach already vouched for the address via a single-use invite token.
+ * single-use link was emailed to that address and shown to nobody else.
  * Public coach self-registration never auto-confirms in production.
  */
 export function requireEmailConfirmation(): boolean {

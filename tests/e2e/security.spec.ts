@@ -53,8 +53,8 @@ test("an invitation is for exactly the email typed", async ({ page, studio }) =>
   await page.getByRole("button", { name: "Invite client" }).first().click()
   await page.getByLabel("Client name").fill(`Look Alike ${randomBytes(3).toString("hex")}`)
   await page.getByLabel("Client email").fill(lookalike)
-  await page.getByRole("button", { name: "Create invitation" }).click()
-  await expect(page.getByText("Invitation created")).toBeVisible()
+  await page.getByRole("button", { name: "Send invitation" }).click()
+  await expect(page.getByText("Invitation sent")).toBeVisible()
 
   const invitations = check(
     await studio.admin.from("client_invitations").select("email").eq("coach_id", studio.coach.id)

@@ -78,7 +78,7 @@ export async function listPendingInvitations(
   const supabase = await createClient()
   const { data, error } = await supabase
     .from("client_invitations")
-    .select("id, full_name, email, created_at, expires_at")
+    .select("id, full_name, email, expires_at")
     .eq("coach_id", coachId)
     .eq("status", "pending")
     .gt("expires_at", new Date().toISOString())
@@ -90,7 +90,6 @@ export async function listPendingInvitations(
     id: row.id,
     fullName: row.full_name,
     email: row.email,
-    createdAt: row.created_at,
     expiresAt: row.expires_at,
   }))
 }

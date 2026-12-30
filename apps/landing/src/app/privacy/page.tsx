@@ -19,7 +19,7 @@ const summary = [
 const services = [
   ["Supabase", "Accounts, database and photos", "Singapore"],
   ["Vercel", "Runs the website and apps", "Singapore, the United States and other countries"],
-  ["Resend", "Sends account emails, such as password resets", "Japan and the United States"],
+  ["Resend", "Sends account emails, such as invitations and password resets", "Japan and the United States"],
   ["Sentry", "Error reports, without names, emails or health details", "United States"],
 ]
 
