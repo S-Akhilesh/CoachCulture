@@ -175,6 +175,25 @@ export function invitationEmail(input: {
   })
 }
 
+/** What admins get when a new coach is waiting for approval. */
+export function coachRequestEmail(input: { name: string; email: string; url: string }): Email {
+  const name = emailName(input.name, "")
+  const who = name || "A new coach"
+
+  return build({
+    subject: `${who} is waiting for approval`,
+    preview: "Review their coach account in the admin portal.",
+    heading: "A new coach is waiting for approval",
+    paragraphs: [
+      `${who} (${input.email}) signed up and confirmed their email. They can't invite clients or make plans until you approve them.`,
+    ],
+    person: { name: who, role: input.email },
+    button: { label: "Review request", url: input.url },
+    note: "You'll need your password and authenticator code to sign in.",
+    unexpected: "You're getting this because you're a CoachCulture admin.",
+  })
+}
+
 /** Supabase fills this in when it sends the email. */
 const SUPABASE_LINK = "{{ .ConfirmationURL }}"
 

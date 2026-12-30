@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import test from "node:test"
 
-import { accountEmails, emailName, invitationEmail } from "../../packages/shared/src/email/templates.ts"
+import { accountEmails, coachRequestEmail, emailName, invitationEmail } from "../../packages/shared/src/email/templates.ts"
 
 const email = (more = {}) =>
   invitationEmail({
@@ -44,6 +44,18 @@ test("a coach's initials come from their name", () => {
   assert.equal(initials("S.Kumar"), "SK")
   assert.equal(initials("प्रिया"), "प")
   assert.equal(initials("123"), "")
+})
+
+test("tells admins who is waiting and where to approve them", () => {
+  const request = (name: string) =>
+    coachRequestEmail({ name, email: "a.b@example.com", url: "https://admin.example.com/coaches" })
+  const { subject, text, html } = request("Priya Shah")
+  assert.equal(subject, "Priya Shah is waiting for approval")
+  assert.ok(text.includes("Priya Shah (a.b@example.com)"))
+  assert.ok(text.includes("https://admin.example.com/coaches"))
+  assert.ok(html.includes('href="https://admin.example.com/coaches"'))
+  assert.equal(request(" ").subject, "A new coach is waiting for approval")
+  assert.ok(!request("<img src=x>").html.includes("<img src=x"))
 })
 
 test("Supabase's copies are up to date, with its link in place", () => {
