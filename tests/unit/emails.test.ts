@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import test from "node:test"
 
-import { accountEmails, coachRequestEmail, emailName, invitationEmail } from "../../packages/shared/src/email/templates.ts"
+import { accountEmails, coachApprovedEmail, coachRequestEmail, emailName, invitationEmail } from "../../packages/shared/src/email/templates.ts"
 
 const email = (more = {}) =>
   invitationEmail({
@@ -56,6 +56,13 @@ test("tells admins who is waiting and where to approve them", () => {
   assert.ok(html.includes('href="https://admin.example.com/coaches"'))
   assert.equal(request(" ").subject, "A new coach is waiting for approval")
   assert.ok(!request("<img src=x>").html.includes("<img src=x"))
+})
+
+test("tells a coach they're approved, with or without a name", () => {
+  const { text, html } = coachApprovedEmail({ name: "Priya Shah", url: "https://coach.example.com" })
+  assert.match(text, /^Welcome, Priya Shah\. Your studio is open/)
+  assert.ok(html.includes('href="https://coach.example.com"'))
+  assert.match(coachApprovedEmail({ name: "", url: "x" }).text, /^Welcome\. Your studio is open/)
 })
 
 test("Supabase's copies are up to date, with its link in place", () => {

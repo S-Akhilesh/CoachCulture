@@ -2,6 +2,7 @@ import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto"
 
 import type { Page } from "@playwright/test"
 
+import { emailsTo, linkIn } from "./fake-resend"
 import { check, emailedLink, expect, photo, signIn, test, type Studio } from "./fixtures"
 
 const adminApp = "http://localhost:3003"
@@ -97,7 +98,10 @@ test("an admin approves, suspends and reactivates a coach", async ({ page, studi
   await find(/^Waiting/)
   await page.getByRole("button", { name: /^Approve/ }).click()
   await expect(page.getByText("No coaches here match")).toBeVisible()
-  await coachPage.goto(coachApp)
+  await expect(page.getByText(/ approved$/)).toBeVisible()
+  const [approval] = await emailsTo(coach.email)
+  expect(approval.subject).toBe("Your CoachCulture account is approved")
+  await coachPage.goto(linkIn(approval))
   await expect(coachPage.getByText("Active clients")).toBeVisible()
 
   await find(/^Active/)
@@ -114,12 +118,38 @@ test("an admin approves, suspends and reactivates a coach", async ({ page, studi
   await expect(page.getByText("No coaches here match")).toBeVisible()
   await coachPage.goto(`${coachApp}/clients`)
   await expect(coachPage.getByRole("button", { name: "Invite client" }).first()).toBeVisible()
+  // The email is only for the first time.
+  expect(await emailsTo(coach.email)).toHaveLength(1)
 
   await page.getByRole("link", { name: "Activity log" }).click()
   const entries = page.getByRole("listitem").filter({ hasText: coach.email.split("@")[0].split("-")[1] })
   await expect(entries).toHaveCount(3)
   await expect(entries.nth(1)).toContainText("suspended")
   await expect(entries.nth(1)).toContainText("Reason: Payment overdue")
+})
+
+test("approving works even if the coach can't be emailed", async ({ page, studio }) => {
+  const refused = await studio.addUser("bounce")
+  const unconfirmed = `unconfirmed-${randomBytes(6).toString("hex")}@example.com`
+  const { user } = check(await studio.admin.auth.admin.createUser({ email: unconfirmed }))
+  for (const id of [refused.id, user!.id]) {
+    const { error } = await studio.admin.rpc("admin_set_user_role", { p_user_id: id, p_role: "coach" })
+    expect(error).toBeNull()
+  }
+
+  await setUpAdmin(page, studio)
+  for (const [coach, warning] of [
+    [{ id: refused.id, email: refused.email }, "let them know yourself"],
+    [{ id: user!.id, email: unconfirmed }, "haven't confirmed their email"],
+  ] as const) {
+    const row = await search(page, "/coaches?status=pending", "Search coaches", coach.email)
+    await row.getByRole("button", { name: /^Approve/ }).click()
+    await expect(page.getByText(warning)).toBeVisible()
+    expect(check(await studio.admin.from("coach_access").select("status").eq("coach_id", coach.id))).toEqual([
+      { status: "approved" },
+    ])
+  }
+  expect(await emailsTo(unconfirmed)).toEqual([])
 })
 
 test("a suspended coach's clients keep their plan, but nobody new can join", async ({ page, studio }) => {

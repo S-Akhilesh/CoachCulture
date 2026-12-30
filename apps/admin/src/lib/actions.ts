@@ -9,6 +9,7 @@ import { sendPasswordResetFor } from "@formfit/shared/supabase/password-reset"
 import { createClient } from "@formfit/shared/supabase/server"
 
 import { type Result, UUID_RE, adminError } from "@/lib/action-result"
+import { tellCoachTheyAreApproved } from "@/lib/coach-approved"
 import { COACH_STATUSES } from "@/lib/lists"
 
 // These run as the signed-in admin. The database checks they are one, that the
@@ -30,21 +31,22 @@ export async function setCoachStatus(
   reason: string
 ): Promise<Result> {
   if (!isId(coachId) || !COACH_STATUSES.some((item) => item.value === status)) return STALE
-  const note = cleanReason(reason)
-  if (note === null) return { ok: false, error: "Keep the reason under 500 characters." }
+  const cleaned = cleanReason(reason)
+  if (cleaned === null) return { ok: false, error: "Keep the reason under 500 characters." }
 
   const supabase = await createClient()
   const { error } = await supabase.rpc("admin_set_coach_status", {
     p_coach_id: coachId,
     p_status: status,
-    p_reason: note,
+    p_reason: cleaned,
   })
   if (error) {
     return adminError("change coach status", error, "This coach's status has changed. Refresh the page.")
   }
 
+  const note = status === "approved" ? await tellCoachTheyAreApproved(coachId) : undefined
   revalidatePath("/", "layout")
-  return { ok: true }
+  return { ok: true, note }
 }
 
 export type CoachOption = { id: string; name: string; email: string }

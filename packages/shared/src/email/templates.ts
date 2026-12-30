@@ -194,6 +194,29 @@ export function coachRequestEmail(input: { name: string; email: string; url: str
   })
 }
 
+/** What a coach gets when an admin approves them. */
+export function coachApprovedEmail(input: { name: string; url: string }): Email {
+  const name = emailName(input.name, "")
+
+  return build({
+    subject: "Your CoachCulture account is approved",
+    preview: "Your studio is open. Here's how to get started.",
+    heading: name ? `Welcome, ${name}. Your studio is open` : "Welcome. Your studio is open",
+    paragraphs: ["We've approved your coach account, so you can start working with your clients."],
+    button: { label: "Open your studio", url: input.url },
+    list: {
+      title: "Good first steps",
+      items: [
+        ["Make a plan", "Build a workout or diet plan you can give to several clients."],
+        ["Invite a client", "They get an email with a link to join you."],
+        ["Set up your portfolio", "A public page to share with people looking for a coach."],
+      ],
+    },
+    note: "Sign in the same way you signed up: with your email and password, or with Google.",
+    unexpected: "You're getting this because you signed up as a coach on CoachCulture.",
+  })
+}
+
 /** Supabase fills this in when it sends the email. */
 const SUPABASE_LINK = "{{ .ConfirmationURL }}"
 

@@ -2,7 +2,8 @@ import "server-only"
 
 import { reportError } from "@formfit/shared/monitoring/server"
 
-export type Result = { ok: true } | { ok: false; error: string }
+/** `note` is for something that worked, but not all of it. */
+export type Result = { ok: true; note?: string } | { ok: false; error: string }
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
