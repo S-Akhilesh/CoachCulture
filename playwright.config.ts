@@ -17,6 +17,7 @@ const env = {
   NEXT_PUBLIC_COACH_APP_URL: "http://localhost:3000",
   NEXT_PUBLIC_CLIENT_APP_URL: "http://localhost:3001",
   NEXT_PUBLIC_LANDING_APP_URL: "http://localhost:3002",
+  NEXT_PUBLIC_ADMIN_APP_URL: "http://localhost:3003",
   // Emails go to tests/e2e/fake-resend-server.ts, never to Resend.
   RESEND_API_KEY: "e2e",
   RESEND_API_URL: `${FAKE_RESEND}/emails`,

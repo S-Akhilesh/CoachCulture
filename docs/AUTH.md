@@ -27,7 +27,8 @@ Copy each app’s `.env.example` into `.env.local`.
 | `NEXT_PUBLIC_COACH_APP_URL` | both | Coach origin (redirects, emails) |
 | `NEXT_PUBLIC_CLIENT_APP_URL` | both | Client origin (invites, emails) |
 | `SUPABASE_SERVICE_ROLE_KEY` | both (server) | Trusted provisioning + invitations + rate limits |
-| `RESEND_API_KEY` | coach (server) | Emails invitations. Sending access to coachculture.in only. Without it, production refuses to invite; in development the email is printed in the terminal |
+| `NEXT_PUBLIC_ADMIN_APP_URL` | coach | Admin origin, for the email about a new coach. Production's is in `apps/coach/.env.production` |
+| `RESEND_API_KEY` | coach (server) | Emails invitations, and admins about new coaches. Sending access to coachculture.in only. Without it, production refuses to invite; in development the email is printed in the terminal |
 | `AUTH_REQUIRE_EMAIL_CONFIRMATION` | both (optional) | `true`/`false` override. Default: required in production, optional in development |
 
 Never prefix secrets with `NEXT_PUBLIC_`. Never commit real secret values.
@@ -84,7 +85,7 @@ Keep the matching `*.vercel.app` entries while those addresses are still in use.
 
 ### How our emails look
 
-All of them share one design in `packages/shared/src/email/templates.ts`. The coach app sends invitations itself. Supabase sends **Confirm sign up** and **Reset password**, so after changing the design:
+All of them share one design in `packages/shared/src/email/templates.ts`. The coach app sends invitations, and tells admins about new coaches, itself. Supabase sends **Confirm sign up** and **Reset password**, so after changing the design:
 
 1. Run `npm run emails`, which writes `supabase/templates/*.html`. A unit test fails if they're out of date.
 2. In Supabase, open **Authentication → Emails** and paste each file into its template: `confirmation.html` into **Confirm sign up**, `recovery.html` into **Reset password**. The subjects are in `supabase/config.toml`.
@@ -126,6 +127,8 @@ The browser tests use a stand-in for Google (`tests/e2e/fake-google.ts`).
 ## Coach approval
 
 Every new coach gets a `coach_access` row with status `pending`. Until an admin approves them, and while they are suspended, the database treats them as no coach at all (`is_coach()` is false), and the coach app shows `/approval`. Their clients keep their plans and history.
+
+**Admins get an email** when a coach is waiting. It goes to everyone in `platform_admins` the first time the coach reaches `/approval`, which takes a confirmed email or a Google account (`tellAdminsAboutCoach` in the coach app). `coach_access.admins_emailed_at` makes sure it's sent once; if no email could be sent it's cleared, and the coach's next visit tries again. Apply `20270108120000_coach_request_emails.sql` before deploying this.
 
 Apply `20261229120000_admin_and_coach_approval.sql` **before** deploying the apps: they read `coach_access` on every request. Coaches who exist at that point are approved by the migration.
 

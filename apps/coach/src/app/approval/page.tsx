@@ -1,10 +1,11 @@
 import { redirect } from "next/navigation"
-import { connection } from "next/server"
+import { after, connection } from "next/server"
 
 import { getAuthenticatedProfile, isApprovedCoach } from "@formfit/shared/supabase/auth"
 
 import { AuthShell } from "@/components/auth/auth-shell"
 import { SignOutButton } from "@/components/auth/sign-out-button"
+import { tellAdminsAboutCoach } from "@/lib/coach-request"
 
 export const instant = false
 
@@ -35,6 +36,11 @@ export default async function ApprovalPage() {
   if (isApprovedCoach(session)) redirect("/")
 
   const status = session.coachStatus
+  // Every new coach lands here once their email is confirmed, however they signed up.
+  if (status === "pending") {
+    const { id, full_name: name, email } = session.profile
+    after(() => tellAdminsAboutCoach({ id, name, email }))
+  }
   const message = messages[status && status !== "approved" ? status : "pending"]
 
   return (

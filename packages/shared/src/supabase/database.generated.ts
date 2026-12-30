@@ -130,18 +130,21 @@ export type Database = {
       }
       coach_access: {
         Row: {
+          admins_emailed_at: string | null
           coach_id: string
           created_at: string
           status: Database["public"]["Enums"]["coach_access_status"]
           updated_at: string
         }
         Insert: {
+          admins_emailed_at?: string | null
           coach_id: string
           created_at?: string
           status?: Database["public"]["Enums"]["coach_access_status"]
           updated_at?: string
         }
         Update: {
+          admins_emailed_at?: string | null
           coach_id?: string
           created_at?: string
           status?: Database["public"]["Enums"]["coach_access_status"]
