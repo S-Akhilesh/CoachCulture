@@ -15,7 +15,16 @@ export default function CoachSignupPage() {
     >
       <div className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          By creating an account, you agree to how we use your information. Read the{" "}
+          By creating an account, you agree to our{" "}
+          <a
+            href={`${getLandingUrl()}/terms`}
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-primary underline underline-offset-4"
+          >
+            terms of service
+          </a>{" "}
+          and to how we use your information, explained in our{" "}
           <a
             href={`${getLandingUrl()}/privacy`}
             target="_blank"

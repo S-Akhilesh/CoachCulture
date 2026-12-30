@@ -116,7 +116,16 @@ export default async function AcceptInvitePage({
           </p>
         ) : null}
         <p className="text-sm text-muted-foreground">
-          By accepting, you agree that CoachCulture stores your plans, logs, measurements and
+          By accepting, you agree to our{" "}
+          <a
+            href={`${getLandingUrl()}/terms`}
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-primary underline underline-offset-4"
+          >
+            terms of service
+          </a>{" "}
+          and that CoachCulture stores your plans, logs, measurements and
           photos and shows them to your coach. You must be 18 or over. Read the{" "}
           <a
             href={`${getLandingUrl()}/privacy`}

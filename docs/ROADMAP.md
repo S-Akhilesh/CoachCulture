@@ -57,7 +57,7 @@ The original `*.vercel.app` addresses keep working, and the old rippedtags.com o
 - **Error tracking:** both apps report failures to Sentry once `NEXT_PUBLIC_SENTRY_DSN` is set in Vercel; without it nothing is sent. The code is in `packages/shared/src/monitoring`. A report holds only the error, where it happened and the release: no names, emails, health data, cookies, IP addresses or locations, and `tests/e2e/error-reports.spec.ts` checks that. In a server action that catches an error to show a friendly message, call `reportError`, or no one will hear about it. Still to do: source maps, so browser errors point at our own code.
 - **Analytics:** Vercel analytics.
 - **Domains:** done. All four apps run on coachculture.in. When an origin changes, update the Supabase site URL and redirect list, the `NEXT_PUBLIC_*_APP_URL` variables in the Vercel coach, client and admin projects, the `.env.production` files, and the sending domain in Resend and Supabase.
-- **Legal:** the privacy policy is at `/privacy` on the landing site; who runs CoachCulture and the contact address are in `apps/landing/src/lib/legal.ts`. Update the page whenever the apps store something new or use another service. Still to do: terms.
+- **Legal:** the privacy policy is at `/privacy` and the terms are at `/terms` on the landing site; who runs CoachCulture and the contact address are in `apps/landing/src/lib/legal.ts`. Update the privacy policy whenever the apps store something new or use another service, and the terms before charging anyone. Still to do: a legal review, and a named grievance officer.
 
 ## Phase 4 — After launch
 
