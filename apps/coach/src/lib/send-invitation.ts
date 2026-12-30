@@ -1,6 +1,6 @@
 import "server-only"
 
-import { invitationEmail } from "@formfit/shared/email/invitation"
+import { invitationEmail } from "@formfit/shared/email/templates"
 import { sendEmail } from "@formfit/shared/email/send"
 import { CLIENT_INVITE_TTL_DAYS } from "@formfit/shared/supabase/invitations"
 

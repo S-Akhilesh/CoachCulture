@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto"
 
-import { check, expect, signIn, test } from "./fixtures"
+import { check, emailedLink, expect, test } from "./fixtures"
 
 const coachApp = "http://localhost:3000"
 
@@ -29,8 +29,7 @@ test("a coach signs up, confirms their email, and works once approved", async ({
   await page.goto(`${coachApp}/clients`)
   await expect(page).toHaveURL(/\/login/)
 
-  check(await studio.admin.auth.admin.updateUserById(profile.id, { email_confirm: true }))
-  await signIn(page, { id: profile.id, email, password }, coachApp)
+  await page.goto(await emailedLink(email))
   await expect(page.getByRole("heading", { name: "Waiting for approval" })).toBeVisible()
   await page.goto(`${coachApp}/clients`)
   await expect(page).toHaveURL(/\/approval/)

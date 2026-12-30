@@ -34,7 +34,7 @@ test("a client joins from the emailed link, which the coach never sees", async (
   const [first, ...others] = await emailsTo(email)
   expect(others).toEqual([])
   expect(first.from).toBe("CoachCulture <no-reply@coachculture.in>")
-  expect(first.text).toContain("Hi Rahul Verma,")
+  expect(first.text).toContain("Hi Rahul Verma, your coach has invited you")
 
   // Inviting again points to Resend instead of sending twice.
   await invite(page, email)

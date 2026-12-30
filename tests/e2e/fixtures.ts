@@ -190,6 +190,20 @@ export async function signIn(page: Page, user: User, origin = "") {
   await page.waitForURL((url) => !url.pathname.startsWith("/login"))
 }
 
+/** The link in the only email Supabase sent someone, checking it has our design. */
+export async function emailedLink(email: string) {
+  const { mailUrl } = localSupabase()
+  let html = ""
+  await expect(async () => {
+    const found = await fetch(`${mailUrl}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)
+    const { messages } = await found.json()
+    expect(messages).toHaveLength(1)
+    html = (await (await fetch(`${mailUrl}/api/v1/message/${messages[0].ID}`)).json()).HTML
+  }).toPass({ timeout: 10_000 })
+  expect(html).toContain("https://coachculture.in/email/logo.png")
+  return html.match(/href="([^"]+)"/)![1].replaceAll("&amp;", "&")
+}
+
 /** A plain PNG, large enough that it has to be shrunk. */
 export function photo(size = 2000, shade = 120) {
   const crc = (data: Buffer) => {
