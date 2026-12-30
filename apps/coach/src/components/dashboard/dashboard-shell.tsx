@@ -19,7 +19,7 @@ export function DashboardShell({ coach, children }: DashboardShellProps) {
 
   return (
     <PageHeaderProvider coach={coach}>
-      <div className="flex h-svh overflow-hidden bg-muted/40">
+      <div className="flex h-svh overflow-hidden bg-muted/40 pb-[env(safe-area-inset-bottom)]">
         <Sidebar open={sidebarOpen} onNavigate={() => setSidebarOpen(false)} />
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <Header onMenuClick={() => setSidebarOpen(true)} />

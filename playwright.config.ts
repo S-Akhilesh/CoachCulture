@@ -1,11 +1,14 @@
 import { defineConfig, devices } from "@playwright/test"
+import { generateVAPIDKeys } from "web-push"
 
 import { ERROR_INBOX } from "./tests/e2e/error-inbox"
 import { FAKE_GOOGLE_PORT } from "./tests/e2e/fake-google"
+import { FAKE_PUSH } from "./tests/e2e/fake-push"
 import { FAKE_RESEND } from "./tests/e2e/fake-resend"
 import { localSupabase } from "./tests/e2e/local-supabase"
 
 const local = localSupabase()
+const pushKeys = generateVAPIDKeys()
 
 const env = {
   NEXT_PUBLIC_SUPABASE_URL: local.url,
@@ -17,6 +20,10 @@ const env = {
   // Emails go to tests/e2e/fake-resend-server.ts, never to Resend.
   RESEND_API_KEY: "e2e",
   RESEND_API_URL: `${FAKE_RESEND}/emails`,
+  // Notifications go to tests/e2e/fake-push-server.ts, never to a real phone.
+  NEXT_PUBLIC_PUSH_PUBLIC_KEY: pushKeys.publicKey,
+  PUSH_PRIVATE_KEY: pushKeys.privateKey,
+  PUSH_TEST_URL: FAKE_PUSH,
   // Error reports go to the inbox in tests/e2e/error-inbox.ts, never to Sentry.
   NEXT_PUBLIC_SENTRY_DSN: `http://test@${ERROR_INBOX}/1`,
 }
@@ -54,6 +61,11 @@ export default defineConfig({
     {
       command: "node tests/e2e/fake-resend-server.ts",
       url: `${FAKE_RESEND}/sent`,
+      reuseExistingServer: false,
+    },
+    {
+      command: "node tests/e2e/fake-push-server.ts",
+      url: FAKE_PUSH,
       reuseExistingServer: false,
     },
     app("coach", 3000),

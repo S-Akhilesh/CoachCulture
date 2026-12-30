@@ -186,6 +186,16 @@ Each client has one chat with their coach, in `messages` (`20270105120000_messag
 - After a move, the old coach can't open the chat and the new coach never sees it. It is deleted with either person's account.
 - The apps ask for new messages: every 4 seconds in an open chat, 15 once it has been quiet for two minutes, and every minute for the badge. Nothing is asked while the page is hidden.
 
+## Notifications
+
+Each new message notifies the other person's devices, if they turned it on there (`push_devices`, `20270106120000_notifications.sql`). Apply it **before** deploying the client and coach apps.
+
+- The browser gives us an address at Google, Apple, Mozilla or Microsoft and a key. The database takes no other address, because our server sends to it. Nobody can read the table from an app.
+- `send_message` stores the message, then the server asks `claim_message_alert` who to tell. It answers once per message, so sending the same one again can't notify twice, and never for a message already read.
+- A notification has the sender's name and the page to open, never the message. It is encrypted for that one device.
+- A device belongs to a sign-in session. Signing out or deleting the account stops its notifications. Signing in again on a device that allowed them turns them back on. Up to ten devices each.
+- Signed with a key pair: `NEXT_PUBLIC_PUSH_PUBLIC_KEY` is in `.env.production` of both apps, and `PUSH_PRIVATE_KEY` is a secret in both Vercel projects. **Changing the pair turns notifications off for everyone** until they turn them on again.
+
 ## Deleting an account
 
 The privacy policy (`apps/landing/src/app/privacy/page.tsx`) promises this within 30 days of a request. Check that the request came from the account's own email address, then use **Delete** under Clients or Coaches in the admin app. It asks for the account's email and a reason, and can't be undone.

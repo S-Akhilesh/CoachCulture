@@ -41,7 +41,8 @@ The original `*.vercel.app` addresses keep working, and the old rippedtags.com o
 | 2.5 | Coach sees it | Each client has a page with their logged sets, meals against the calorie target, and weight chart. Weight entries also show in the dashboard's activity. Built. |
 | 2.6 | Progress photos | Clients add dated front, side and back photos. They and their coach compare any two days side by side, with the weight at each. See [AUTH.md](AUTH.md#progress-photos). |
 | 2.7 | Exercise demos | Coaches add a YouTube video to any exercise, shared or their own. Clients watch it from their plan or mid-workout, with the written steps. Uploaded videos can follow on a paid storage plan. See [AUTH.md](AUTH.md#exercise-videos). |
-| 2.8 | Messages | A private chat between each client and their coach, with unread badges. The apps check for new messages every few seconds while a chat is open. Not yet: emails or phone alerts for new messages, pictures. See [AUTH.md](AUTH.md#messages). |
+| 2.8 | Messages | A private chat between each client and their coach, with unread badges. The apps check for new messages every few seconds while a chat is open. Not yet: pictures. See [AUTH.md](AUTH.md#messages). |
+| 2.9 | App and notifications | Both apps can be installed on a phone or computer, and notify people of each new message on the devices where they turn it on. An iPhone needs the app on its home screen first. Needs a connection: nothing is kept for offline use. See [AUTH.md](AUTH.md#notifications). |
 
 ## Phase 3 — Launch hardening
 
@@ -82,6 +83,7 @@ Payments (Stripe), reminders and notifications, an installable mobile app (PWA),
 | 2026-12-30 | **Invitations go only to the client's inbox.** Coaches can resend or cancel one but never see the link, because whoever has it can set the password for that email. |
 | 2026-12-29 | **YouTube links first, uploads later.** Links are free and need no storage. Uploads wait for a paid storage plan. |
 | 2026-12-30 | **A chat stays between the two people in it.** After a move the old coach can't open it and the new coach never sees it. It is kept, not deleted, so a client who reports a coach still has it. Admins have no page that shows messages. |
+| 2026-12-30 | **Notifications say who, not what.** Every message sends one, but its words stay in the app: a chat can be about someone's health, and notifications show on locked phones. |
 | 2026-12-02 | **One PR per milestone**, each reviewed on its Vercel preview before the next starts. |
 
 ## Working agreement

@@ -947,6 +947,41 @@ export type Database = {
         }
         Relationships: []
       }
+      push_devices: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          p256dh: string
+          session_id: string
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          p256dh: string
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          p256dh?: string
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_devices_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       progress_entries: {
         Row: {
           body_weight: number | null
@@ -1032,6 +1067,7 @@ export type Database = {
       }
       messages: {
         Row: {
+          alerted_at: string | null
           body: string
           client_id: string
           coach_id: string
@@ -1042,6 +1078,7 @@ export type Database = {
           seq: number
         }
         Insert: {
+          alerted_at?: string | null
           body: string
           client_id: string
           coach_id: string
@@ -1052,6 +1089,7 @@ export type Database = {
           seq?: never
         }
         Update: {
+          alerted_at?: string | null
           body?: string
           client_id?: string
           coach_id?: string
@@ -1576,8 +1614,24 @@ export type Database = {
           unread: number
         }[]
       }
+      claim_message_alert: {
+        Args: { p_id: string; p_sender_id: string }
+        Returns: {
+          auth: string
+          client_id: string
+          endpoint: string
+          from_coach: boolean
+          p256dh: string
+          sender_name: string
+        }[]
+      }
       mark_messages_read: {
         Args: { p_client_id: string; p_up_to: number }
+        Returns: undefined
+      }
+      remove_push_device: { Args: { p_endpoint: string }; Returns: undefined }
+      save_push_device: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string }
         Returns: undefined
       }
       send_message: {

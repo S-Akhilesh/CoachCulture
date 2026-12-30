@@ -23,6 +23,7 @@ import {
 } from "@formfit/shared/messages"
 
 import { Button } from "./button"
+import { NotificationsOffer, clearNotifications } from "./notifications"
 import { Textarea } from "./textarea"
 
 const READ_EVENT = "messages-read"
@@ -203,6 +204,7 @@ export function Chat({
     const unread = latest.messages.findLast((message) => !message.mine && !message.read)
     if (unread && unread.seq > readUpTo.current && !document.hidden) {
       readUpTo.current = unread.seq
+      void clearNotifications(window.location.pathname).catch(() => {})
       void markRead(unread.seq)
         .then(() => window.dispatchEvent(new Event(READ_EVENT)))
         .catch(() => {
@@ -269,6 +271,7 @@ export function Chat({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      {closedText ? null : <NotificationsOffer from={otherName.split(" ")[0]} />}
       {/* Upside down, so it opens at the bottom and stays there as messages arrive. */}
       <div
         ref={scroller}

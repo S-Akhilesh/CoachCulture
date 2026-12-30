@@ -20,6 +20,7 @@ import { usePortal } from "@/components/portal-context"
 import { Avatar, AvatarFallback } from "@formfit/ui/avatar"
 import { Button } from "@formfit/ui/button"
 import { UnreadBadge, useUnreadMessages } from "@formfit/ui/chat"
+import { NotificationsButton } from "@formfit/ui/notifications"
 import { LogoMark } from "@formfit/ui/logo-mark"
 import { getInitials } from "@formfit/shared/clients-data"
 import { isDemoModeEnabled, isMockClientId } from "@formfit/shared/demo-mode"
@@ -161,7 +162,10 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               Back to Coach
             </Button>
           ) : (
-            <SignOutButton />
+            <>
+              <NotificationsButton />
+              <SignOutButton />
+            </>
           )}
         </div>
       </aside>
@@ -175,7 +179,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
             className="absolute inset-0 bg-foreground/30"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="absolute inset-y-0 left-0 flex w-64 flex-col bg-background shadow-lg">
+          <div className="absolute inset-y-0 left-0 flex w-64 flex-col bg-background pb-[env(safe-area-inset-bottom)] shadow-lg">
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
               <p className="text-sm font-medium">Menu</p>
               <Button
@@ -214,7 +218,10 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                   Back to Coach
                 </Button>
               ) : (
-                <SignOutButton />
+                <>
+                  <NotificationsButton />
+                  <SignOutButton />
+                </>
               )}
             </div>
           </div>
@@ -250,14 +257,14 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
           ) : null}
         </header>
 
-        <main className="flex-1 overflow-y-auto pb-24 md:pb-8">
+        <main className="flex-1 overflow-y-auto pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-8">
           <div className="mx-auto w-full max-w-3xl px-4 py-5 md:px-6 md:py-8">
             {children}
           </div>
         </main>
 
         {/* Mobile bottom nav */}
-        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background md:hidden">
+        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
           <div className="mx-auto grid max-w-3xl auto-cols-fr grid-flow-col">
             {navItems.map((item) => {
               const Icon = item.icon
