@@ -93,6 +93,26 @@ Keep the matching `*.vercel.app` entries while those addresses are still in use.
 
 Public coach self-registration never silently bypasses confirmation in production.
 
+## Google sign-in
+
+Both apps have **Continue with Google** next to email and password. Someone whose Google email matches their account gets into that same account; Supabase links the two.
+
+Supabase makes an account for anybody who picks a Google account, so `/auth/callback` decides who stays (`apps/*/src/lib/google-sign-in.ts`):
+
+- **Coach app.** A new account becomes a coach only from the sign-up page, and then waits for approval like any other. From the sign-in page it is refused.
+- **Client app.** Signing in needs an active coach. From an invitation, the Google email has to be the one the coach invited.
+- **Anyone else** is signed out. If the account is under an hour old and was never used (`isUnusedAccount`), it is deleted, so strangers' details aren't kept. Admins' and existing accounts are never deleted this way.
+
+What they were doing (signing in, signing up, or which invitation) is in an httpOnly cookie for ten minutes, not in the address, which would put invitation tokens in logs. The admin app has no Google option.
+
+**Setup, before deploying the apps** (the button fails until this is done):
+
+1. In Google Cloud, set up the consent screen (external, published) with `https://coachculture.in` as the home page and `https://coachculture.in/privacy` as the privacy policy. Only the basic email and profile details are needed.
+2. Create an OAuth client of type **Web application**. Its only redirect URI is `https://<project-ref>.supabase.co/auth/v1/callback`.
+3. In Supabase, under Authentication → Sign In / Providers → Google, enter the client ID and secret and turn it on. Leave "Allow new users to sign up" on.
+
+The browser tests use a stand-in for Google (`tests/e2e/fake-google.ts`).
+
 ## Coach approval
 
 Every new coach gets a `coach_access` row with status `pending`. Until an admin approves them, and while they are suspended, the database treats them as no coach at all (`is_coach()` is false), and the coach app shows `/approval`. Their clients keep their plans and history.

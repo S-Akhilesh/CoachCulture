@@ -122,6 +122,11 @@ export default function PrivacyPage() {
             <List>
               <li>When you joined and when you last signed in.</li>
               <li>
+                If you sign in with Google: your name, your email address and a link to your Google
+                profile picture. We never see your Google password or anything else in your Google
+                account.
+              </li>
+              <li>
                 A scrambled record of sign-in attempts, made from your email and internet address,
                 to stop people guessing passwords.
               </li>
@@ -191,7 +196,11 @@ export default function PrivacyPage() {
             </p>
           </Section>
 
-          <Section id="others" title="YouTube, WhatsApp and Instagram">
+          <Section id="others" title="Google, YouTube, WhatsApp and Instagram">
+            <p>
+              If you choose to sign in with Google, Google knows that you use CoachCulture. You can
+              use your email and a password instead.
+            </p>
             <p>
               Exercise demos are YouTube videos. Nothing loads from YouTube until you open one, and
               we use its privacy-enhanced player. Once you do, YouTube receives details such as your

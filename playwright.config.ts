@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test"
 
 import { ERROR_INBOX } from "./tests/e2e/error-inbox"
+import { FAKE_GOOGLE_PORT } from "./tests/e2e/fake-google"
 import { localSupabase } from "./tests/e2e/local-supabase"
 
 const local = localSupabase()
@@ -40,5 +41,15 @@ export default defineConfig({
     channel: "chrome",
     screenshot: "only-on-failure",
   },
-  webServer: [app("coach", 3000), app("client", 3001), app("landing", 3002, "/"), app("admin", 3003)],
+  webServer: [
+    {
+      command: "node tests/e2e/fake-google-server.ts",
+      url: `http://localhost:${FAKE_GOOGLE_PORT}/ready`,
+      reuseExistingServer: false,
+    },
+    app("coach", 3000),
+    app("client", 3001),
+    app("landing", 3002, "/"),
+    app("admin", 3003),
+  ],
 })

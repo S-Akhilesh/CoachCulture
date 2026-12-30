@@ -6,9 +6,13 @@ import {
 } from "@formfit/shared/supabase/safe-redirect"
 import { createClient } from "@formfit/shared/supabase/server"
 
+import { finishGoogleSignIn } from "@/lib/google-sign-in"
+
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get("code")
+  // The links we email always say where to go next. Google's way back doesn't.
+  const fromGoogle = !searchParams.has("next")
   const next = safeAuthRedirectPath(
     searchParams.get("next"),
     COACH_AUTH_REDIRECTS,
@@ -18,6 +22,9 @@ export async function GET(request: Request) {
   const errorCode = searchParams.get("error")
 
   if (errorCode || errorDescription) {
+    if (fromGoogle) {
+      return NextResponse.redirect(`${origin}/login?error=google`)
+    }
     const params = new URLSearchParams({ error: "session" })
     if (errorDescription?.toLowerCase().includes("expired")) {
       params.set("error", "link_expired")
@@ -27,11 +34,17 @@ export async function GET(request: Request) {
 
   if (code) {
     const supabase = await createClient()
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
+      if (fromGoogle) {
+        return NextResponse.redirect(`${origin}${await finishGoogleSignIn(data.user)}`)
+      }
       return NextResponse.redirect(`${origin}${next}`)
     }
 
+    if (fromGoogle) {
+      return NextResponse.redirect(`${origin}/login?error=google`)
+    }
     const params = new URLSearchParams({ error: "session" })
     if (error.message.toLowerCase().includes("expired")) {
       params.set("error", "link_expired")

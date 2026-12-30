@@ -12,20 +12,16 @@ import {
   unconfirmedEmailMessage,
 } from "@formfit/shared/supabase/email-policy"
 import {
-  hashInviteToken,
-  isInviteExpired,
   validateEmail,
   validatePassword,
 } from "@formfit/shared/supabase/invitations"
+import { googleSignInUrl } from "@formfit/shared/supabase/google"
 import {
   adminClientHasAnyCoach,
-  adminCoachIsApproved,
   adminCreateAuthUser,
   adminCreateCoachClientLink,
-  adminFindInvitationByTokenHash,
   adminFindProfileByEmail,
   adminMarkInvitationAccepted,
-  adminMarkInvitationExpired,
   adminUpdateProfileName,
 } from "@formfit/shared/supabase/provisioning"
 import {
@@ -33,6 +29,8 @@ import {
   getRequestClientKey,
 } from "@formfit/shared/supabase/rate-limit"
 import { createClient } from "@formfit/shared/supabase/server"
+
+import { openInvitation } from "@/lib/invitations"
 
 export type AuthActionState = {
   error?: string
@@ -136,6 +134,32 @@ export async function signInClient(
   }
 
   redirect(`/${data.user.id}`)
+}
+
+export async function signInClientWithGoogle() {
+  redirect((await googleSignInUrl(getSiteOrigin(), "login")) ?? "/login?error=google")
+}
+
+export async function acceptInvitationWithGoogle(formData: FormData) {
+  const token = String(formData.get("token") ?? "").trim()
+  const invitePage = `/invite/${encodeURIComponent(token)}`
+
+  const rate = await enforceRateLimit({
+    bucket: "invite_accept",
+    subjects: [token.slice(0, 16), await getRequestClientKey()],
+  })
+  if (!rate.ok) redirect(`${invitePage}?error=too_many`)
+
+  let url: string | null = null
+  try {
+    // Before Google makes an account that couldn't be used.
+    if ("error" in (await openInvitation(token))) redirect(`${invitePage}?error=unavailable`)
+    url = await googleSignInUrl(getSiteOrigin(), token)
+  } catch (error) {
+    if (isNextRedirect(error)) throw error
+    reportError("accept invitation with Google", error)
+  }
+  redirect(url ?? `${invitePage}?error=google`)
 }
 
 export async function requestPasswordReset(
@@ -254,42 +278,9 @@ export async function acceptClientInvitation(
   let userId: string
 
   try {
-    const invitation = await adminFindInvitationByTokenHash(
-      hashInviteToken(token)
-    )
-
-    if (!invitation) {
-      return { error: "This invitation is invalid." }
-    }
-
-    if (invitation.status === "accepted") {
-      return { error: "This invitation has already been used." }
-    }
-
-    if (invitation.status === "revoked") {
-      return { error: "This invitation was revoked." }
-    }
-
-    if (
-      invitation.status === "expired" ||
-      isInviteExpired(invitation.expires_at)
-    ) {
-      if (invitation.status === "pending") {
-        await adminMarkInvitationExpired(invitation.id)
-      }
-      return {
-        error: "This invitation has expired. Ask your coach for a new one.",
-      }
-    }
-
-    if (invitation.status !== "pending") {
-      return { error: "This invitation cannot be accepted." }
-    }
-
-    // Checked before creating an account that couldn't be linked to anyone.
-    if (!(await adminCoachIsApproved(invitation.coach_id))) {
-      return { error: "This coach can't take on clients right now. Contact them for help." }
-    }
+    const opened = await openInvitation(token)
+    if ("error" in opened) return opened
+    const { invitation } = opened
 
     const email = invitation.email
     const name = fullName || invitation.full_name || email

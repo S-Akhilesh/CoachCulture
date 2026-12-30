@@ -36,5 +36,14 @@ enable_confirmations = false
 enroll_enabled = true
 verify_enabled = true
 
+# Stands in for Google in the browser tests (tests/e2e/fake-google.ts), because
+# Supabase can't point its Google provider at another server. Only for the local
+# database; real projects are set up in the dashboard (docs/AUTH.md).
+[auth.external.keycloak]
+enabled = true
+client_id = "e2e"
+secret = "e2e"
+url = "http://host.docker.internal:3998"
+
 [analytics]
 enabled = false
