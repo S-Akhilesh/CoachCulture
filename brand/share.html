@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- The picture shown when our link is shared: apps/landing/public/share.png.
+     To change it, edit this, open it 1200 x 630 and save a screenshot there. -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=block">
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative; font-family: Geist, sans-serif; color: #131d17;
+    background: radial-gradient(circle at 78% 40%, #c3efd1, transparent 60%), #f6fbf8 }
+  .brand { position: absolute; left: 72px; top: 64px; display: flex; align-items: center; gap: 18px; font-size: 38px; font-weight: 600; letter-spacing: -.8px }
+  h1 { position: absolute; left: 72px; top: 196px; font-size: 96px; line-height: 1.04; font-weight: 700; letter-spacing: -4px }
+  h1 span { color: #00713e }
+  p { position: absolute; left: 76px; top: 440px; width: 560px; font-size: 33px; line-height: 1.35; color: #4c5a50 }
+  .phone { position: absolute; right: 72px; top: 66px; width: 400px; height: 640px; padding: 34px 26px; background: #fff; border: 11px solid #131d17; border-radius: 58px; box-shadow: 0 30px 70px #00713e33 }
+  .phone small { font-size: 20px; color: #5b675e }
+  .phone b { display: block; margin: 2px 0 20px; font-size: 32px; font-weight: 600; letter-spacing: -.6px }
+  .row { display: flex; align-items: center; margin-bottom: 14px; padding: 18px; border-radius: 20px; background: #edf4ef; font-size: 23px; font-weight: 500 }
+  .row span { flex: 1 }
+  i { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin-left: 7px; border-radius: 50%; background: #00713e }
+  i.off { background: #fff; border: 2px solid #d5ded8 }
+  i.off svg { display: none }
+</style>
+<div class="brand">
+  <svg width="62" height="62" viewBox="0 0 512 512" fill="none" stroke-width="62" stroke-linecap="round"><path stroke="#00713e" d="M400.2 380.5A186 186 0 1 1 400.2 131.5"/><path stroke="#5ac663" d="M324.4 312.2A84 84 0 1 1 324.4 199.8"/></svg>
+  CoachCulture
+</div>
+<h1>Send the plan.<br><span>See it done.</span></h1>
+<p>Workouts, diet plans, check-ins and chat for fitness coaches</p>
+<div class="phone"><small>Today's workout</small><b>Full body</b></div>
+<script>
+  const tick = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+  for (const [name, done] of [["Squat", 3], ["Bench press", 3], ["Lat pulldown", 2], ["Plank", 0]])
+    document.querySelector(".phone").insertAdjacentHTML("beforeend",
+      `<div class="row"><span>${name}</span>${[1, 2, 3].map((set) => `<i class="${set > done ? "off" : ""}">${tick}</i>`).join("")}</div>`)
+</script>

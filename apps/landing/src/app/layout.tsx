@@ -17,30 +17,35 @@ const siteUrl =
   process.env.NEXT_PUBLIC_LANDING_APP_URL?.replace(/\/$/, "") ||
   "http://localhost:3002"
 
+const description =
+  "Workouts, diet plans, check-ins and chat for fitness coaches and their clients. Free for now."
+
+// What WhatsApp and others show when our link is shared. The picture comes from
+// brand/share.html, and the coach app's sign-up page uses it too.
+const share = {
+  title: "CoachCulture: Send the plan. See it done.",
+  description,
+  images: [
+    { url: "/share.png", width: 1200, height: 630, alt: "CoachCulture. Send the plan. See it done." },
+  ],
+}
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "CoachCulture — Coaching business, one place",
+    default: "CoachCulture: Send the plan. See it done.",
     template: "%s | CoachCulture",
   },
-  description:
-    "Plan workouts, manage nutrition, track client progress, and grow your coaching business — without juggling spreadsheets and WhatsApp.",
+  description,
   applicationName: "CoachCulture",
   openGraph: {
     type: "website",
-    locale: "en_US",
+    locale: "en_IN",
     url: siteUrl,
     siteName: "CoachCulture",
-    title: "CoachCulture — Your coaching business. One place.",
-    description:
-      "Coach-first fitness management: clients, workouts, nutrition, and progress in one calm workspace.",
+    ...share,
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "CoachCulture — Your coaching business. One place.",
-    description:
-      "Plan workouts, manage nutrition, and track client progress without spreadsheets and WhatsApp.",
-  },
+  twitter: { card: "summary_large_image", ...share },
   robots: {
     index: true,
     follow: true,

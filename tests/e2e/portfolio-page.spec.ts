@@ -36,6 +36,7 @@ test("visitors see a published page, and nothing private", async ({ page, studio
   // In the first response, where apps that preview links look for it.
   const html = await response!.text()
   expect(html).toContain('property="og:title" content="Asha Rao"')
+  expect(html).not.toContain("share.png")
   expect(html).not.toContain(studio.coach.email)
   expect(html).not.toContain(studio.client.id)
 })
@@ -94,5 +95,5 @@ test("a page that isn't public can't be seen", async ({ page, studio }) => {
   expect(await page.content()).not.toContain("Asha Rao")
 
   await page.goto(site)
-  await expect(page).toHaveTitle(/Coaching business/)
+  await expect(page).toHaveTitle(/Send the plan/)
 })

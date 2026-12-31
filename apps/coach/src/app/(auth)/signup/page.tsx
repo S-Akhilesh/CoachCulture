@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 
 import { GoogleSignIn } from "@formfit/ui/google-button"
@@ -6,6 +7,31 @@ import { AuthForm } from "@/components/auth/auth-form"
 import { AuthShell } from "@/components/auth/auth-shell"
 import { getLandingUrl } from "@/lib/app-urls"
 import { signUpCoach, signUpCoachWithGoogle } from "@/lib/auth-actions"
+
+const title = "Join CoachCulture as a coach"
+const description = "Send plans, track clients and chat, all in one place. Free for now."
+
+// Coaches are sent this link, so it gets a picture and text when it's shared.
+export const metadata: Metadata = {
+  title,
+  description,
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    siteName: "CoachCulture",
+    title,
+    description,
+    images: [
+      {
+        url: `${getLandingUrl()}/share.png`,
+        width: 1200,
+        height: 630,
+        alt: "CoachCulture. Send the plan. See it done.",
+      },
+    ],
+  },
+  twitter: { card: "summary_large_image" },
+}
 
 export default function CoachSignupPage() {
   return (
