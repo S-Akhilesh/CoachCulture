@@ -121,7 +121,7 @@ test("an admin approves, suspends and reactivates a coach", async ({ page, studi
   // The email is only for the first time.
   expect(await emailsTo(coach.email)).toHaveLength(1)
 
-  await page.getByRole("link", { name: "Activity log" }).click()
+  await page.goto(`${adminApp}/activity`)
   const entries = page.getByRole("listitem").filter({ hasText: coach.email.split("@")[0].split("-")[1] })
   await expect(entries).toHaveCount(3)
   await expect(entries.nth(1)).toContainText("suspended")
@@ -183,7 +183,10 @@ test("a suspended coach's clients keep their plan, but nobody new can join", asy
   expect(check(await studio.admin.from("profiles").select("id").eq("email", email))).toEqual([])
 })
 
-/** Opens a page of the admin app and searches it for someone. */
+/**
+ * Opens a page of the admin app and searches it for someone. Goes there by address:
+ * after a change, the message about it can cover the menu on a phone.
+ */
 async function search(page: Page, path: string, label: string, email: string) {
   await page.goto(`${adminApp}${path}`)
   await page.getByLabel(label).fill(email)
@@ -210,7 +213,7 @@ test("an admin moves a client to another coach", async ({ page, studio, browser 
   const newName = newCoach.email.split("@")[0].replace("-", " ")
   await expect(row).toContainText(newName)
 
-  await page.getByRole("link", { name: "Activity log" }).click()
+  await page.goto(`${adminApp}/activity`)
   const entry = page.getByRole("listitem").filter({ hasText: /moved/ }).filter({ hasText: newName })
   await expect(entry).toContainText("Reason: Asked to switch")
 
@@ -454,7 +457,7 @@ test("an admin deletes a client and everything they stored", async ({ page, stud
   }
   expect(await picturesIn(studio, "progress-photos", client.id)).toBe(0)
 
-  await page.getByRole("link", { name: "Activity log" }).click()
+  await page.goto(`${adminApp}/activity`)
   await expect(
     page.getByRole("listitem").filter({ hasText: "deleted a client's account" }).first()
   ).toContainText("Reason: Asked by email")
