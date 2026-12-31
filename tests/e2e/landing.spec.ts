@@ -36,3 +36,23 @@ test("nothing on the home page sticks out sideways on a small phone", async ({ p
     ).toBe(0)
   }
 })
+
+for (const [name, url, title] of [
+  ["home page", site, "CoachCulture: Send the plan. See it done."],
+  ["coach sign-up page", "http://localhost:3000/signup", "Join CoachCulture as a coach"],
+]) {
+  test(`a shared link to the ${name} has a picture and text`, async ({ request }) => {
+    // WhatsApp reads only the first response, and runs nothing on it.
+    const html = await (await request.get(url, { headers: { "User-Agent": "WhatsApp/2.23.20.0" } })).text()
+    const head = html.slice(0, html.indexOf("</head>"))
+    expect(head).toContain(`property="og:title" content="${title}"`)
+    expect(head).toMatch(/property="og:description" content="[^"]*Free for now\."/)
+
+    const picture = head.match(/property="og:image" content="([^"]+)"/)![1]
+    expect(picture).toBe(`${site}/share.png`)
+    const response = await request.get(picture)
+    expect(response.headers()["content-type"]).toBe("image/png")
+    // Bigger ones may be left out.
+    expect((await response.body()).length).toBeLessThan(300_000)
+  })
+}
