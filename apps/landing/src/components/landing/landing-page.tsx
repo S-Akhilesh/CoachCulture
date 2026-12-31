@@ -2,12 +2,15 @@ import Link from "next/link"
 import {
   ArrowRight,
   Camera,
+  Dumbbell,
   IdCard,
   MessageCircle,
   Plus,
   Smartphone,
+  Sprout,
   SquarePlay,
   UtensilsCrossed,
+  Video,
 } from "lucide-react"
 
 import { Button } from "@formfit/ui/button"
@@ -15,6 +18,24 @@ import { Button } from "@formfit/ui/button"
 import { BrandMark } from "@/components/brand-mark"
 import { Demo } from "@/components/landing/demo"
 import { SiteHeader } from "@/components/landing/site-header"
+
+const audiences = [
+  {
+    icon: Dumbbell,
+    title: "Personal trainers",
+    body: "Know what clients do on the days you don't meet.",
+  },
+  {
+    icon: Video,
+    title: "Online coaches",
+    body: "Coach from anywhere, with every client in one place.",
+  },
+  {
+    icon: Sprout,
+    title: "Coaches starting out",
+    body: "Look professional from your very first client.",
+  },
+]
 
 const extras = [
   { icon: MessageCircle, title: "Chat", body: "Work messages, away from your personal ones." },
@@ -73,6 +94,27 @@ export function LandingPage({
           <h2 className="sr-only">Try it</h2>
           <div className="mt-10">
             <Demo />
+          </div>
+        </section>
+
+        <section className="border-t border-border px-4 py-14 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-5xl">
+            <h2 className="text-center text-2xl font-semibold tracking-tight sm:text-3xl">
+              Who it&apos;s for
+            </h2>
+            <ul className="mt-8 grid gap-6 md:grid-cols-3 md:gap-8">
+              {audiences.map(({ icon: Icon, title, body }) => (
+                <li key={title} className="flex gap-4 md:flex-col md:items-center md:text-center">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <div>
+                    <h3 className="font-semibold">{title}</h3>
+                    <p className="mt-0.5 text-sm text-muted-foreground text-pretty">{body}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
