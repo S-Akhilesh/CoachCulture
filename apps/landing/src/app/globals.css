@@ -111,14 +111,10 @@
   }
 }
 
-@keyframes landing-soft-rise {
+@keyframes landing-pop {
   from {
     opacity: 0;
-    transform: translateY(24px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: scale(0.94);
   }
 }
 
@@ -126,13 +122,13 @@
   animation: landing-fade-up 0.7s ease-out both;
 }
 
-.landing-soft-rise {
-  animation: landing-soft-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+.landing-pop {
+  animation: landing-pop 0.25s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .landing-fade-up,
-  .landing-soft-rise {
+  .landing-pop {
     animation: none;
   }
 }
