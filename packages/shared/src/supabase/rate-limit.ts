@@ -1,48 +1,8 @@
 import "server-only"
 
-import { createHash } from "node:crypto"
-
 import { reportError } from "../monitoring/server"
 import { createAdminClient } from "./admin"
-
-export type RateLimitBucket =
-  | "login"
-  | "coach_signup"
-  | "password_reset"
-  | "invite_create"
-  | "invite_accept"
-  | "admin_login"
-  | "admin_code"
-
-type Limit = { limit: number; windowSeconds: number }
-
-type RateLimitConfig = Limit & {
-  /**
-   * A second limit on the first subject alone (an email, or a coach), however
-   * many networks or recipients are involved. Generous, because anyone can use
-   * up somebody else's.
-   */
-  overall?: Limit
-}
-
-const HOUR = 60 * 60
-
-const DEFAULTS: Record<RateLimitBucket, RateLimitConfig> = {
-  login: { limit: 20, windowSeconds: 15 * 60, overall: { limit: 60, windowSeconds: HOUR } },
-  coach_signup: { limit: 5, windowSeconds: HOUR },
-  password_reset: { limit: 5, windowSeconds: HOUR, overall: { limit: 10, windowSeconds: HOUR } },
-  // Each one is an email, so these also protect the person receiving them.
-  invite_create: { limit: 5, windowSeconds: HOUR, overall: { limit: 50, windowSeconds: 24 * HOUR } },
-  invite_accept: { limit: 20, windowSeconds: HOUR },
-  admin_login: { limit: 10, windowSeconds: 15 * 60, overall: { limit: 30, windowSeconds: HOUR } },
-  admin_code: { limit: 10, windowSeconds: 15 * 60 },
-}
-
-function subjectHash(parts: string[]): string {
-  return createHash("sha256")
-    .update(parts.join("|"), "utf8")
-    .digest("hex")
-}
+import { type RateLimitBucket, rateLimitChecks } from "./rate-limit-rules"
 
 /**
  * Durable rate limit using Postgres (`auth_rate_limits`) via service role.
@@ -57,22 +17,14 @@ export async function enforceRateLimit(input: {
   bucket: RateLimitBucket
   subjects: string[]
 }): Promise<{ ok: true } | { ok: false; error: string }> {
-  const { overall, ...combined } = DEFAULTS[input.bucket]
-  const subjects = input.subjects.map((s) => s.trim().toLowerCase())
-  const checks = [{ ...combined, bucket: input.bucket as string, subjects }]
-  if (overall) {
-    checks.push({ ...overall, bucket: `${input.bucket}_overall`, subjects: subjects.slice(0, 1) })
-  }
+  const checks = rateLimitChecks(input.bucket, input.subjects)
 
   try {
     const admin = createAdminClient()
     // Table types land after migration + supabase:types
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const table = () => (admin as any).from("auth_rate_limits")
-    const rows = checks.map(({ bucket, subjects }) => ({
-      bucket,
-      subject_hash: subjectHash([bucket, ...subjects]),
-    }))
+    const rows = checks.map(({ bucket, subject_hash }) => ({ bucket, subject_hash }))
 
     const counts = await Promise.all(
       checks.map(({ windowSeconds }, i) =>

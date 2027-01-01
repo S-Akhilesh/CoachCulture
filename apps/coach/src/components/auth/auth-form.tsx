@@ -1,12 +1,13 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, useEffect, useRef } from "react"
 
 import { Button } from "@formfit/ui/button"
 import { Input } from "@formfit/ui/input"
 import { Label } from "@formfit/ui/label"
 
 import type { AuthActionState } from "@/lib/auth-actions"
+import { OPEN_SECONDS_FIELD, TRAP_FIELD } from "@/lib/signup-guard"
 
 type Field = {
   name: string
@@ -23,6 +24,7 @@ export function AuthForm({
   submitLabel,
   footer,
   initialState = {},
+  stopBots = false,
 }: {
   action: (
     prev: AuthActionState,
@@ -32,11 +34,30 @@ export function AuthForm({
   submitLabel: string
   footer?: React.ReactNode
   initialState?: AuthActionState
+  /** Sends what `checkForBot` looks at. */
+  stopBots?: boolean
 }) {
   const [state, formAction, pending] = useActionState(action, initialState)
+  const openedAt = useRef<number | null>(null)
+  useEffect(() => {
+    openedAt.current = performance.now()
+  }, [])
+
+  function submit(formData: FormData) {
+    if (openedAt.current !== null) {
+      formData.set(OPEN_SECONDS_FIELD, String((performance.now() - openedAt.current) / 1000))
+    }
+    formAction(formData)
+  }
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={stopBots ? submit : formAction} className="relative space-y-4">
+      {stopBots ? (
+        <div aria-hidden className="sr-only">
+          <label htmlFor={TRAP_FIELD}>Leave this empty</label>
+          <input id={TRAP_FIELD} name={TRAP_FIELD} type="text" tabIndex={-1} autoComplete="off" />
+        </div>
+      ) : null}
       {fields.map((field) => (
         <div key={field.name} className="space-y-1.5">
           <Label htmlFor={field.name}>{field.label}</Label>

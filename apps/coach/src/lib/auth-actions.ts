@@ -40,6 +40,7 @@ import {
 import { createClient } from "@formfit/shared/supabase/server"
 
 import { sendInvitation } from "@/lib/send-invitation"
+import { checkForBot } from "@/lib/signup-guard"
 
 export type AuthActionState = {
   error?: string
@@ -61,8 +62,14 @@ export async function signUpCoach(
   const email = String(formData.get("email") ?? "").trim().toLowerCase()
   const password = String(formData.get("password") ?? "")
   const confirmPassword = String(formData.get("confirmPassword") ?? "")
-  const clientKey = await getRequestClientKey()
 
+  const bot = checkForBot(formData)
+  if (bot) {
+    console.warn(`[sign-up] stopped: ${bot.reason}`)
+    return { error: bot.error }
+  }
+
+  const clientKey = await getRequestClientKey()
   const rate = await enforceRateLimit({
     bucket: "coach_signup",
     subjects: [email, clientKey],

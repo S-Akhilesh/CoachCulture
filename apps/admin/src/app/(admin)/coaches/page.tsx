@@ -10,7 +10,7 @@ import { EmptyList, List, ListLoading, PageTitle, PersonRow } from "@/components
 import { Pager, pageNumber } from "@/components/pager"
 import { ResetPasswordButton } from "@/components/reset-password-button"
 import { requireAdminPage } from "@/lib/admin-session"
-import { COACH_STATUSES, PAGE_SIZE, countOf, formatDay } from "@/lib/lists"
+import { COACH_TABS, PAGE_SIZE, countOf, formatDay } from "@/lib/lists"
 
 export const instant = false
 
@@ -32,7 +32,9 @@ export default function CoachesPage({ searchParams }: { searchParams: Promise<Se
 async function CoachList({ searchParams }: { searchParams: Promise<Search> }) {
   await requireAdminPage()
   const params = await searchParams
-  const status = COACH_STATUSES.find((item) => item.value === params.status)?.value ?? "pending"
+  const tab = COACH_TABS.find((item) => item.value === params.status) ?? COACH_TABS[0]
+  const { status, signedIn } = tab
+  const unfinished = signedIn === false
   const search = cleanSearch(params.q)
   const page = pageNumber(params.page)
 
@@ -41,6 +43,7 @@ async function CoachList({ searchParams }: { searchParams: Promise<Search> }) {
     supabase.rpc("admin_count_coaches"),
     supabase.rpc("admin_list_coaches", {
       p_status: status,
+      p_signed_in: signedIn,
       p_search: search,
       p_limit: PAGE_SIZE,
       p_offset: (page - 1) * PAGE_SIZE,
@@ -54,21 +57,34 @@ async function CoachList({ searchParams }: { searchParams: Promise<Search> }) {
       <ListFilter
         path="/coaches"
         param="status"
-        tabs={COACH_STATUSES.map((item) => ({
-          ...item,
-          count: counts.data.find((row) => row.status === item.value)?.total ?? 0,
-        }))}
-        current={status}
+        tabs={COACH_TABS.map(({ value, label, status, signedIn }) => {
+          const row = counts.data.find((count) => count.status === status)
+          const never = row?.never_signed_in ?? 0
+          const total = row?.total ?? 0
+          return {
+            value,
+            label,
+            count: signedIn === undefined ? total : signedIn ? total - never : never,
+          }
+        })}
+        current={tab.value}
         search={search}
         searchLabel="Search coaches"
         placeholder="Name or email"
       />
 
+      {unfinished ? (
+        <p className="text-sm text-muted-foreground">
+          These people signed up but never signed in. Many are bots using someone else&apos;s email.
+          Anyone real moves to Waiting when they sign in.
+        </p>
+      ) : null}
+
       {coaches.data.length === 0 ? (
         <EmptyList>
           {search
             ? `No coaches here match “${search}”.`
-            : status === "pending"
+            : tab.value === "pending"
               ? "No coaches are waiting for approval."
               : "No coaches here."}
         </EmptyList>
@@ -98,8 +114,12 @@ async function CoachList({ searchParams }: { searchParams: Promise<Search> }) {
                   </>
                 }
               >
-                <ResetPasswordButton user={{ id: coach.id, name, email: coach.email }} />
-                <CoachActions coach={{ id: coach.id, name, status: coach.status }} />
+                {unfinished ? null : (
+                  <>
+                    <ResetPasswordButton user={{ id: coach.id, name, email: coach.email }} />
+                    <CoachActions coach={{ id: coach.id, name, status: coach.status }} />
+                  </>
+                )}
                 <DeleteAccountButton
                   user={{ id: coach.id, name, email: coach.email, role: "coach" }}
                 />
@@ -112,7 +132,7 @@ async function CoachList({ searchParams }: { searchParams: Promise<Search> }) {
       <Pager
         page={page}
         total={coaches.data[0]?.matches ?? 0}
-        href={(target) => listHref("/coaches", { status, q: search, page: target })}
+        href={(target) => listHref("/coaches", { status: tab.value, q: search, page: target })}
       />
     </>
   )
