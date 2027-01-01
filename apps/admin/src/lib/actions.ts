@@ -10,7 +10,7 @@ import { createClient } from "@formfit/shared/supabase/server"
 
 import { type Result, UUID_RE, adminError } from "@/lib/action-result"
 import { tellCoachTheyAreApproved } from "@/lib/coach-approved"
-import { COACH_STATUSES } from "@/lib/lists"
+import { COACH_TABS } from "@/lib/lists"
 
 // These run as the signed-in admin. The database checks they are one, that the
 // change makes sense, and writes the log entry along with it. Server actions
@@ -30,7 +30,7 @@ export async function setCoachStatus(
   status: CoachStatus,
   reason: string
 ): Promise<Result> {
-  if (!isId(coachId) || !COACH_STATUSES.some((item) => item.value === status)) return STALE
+  if (!isId(coachId) || !COACH_TABS.some((item) => item.status === status)) return STALE
   const cleaned = cleanReason(reason)
   if (cleaned === null) return { ok: false, error: "Keep the reason under 500 characters." }
 

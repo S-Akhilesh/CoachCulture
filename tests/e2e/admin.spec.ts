@@ -128,6 +128,23 @@ test("an admin approves, suspends and reactivates a coach", async ({ page, studi
   await expect(entries.nth(1)).toContainText("Reason: Payment overdue")
 })
 
+test("coaches who never signed in are kept apart", async ({ page, studio, browser }) => {
+  const coach = await studio.addCoach("pending")
+  await setUpAdmin(page, studio)
+
+  const row = await search(page, "/coaches?status=unfinished", "Search coaches", coach.email)
+  await expect(row.getByRole("button", { name: /^(Approve|Reject)/ })).toHaveCount(0)
+  await expect(row.getByRole("button", { name: /^Delete/ })).toBeVisible()
+  await page.goto(`${adminApp}/coaches?q=${coach.email}`)
+  await expect(page.getByText("No coaches here match")).toBeVisible()
+
+  const coachPage = await (await browser.newContext()).newPage()
+  await signIn(coachPage, coach, coachApp)
+  await expect(coachPage.getByRole("heading", { name: "Waiting for approval" })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole("button", { name: /^Approve/ })).toBeVisible()
+})
+
 test("approving works even if the coach can't be emailed", async ({ page, studio }) => {
   const refused = await studio.addUser("bounce")
   const unconfirmed = `unconfirmed-${randomBytes(6).toString("hex")}@example.com`
@@ -135,6 +152,8 @@ test("approving works even if the coach can't be emailed", async ({ page, studio
   for (const id of [refused.id, user!.id]) {
     const { error } = await studio.admin.rpc("admin_set_user_role", { p_user_id: id, p_role: "coach" })
     expect(error).toBeNull()
+    // Waiting only lists coaches who have signed in.
+    await studio.setCoachStatus(id, "rejected")
   }
 
   await setUpAdmin(page, studio)
@@ -142,7 +161,7 @@ test("approving works even if the coach can't be emailed", async ({ page, studio
     [{ id: refused.id, email: refused.email }, "let them know yourself"],
     [{ id: user!.id, email: unconfirmed }, "haven't confirmed their email"],
   ] as const) {
-    const row = await search(page, "/coaches?status=pending", "Search coaches", coach.email)
+    const row = await search(page, "/coaches?status=rejected", "Search coaches", coach.email)
     await row.getByRole("button", { name: /^Approve/ }).click()
     await expect(page.getByText(warning)).toBeVisible()
     expect(check(await studio.admin.from("coach_access").select("status").eq("coach_id", coach.id))).toEqual([

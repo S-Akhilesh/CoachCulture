@@ -1632,6 +1632,7 @@ export type Database = {
       admin_count_coaches: {
         Args: never
         Returns: {
+          never_signed_in: number
           status: Database["public"]["Enums"]["coach_access_status"]
           total: number
         }[]
@@ -1820,6 +1821,7 @@ export type Database = {
           p_limit?: number
           p_offset?: number
           p_search?: string
+          p_signed_in?: boolean
           p_status?: Database["public"]["Enums"]["coach_access_status"]
         }
         Returns: {

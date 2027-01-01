@@ -6,7 +6,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap;
 CREATE SCHEMA IF NOT EXISTS tests;
 GRANT USAGE ON SCHEMA tests TO authenticated;
 
-SELECT plan(34);
+SELECT plan(40);
 
 CREATE TABLE tests.ids (key text PRIMARY KEY, id uuid NOT NULL);
 GRANT SELECT, INSERT ON tests.ids TO authenticated;
@@ -114,6 +114,22 @@ SELECT ok(public.is_admin(), 'password and code give admin access');
 SELECT results_eq(
   $$SELECT email, status::text, matches FROM public.admin_list_coaches('pending', 'COACH@admin')$$,
   $$VALUES ('coach@admin.test', 'pending', 1::bigint)$$, 'an admin finds the pending coach');
+SELECT is_empty($$SELECT 1 FROM public.admin_list_coaches('pending', 'coach@admin', 25, 0, true)$$,
+  'but not among those who have signed in');
+SELECT isnt_empty($$SELECT 1 FROM public.admin_list_coaches('pending', 'coach@admin', 25, 0, false)$$,
+  'only among those who never have');
+SELECT ok((SELECT never_signed_in >= 1 AND never_signed_in <= total
+  FROM public.admin_count_coaches() WHERE status = 'pending'), 'who are counted separately');
+SELECT set_config('tests.waiting', coaches_waiting::text, true) FROM public.admin_overview();
+RESET ROLE;
+UPDATE auth.users SET last_sign_in_at = now() WHERE id = tests.id('coach');
+SELECT tests.login('admin', 'aal2');
+SELECT isnt_empty($$SELECT 1 FROM public.admin_list_coaches('pending', 'coach@admin', 25, 0, true)$$,
+  'signing in moves them');
+SELECT is((SELECT coaches_waiting FROM public.admin_overview()),
+  current_setting('tests.waiting')::bigint + 1, 'and only then counts them as waiting');
+SELECT is_empty($$SELECT 1 FROM public.admin_list_coaches('pending', 'coach@admin', 25, 0, false)$$,
+  'for good');
 SELECT is_empty($$SELECT 1 FROM public.admin_list_coaches(NULL, 'client@admin.test')$$,
   'clients are not listed as coaches');
 SELECT throws_ok($$SELECT public.admin_set_coach_status(tests.id('coach'), 'suspended', 'x')$$,

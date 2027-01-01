@@ -1,5 +1,8 @@
 import { randomBytes } from "node:crypto"
 
+import type { Page } from "@playwright/test"
+
+import { rateLimitChecks } from "../../packages/shared/src/supabase/rate-limit-rules"
 import { emailsTo } from "./fake-resend"
 import { check, emailedLink, expect, signIn, test, type Studio } from "./fixtures"
 
@@ -15,17 +18,29 @@ async function addAdmin(studio: Studio, kind = "admin") {
 const requestsFrom = async (coach: string, admin: string) =>
   (await emailsTo(admin)).filter(({ text }) => text.includes(coach))
 
-test("a coach signs up, confirms their email, and works once approved", async ({ page, studio }) => {
-  const email = `new-coach-${randomBytes(6).toString("hex")}@example.com`
-  const password = `Aa1!${randomBytes(12).toString("hex")}`
-  const admins = [await addAdmin(studio), await addAdmin(studio)]
-
+/** Fills in the sign-up form, and waits as long as a person at least would. */
+async function fillSignUp(page: Page, email: string, password: string) {
   await page.goto(`${coachApp}/signup`)
   await page.getByLabel("Full name").fill("New Coach")
   await page.getByLabel("Email").fill(email)
   await page.getByLabel("Password", { exact: true }).fill(password)
   await page.getByLabel("Confirm password").fill(password)
-  await page.getByRole("button", { name: "Create coach account" }).click()
+  await page.waitForTimeout(2500)
+}
+
+const newLogin = () => ({
+  email: `new-coach-${randomBytes(6).toString("hex")}@example.com`,
+  password: `Aa1!${randomBytes(12).toString("hex")}`,
+})
+
+const create = (page: Page) => page.getByRole("button", { name: "Create coach account" }).click()
+
+test("a coach signs up, confirms their email, and works once approved", async ({ page, studio }) => {
+  const { email, password } = newLogin()
+  const admins = [await addAdmin(studio), await addAdmin(studio)]
+
+  await fillSignUp(page, email, password)
+  await create(page)
   await expect(page.getByText("Coach account created")).toBeVisible()
 
   const [profile] = check(
@@ -83,4 +98,60 @@ test("one admin's address failing doesn't stop the others", async ({ page, studi
   await expect(page.getByRole("heading", { name: "Waiting for approval" })).toBeVisible()
   await expect.poll(() => requestsFrom(coach.email, admin.email)).toHaveLength(1)
   await expect.poll(sentAt).not.toBeNull()
+})
+
+test("bots can't sign up", async ({ page, studio }) => {
+  const { email, password } = newLogin()
+  const accounts = async () =>
+    check(await studio.admin.from("profiles").select("id").eq("email", email)).length
+
+  await test.step("one that fills in every field", async () => {
+    await fillSignUp(page, email, password)
+    const trap = page.locator('input[name="companyPage"]')
+    // People can't get to it with the keyboard, and screen readers skip it.
+    await expect(trap).toHaveAttribute("tabindex", "-1")
+    await expect(page.getByRole("textbox", { name: "Leave this empty" })).toHaveCount(0)
+    await trap.evaluate((input: HTMLInputElement) => (input.value = "https://example.com"))
+    await create(page)
+    await expect(page.getByText("Reload the page and type your details in")).toBeVisible()
+    expect(await accounts()).toBe(0)
+  })
+
+  await test.step("one that answers at once", async () => {
+    await page.goto(`${coachApp}/signup`)
+    await page.evaluate(
+      ([email, password]) => {
+        const set = (name: string, value: string) =>
+          ((document.getElementsByName(name)[0] as HTMLInputElement).value = value)
+        set("fullName", "Xqzvbn")
+        set("email", email)
+        set("password", password)
+        set("confirmPassword", password)
+        performance.now = () => 0
+      },
+      [email, password]
+    )
+    await create(page)
+    await expect(page.getByText("That was very quick")).toBeVisible()
+    expect(await accounts()).toBe(0)
+  })
+
+  await test.step("one with a new email every time", async () => {
+    const network = `203.0.113.${randomBytes(1)[0]}`
+    await page.setExtraHTTPHeaders({ "x-forwarded-for": network })
+    await fillSignUp(page, email, password)
+    const rule = rateLimitChecks("coach_signup", ["someone-else@example.com", network]).find(
+      ({ bucket }) => bucket === "coach_signup_network"
+    )!
+    const attempt = { bucket: rule.bucket, subject_hash: rule.subject_hash }
+    check(
+      await studio.admin
+        .from("auth_rate_limits")
+        .insert(Array.from({ length: rule.limit }, () => attempt))
+        .select("id")
+    )
+    await create(page)
+    await expect(page.getByText("Too many attempts")).toBeVisible()
+    expect(await accounts()).toBe(0)
+  })
 })

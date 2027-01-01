@@ -18,6 +18,7 @@ test("errors are reported without personal data", async ({ page, studio }) => {
       await page.getByLabel("Email").fill(email)
       await page.getByLabel("Password", { exact: true }).fill(password)
       await page.getByLabel("Confirm password").fill(password)
+      await page.waitForTimeout(2500) // Faster than that looks like a bot.
       await page.getByRole("button", { name: "Create coach account" }).click()
 
       await expect.poll(() => inbox.find("72 characters").length).toBe(1)

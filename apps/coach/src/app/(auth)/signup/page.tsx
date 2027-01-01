@@ -63,6 +63,7 @@ export default function CoachSignupPage() {
         <GoogleSignIn action={signUpCoachWithGoogle} />
         <AuthForm
           action={signUpCoach}
+          stopBots
           submitLabel="Create coach account"
           fields={[
             {

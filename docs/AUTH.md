@@ -273,7 +273,7 @@ Until applied: development allows requests with a warning; production fails clos
 
 ## Coach sign-up
 
-Open to anyone at `/signup` on the coach app (`signUpCoach` in `apps/coach/src/lib/auth-actions.ts`). In production a new coach has to confirm their email before signing in, and sign-ups are limited to 5 an hour per email and per address. Clients can't use it: they join through an invitation.
+Open to anyone at `/signup` on the coach app (`signUpCoach` in `apps/coach/src/lib/auth-actions.ts`). In production a new coach has to confirm their email before signing in, and sign-ups are limited (see Rate limits). `checkForBot` stops simple bots: they fill in a hidden field, or send the form at once or without running the page. What it stops is logged as `[sign-up] stopped`. Admins see a new coach under **Waiting** once they've signed in, and under **Not finished** until then. Clients can't use it: they join through an invitation.
 
 The plan is to replace this with Google login or another safer check before a public launch.
 
@@ -316,7 +316,7 @@ Anyone signed in can call the database without going through the apps, so these 
 | Bucket | Default | Overall |
 |--------|---------|---------|
 | `login` | 20 / 15 min | 60 / hour per email |
-| `coach_signup` | 5 / hour | |
+| `coach_signup` | 5 / hour | 10 / hour per IP, 40 / hour for everyone |
 | `password_reset` | 5 / hour | 10 / hour per email |
 | `invite_create` (and resend) | 5 / hour | 50 / day per coach |
 | `invite_accept` | 20 / hour | |

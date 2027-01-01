@@ -54,6 +54,7 @@ INSERT INTO auth.users (id, email, aud, role, raw_user_meta_data)
 SELECT id, key || '@move.test', 'authenticated', 'authenticated', '{}'::jsonb
 FROM tests.ids WHERE key NOT IN ('invite', 'late');
 INSERT INTO public.platform_admins (user_id) VALUES (tests.id('admin'));
+UPDATE auth.users SET last_sign_in_at = now() WHERE id = tests.id('waiting');
 
 SELECT tests.as_service();
 SELECT public.admin_set_user_role(tests.id(key), 'coach') FROM tests.ids WHERE key IN ('old', 'new', 'waiting');

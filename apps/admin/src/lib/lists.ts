@@ -1,10 +1,17 @@
 import type { CoachStatus } from "@formfit/shared/supabase/auth"
 
-export const COACH_STATUSES: { value: CoachStatus; label: string }[] = [
-  { value: "pending", label: "Waiting" },
-  { value: "approved", label: "Active" },
-  { value: "suspended", label: "Suspended" },
-  { value: "rejected", label: "Rejected" },
+export const COACH_TABS: {
+  value: string
+  label: string
+  status: CoachStatus
+  /** Only those who have, or haven't, ever signed in. */
+  signedIn?: boolean
+}[] = [
+  { value: "pending", label: "Waiting", status: "pending", signedIn: true },
+  { value: "approved", label: "Active", status: "approved" },
+  { value: "suspended", label: "Suspended", status: "suspended" },
+  { value: "rejected", label: "Rejected", status: "rejected" },
+  { value: "unfinished", label: "Not finished", status: "pending", signedIn: false },
 ]
 
 export const PAGE_SIZE = 25
