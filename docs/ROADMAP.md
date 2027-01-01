@@ -12,7 +12,7 @@ _Last updated: 2026-12-28_
 | Coach | https://coach.coachculture.in |
 | Client | https://app.coachculture.in |
 
-The original `*.vercel.app` addresses keep working, and the old rippedtags.com ones redirect here. DNS is managed at GoDaddy.
+The original `*.vercel.app` addresses keep working. DNS is managed at GoDaddy.
 
 **Phase 1 — Coach app on real data: done.** Clients, the exercise and food libraries, workout and diet plans (with revisions and assignments) and the dashboard all read and write Supabase. Migrations through `20261203150000` are applied in production.
 
