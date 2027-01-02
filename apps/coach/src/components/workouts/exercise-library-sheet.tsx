@@ -1,20 +1,13 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { Pencil, Plus, Search } from "lucide-react"
+import { Pencil, Plus } from "lucide-react"
 
 import { Button } from "@formfit/ui/button"
-import { Input } from "@formfit/ui/input"
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@formfit/ui/sheet"
 import type { ExerciseLibraryItem } from "@formfit/shared/workouts-data"
 import type { ExerciseLibraryEntry } from "@formfit/shared/coach/libraries"
 
+import { AddedMark, LibraryPicker } from "@/components/library-picker"
 import { LibraryStatus } from "@/components/library-status"
 import { CustomExerciseForm } from "@/components/workouts/custom-exercise-form"
 import { ExerciseVideoButton } from "@/components/workouts/exercise-video-button"
@@ -24,15 +17,21 @@ type ExerciseLibrarySheetProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSelect: (exercise: ExerciseLibraryItem) => void
+  dayName: string
+  /** Library ids of the exercises already in the day. */
+  inDay: string[]
 }
 
 export function ExerciseLibrarySheet({
   open,
   onOpenChange,
   onSelect,
+  dayName,
+  inDay,
 }: ExerciseLibrarySheetProps) {
   const [search, setSearch] = useState("")
   const [group, setGroup] = useState<string>("All")
+  const [added, setAdded] = useState(0)
   const [form, setForm] = useState<{ item: ExerciseLibraryEntry | null } | null>(null)
   const { items, isLoading, error, retry, refresh } = useLibrary<ExerciseLibraryEntry>(
     "/api/library/exercises",
@@ -59,7 +58,7 @@ export function ExerciseLibrarySheet({
   }, [items, search, group])
 
   return (
-    <Sheet
+    <LibraryPicker
       open={open}
       onOpenChange={(next) => {
         onOpenChange(next)
@@ -67,143 +66,132 @@ export function ExerciseLibrarySheet({
           setSearch("")
           setGroup("All")
           setForm(null)
+          setAdded(0)
         }
       }}
+      title="Exercise library"
+      description="Add as many exercises as you need."
+      search={search}
+      onSearch={setSearch}
+      placeholder="Search exercises..."
+      added={added}
+      target={dayName}
+      detail={form !== null}
     >
-      <SheetContent side="right" className="w-full sm:max-w-md">
-        <SheetHeader className="border-b border-border">
-          <SheetTitle>Exercise library</SheetTitle>
-          <SheetDescription>
-            Pick an exercise to add to the selected training day.
-          </SheetDescription>
-        </SheetHeader>
+      {form ? (
+          <CustomExerciseForm
+            exercise={form.item}
+            initialName={search.trim()}
+            categories={groups.slice(1)}
+            onCancel={() => setForm(null)}
+            onSaved={(name) => {
+              refresh()
+              setGroup("All")
+              setSearch(name)
+              setForm(null)
+            }}
+            onDeleted={() => {
+              refresh()
+              setSearch("")
+              setForm(null)
+            }}
+          />
+      ) : (
+        <>
+          <Button
+            variant="outline"
+            className="w-full"
+            onClick={() => setForm({ item: null })}
+          >
+            <Plus />
+            Add custom exercise
+          </Button>
 
-        {form ? (
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-            <CustomExerciseForm
-              exercise={form.item}
-              initialName={search.trim()}
-              categories={groups.slice(1)}
-              onCancel={() => setForm(null)}
-              onSaved={(name) => {
-                refresh()
-                setGroup("All")
-                setSearch(name)
-                setForm(null)
-              }}
-              onDeleted={() => {
-                refresh()
-                setSearch("")
-                setForm(null)
-              }}
-            />
-          </div>
-        ) : (
-          <div className="space-y-4 px-4 pb-4">
-            <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search exercises..."
-                className="h-9 bg-muted/40 pl-8"
-              />
+          {groups.length > 1 ? (
+            <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:flex-wrap" role="group" aria-label="Category">
+              {groups.map((name) => (
+                <Button
+                  key={name}
+                  size="sm"
+                  variant={group === name ? "default" : "outline"}
+                  className="shrink-0"
+                  aria-pressed={group === name}
+                  onClick={() => setGroup(name)}
+                >
+                  {name}
+                </Button>
+              ))}
             </div>
+          ) : null}
 
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={() => setForm({ item: null })}
-            >
-              <Plus />
-              Add custom exercise
-            </Button>
+          <LibraryStatus
+            isLoading={isLoading}
+            error={error}
+            onRetry={retry}
+            label="exercises"
+          />
 
-            {groups.length > 1 ? (
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Category">
-                {groups.map((name) => (
+          <div className="space-y-2">
+            {filtered.map((exercise) => (
+              <div
+                key={exercise.id}
+                className="flex items-start justify-between gap-3 rounded-lg border border-border p-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">
+                    {exercise.name}
+                    {exercise.source === "mine" ? (
+                      <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[0.7rem] font-normal text-primary">
+                        Yours
+                      </span>
+                    ) : null}
+                    <AddedMark count={inDay.filter((id) => id === exercise.id).length} />
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {exercise.muscleGroup} · {exercise.equipment}
+                  </p>
+                  <div className="mt-1.5">
+                    <ExerciseVideoButton
+                      exerciseId={exercise.id}
+                      name={exercise.name}
+                      video={exercise.video}
+                      onSaved={refresh}
+                    />
+                  </div>
+                </div>
+                <div className="flex shrink-0 gap-1">
+                  {exercise.source === "mine" ? (
+                    <Button
+                      size="icon-sm"
+                      variant="ghost"
+                      aria-label={`Edit ${exercise.name}`}
+                      onClick={() => setForm({ item: exercise })}
+                    >
+                      <Pencil />
+                    </Button>
+                  ) : null}
                   <Button
-                    key={name}
                     size="sm"
-                    variant={group === name ? "default" : "outline"}
-                    aria-pressed={group === name}
-                    onClick={() => setGroup(name)}
+                    variant="outline"
+                    onClick={() => {
+                      onSelect(exercise)
+                      setAdded((count) => count + 1)
+                    }}
                   >
-                    {name}
+                    {inDay.includes(exercise.id) ? "Add again" : "Add"}
                   </Button>
-                ))}
+                </div>
+              </div>
+            ))}
+
+            {!isLoading && !error && filtered.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
+                No exercises match your search.
               </div>
             ) : null}
-
-            <LibraryStatus
-              isLoading={isLoading}
-              error={error}
-              onRetry={retry}
-              label="exercises"
-            />
-
-            <div className="max-h-[calc(100svh-19rem)] space-y-2 overflow-y-auto pr-1">
-              {filtered.map((exercise) => (
-                <div
-                  key={exercise.id}
-                  className="flex items-start justify-between gap-3 rounded-lg border border-border p-3"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium">
-                      {exercise.name}
-                      {exercise.source === "mine" ? (
-                        <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[0.7rem] font-normal text-primary">
-                          Yours
-                        </span>
-                      ) : null}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {exercise.muscleGroup} · {exercise.equipment}
-                    </p>
-                    <div className="mt-1.5">
-                      <ExerciseVideoButton
-                        exerciseId={exercise.id}
-                        name={exercise.name}
-                        video={exercise.video}
-                        onSaved={refresh}
-                      />
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 gap-1">
-                    {exercise.source === "mine" ? (
-                      <Button
-                        size="icon-sm"
-                        variant="ghost"
-                        aria-label={`Edit ${exercise.name}`}
-                        onClick={() => setForm({ item: exercise })}
-                      >
-                        <Pencil />
-                      </Button>
-                    ) : null}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        onSelect(exercise)
-                        onOpenChange(false)
-                        setSearch("")
-                      }}
-                    >
-                      Add
-                    </Button>
-                  </div>
-                </div>
-              ))}
-
-              {!isLoading && !error && filtered.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
-                  No exercises match your search.
-                </div>
-              ) : null}
-            </div>
           </div>
-        )}
-      </SheetContent>
-    </Sheet>
+        </>
+      )}
+    </LibraryPicker>
   )
 }

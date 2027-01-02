@@ -794,8 +794,9 @@ export function DietPlanBuilder({ initialPlan }: DietPlanBuilderProps) {
             ...meal,
             foods: [...meal.foods, createFoodFromLibrary(food, quantity)],
           }))
-          toast.success(`Added ${food.name}`)
         }}
+        mealName={activeMeal?.name.trim() || "this meal"}
+        inMeal={activeMeal?.foods.map((food) => food.foodId) ?? []}
       />
 
       <FoodEditDialog
