@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState, useTransition } from "react"
+import { useMemo, useRef, useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
@@ -24,6 +24,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@formfit/ui/card"
+import { Checkbox } from "@formfit/ui/checkbox"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@formfit/ui/dialog"
 import { Input } from "@formfit/ui/input"
 import { Label } from "@formfit/ui/label"
 import {
@@ -35,6 +44,17 @@ import {
 } from "@formfit/ui/select"
 import { Textarea } from "@formfit/ui/textarea"
 import {
+  DEFAULT_FOCUS,
+  REST_FOCUS,
+  applySplit,
+  findSplit,
+  nextWorkoutDay,
+  setTrainingDays,
+  trainingFocuses,
+  workoutSplits,
+} from "@formfit/shared/workout-days"
+import {
+  WORKOUT_LIMITS,
   type WorkoutDay,
   type WorkoutExercise,
   type WorkoutPlan,
@@ -43,13 +63,14 @@ import {
   countTrainingDays,
   createEmptyDraft,
   createExerciseFromLibrary,
-  createWorkoutDay,
-  dayFocusOptions,
   validateWorkoutPlanDraft,
   workoutGoals,
 } from "@formfit/shared/workouts-data"
 
 type BuilderStep = 1 | 2 | 3
+
+/** Something that would lose exercises, waiting for the coach to agree. */
+type Confirmation = { title: string; lost: WorkoutDay[]; confirm: () => void }
 
 type WorkoutBuilderProps = {
   initialPlan?: WorkoutPlan
@@ -61,6 +82,36 @@ function moveItem<T>(items: T[], from: number, to: number) {
   const [item] = next.splice(from, 1)
   next.splice(to, 0, item)
   return next
+}
+
+const plural = (count: number, word: string) =>
+  `${count} ${word}${count === 1 ? "" : "s"}`
+
+/** A day's focus. Left empty, it goes back to the default. */
+function FocusInput({
+  value,
+  onChange,
+  ...props
+}: {
+  id: string
+  ref?: React.Ref<HTMLInputElement>
+  value: string
+  onChange: (focus: string) => void
+}) {
+  return (
+    <Input
+      {...props}
+      value={value}
+      maxLength={WORKOUT_LIMITS.focus}
+      placeholder="e.g. Chest & Triceps"
+      autoComplete="off"
+      onChange={(event) => onChange(event.target.value)}
+      onBlur={() => {
+        const focus = value.trim() || DEFAULT_FOCUS
+        if (focus !== value) onChange(focus)
+      }}
+    />
+  )
 }
 
 export function WorkoutBuilder({ initialPlan }: WorkoutBuilderProps) {
@@ -91,6 +142,12 @@ export function WorkoutBuilder({ initialPlan }: WorkoutBuilderProps) {
     useState<WorkoutExercise | null>(null)
   const [errors, setErrors] = useState<{ name?: string; days?: string }>({})
 
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
+  const firstFocusRef = useRef<HTMLInputElement>(null)
+
+  const trainingDays = draft.days.filter((day) => !day.isRestDay)
+  const split = findSplit(draft.days)
+
   const activeDay = useMemo(
     () => draft.days.find((day) => day.id === activeDayId) ?? draft.days[0],
     [activeDayId, draft.days]
@@ -103,6 +160,47 @@ export function WorkoutBuilder({ initialPlan }: WorkoutBuilderProps) {
         day.id === dayId ? updater(day) : day
       ),
     }))
+  }
+
+  /** Runs the change, asking first when days with exercises would be lost. */
+  function confirmLoss(title: string, lost: WorkoutDay[], confirm: () => void) {
+    if (lost.length === 0) confirm()
+    else setConfirmation({ title, lost, confirm })
+  }
+
+  function setDays(days: WorkoutDay[]) {
+    setDraft((current) => ({ ...current, days }))
+  }
+
+  function changeTrainingDays(count: number) {
+    const next = setTrainingDays(draft.days, count)
+    confirmLoss(
+      `Change to ${count} training day${count === 1 ? "" : "s"}?`,
+      next.removed,
+      () => setDays(next.days)
+    )
+  }
+
+  function changeRestDay(day: WorkoutDay, isRestDay: boolean) {
+    confirmLoss(
+      `Make ${day.name.trim() || "this day"} a rest day?`,
+      isRestDay && day.exercises.length > 0 ? [day] : [],
+      () =>
+        updateDay(day.id, (current) => ({
+          ...current,
+          isRestDay,
+          focus: isRestDay ? REST_FOCUS : DEFAULT_FOCUS,
+          exercises: isRestDay ? [] : current.exercises,
+        }))
+    )
+  }
+
+  function removeDay(day: WorkoutDay) {
+    confirmLoss(
+      `Remove ${day.name.trim() || "this day"}?`,
+      day.exercises.length > 0 ? [day] : [],
+      () => setDays(draft.days.filter((item) => item.id !== day.id))
+    )
   }
 
   function validateDetails() {
@@ -134,10 +232,7 @@ export function WorkoutBuilder({ initialPlan }: WorkoutBuilderProps) {
       ...draft,
       name: draft.name.trim(),
       description: draft.description.trim(),
-      daysPerWeek: Math.min(
-        7,
-        Math.max(countTrainingDays(draft), draft.daysPerWeek || 1)
-      ),
+      daysPerWeek: Math.min(7, Math.max(1, countTrainingDays(draft))),
     }
     const problem = validateWorkoutPlanDraft(cleaned)
     if (problem) {
@@ -224,52 +319,114 @@ export function WorkoutBuilder({ initialPlan }: WorkoutBuilderProps) {
               ) : null}
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-2">
-                <Label>Goal</Label>
-                <Select
-                  value={draft.goal}
-                  onValueChange={(value) => {
-                    if (!value) return
-                    setDraft((current) => ({
-                      ...current,
-                      goal: value as WorkoutPlanDraft["goal"],
-                    }))
-                  }}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {workoutGoals.map((goal) => (
-                      <SelectItem key={goal} value={goal}>
-                        {goal}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="grid gap-2">
-                <Label htmlFor="days-per-week">Training days per week</Label>
-                <Input
-                  id="days-per-week"
-                  type="number"
-                  min={1}
-                  max={7}
-                  value={draft.daysPerWeek}
-                  onChange={(event) =>
-                    setDraft((current) => ({
-                      ...current,
-                      daysPerWeek: Math.min(
-                        7,
-                        Math.max(1, Number(event.target.value) || 1)
-                      ),
-                    }))
-                  }
-                />
-              </div>
+            <div className="grid gap-2">
+              <Label>Goal</Label>
+              <Select
+                value={draft.goal}
+                onValueChange={(value) => {
+                  if (!value) return
+                  setDraft((current) => ({
+                    ...current,
+                    goal: value as WorkoutPlanDraft["goal"],
+                  }))
+                }}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {workoutGoals.map((goal) => (
+                    <SelectItem key={goal} value={goal}>
+                      {goal}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
+
+            <div className="grid gap-2">
+              <p id="training-days" className="text-sm font-medium">
+                Training days per week
+              </p>
+              <div
+                role="group"
+                aria-labelledby="training-days"
+                className="grid max-w-sm grid-cols-7 gap-1.5"
+              >
+                {[1, 2, 3, 4, 5, 6, 7].map((count) => (
+                  <Button
+                    key={count}
+                    className="w-full px-0"
+                    variant={trainingDays.length === count ? "default" : "outline"}
+                    aria-pressed={trainingDays.length === count}
+                    onClick={() => changeTrainingDays(count)}
+                  >
+                    {count}
+                  </Button>
+                ))}
+              </div>
+              {trainingDays.length > 7 ? (
+                <p className="text-xs text-muted-foreground">
+                  This plan has {trainingDays.length} training days.
+                </p>
+              ) : null}
+            </div>
+
+            {trainingDays.length > 0 ? (
+              <div className="grid gap-2">
+                <p id="workout-split" className="text-sm font-medium">
+                  Workout split
+                </p>
+                <div
+                  role="group"
+                  aria-labelledby="workout-split"
+                  className="flex flex-wrap gap-1.5"
+                >
+                  {workoutSplits.map((option) => (
+                    <Button
+                      key={option.name}
+                      size="sm"
+                      variant={split?.name === option.name ? "default" : "outline"}
+                      aria-pressed={split?.name === option.name}
+                      onClick={() => setDays(applySplit(draft.days, option))}
+                    >
+                      {option.name}
+                    </Button>
+                  ))}
+                  <Button
+                    size="sm"
+                    variant={split ? "outline" : "default"}
+                    aria-pressed={!split}
+                    onClick={() => firstFocusRef.current?.select()}
+                  >
+                    Custom
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Pick one to start from, then type your own for any day.
+                </p>
+                <div className="grid gap-2 sm:grid-cols-2 sm:gap-x-6">
+                  {trainingDays.map((day, index) => (
+                    <div key={day.id} className="flex items-center gap-3">
+                      <Label
+                        htmlFor={`focus-${day.id}`}
+                        className="w-20 shrink-0 truncate font-normal text-muted-foreground"
+                      >
+                        <span className="truncate">{day.name}</span>
+                      </Label>
+                      <FocusInput
+                        id={`focus-${day.id}`}
+                        ref={index === 0 ? firstFocusRef : undefined}
+                        value={day.focus}
+                        onChange={(focus) =>
+                          updateDay(day.id, (current) => ({ ...current, focus }))
+                        }
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
 
             <div className="grid gap-2">
               <Label htmlFor="description">Description</Label>
@@ -308,7 +465,7 @@ export function WorkoutBuilder({ initialPlan }: WorkoutBuilderProps) {
                 size="sm"
                 variant="outline"
                 onClick={() => {
-                  const day = createWorkoutDay(draft.days.length + 1)
+                  const day = nextWorkoutDay(draft.days)
                   setDraft((current) => ({
                     ...current,
                     days: [...current.days, day],
@@ -369,17 +526,7 @@ export function WorkoutBuilder({ initialPlan }: WorkoutBuilderProps) {
                       size="icon-xs"
                       variant="ghost"
                       className="ml-auto text-destructive"
-                      onClick={() => {
-                        setDraft((current) => {
-                          const days = current.days.filter(
-                            (item) => item.id !== day.id
-                          )
-                          if (activeDayId === day.id) {
-                            setActiveDayId(days[0]?.id ?? "")
-                          }
-                          return { ...current, days }
-                        })
-                      }}
+                      onClick={() => removeDay(day)}
                       aria-label="Remove day"
                     >
                       <Trash2 className="size-3.5" />
@@ -406,10 +553,12 @@ export function WorkoutBuilder({ initialPlan }: WorkoutBuilderProps) {
               {activeDay ? (
                 <>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="grid gap-2">
-                      <Label>Day name</Label>
+                    <div className="grid content-start gap-2">
+                      <Label htmlFor="day-name">Day name</Label>
                       <Input
+                        id="day-name"
                         value={activeDay.name}
+                        maxLength={WORKOUT_LIMITS.dayName}
                         onChange={(event) =>
                           updateDay(activeDay.id, (day) => ({
                             ...day,
@@ -418,36 +567,52 @@ export function WorkoutBuilder({ initialPlan }: WorkoutBuilderProps) {
                         }
                       />
                     </div>
-                    <div className="grid gap-2">
-                      <Label>Focus</Label>
-                      <Select
-                        value={activeDay.focus}
-                        onValueChange={(value) => {
-                          if (!value) return
-                          updateDay(activeDay.id, (day) => ({
-                            ...day,
-                            focus: String(value),
-                            isRestDay: String(value) === "Rest / Recovery",
-                            exercises:
-                              String(value) === "Rest / Recovery"
-                                ? []
-                                : day.exercises,
-                          }))
-                        }}
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {dayFocusOptions.map((focus) => (
-                            <SelectItem key={focus} value={focus}>
-                              {focus}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
+                    {activeDay.isRestDay ? null : (
+                      <div className="grid min-w-0 content-start gap-2">
+                        <Label htmlFor="day-focus">Focus</Label>
+                        <FocusInput
+                          id="day-focus"
+                          value={activeDay.focus}
+                          onChange={(focus) =>
+                            updateDay(activeDay.id, (day) => ({ ...day, focus }))
+                          }
+                        />
+                      </div>
+                    )}
                   </div>
+
+                  {activeDay.isRestDay ? null : (
+                    <div
+                      role="group"
+                      aria-label="Focus ideas"
+                      className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+                    >
+                      {trainingFocuses.map((focus) => (
+                        <Button
+                          key={focus}
+                          size="sm"
+                          className="shrink-0"
+                          variant={activeDay.focus === focus ? "default" : "outline"}
+                          aria-pressed={activeDay.focus === focus}
+                          onClick={() =>
+                            updateDay(activeDay.id, (day) => ({ ...day, focus }))
+                          }
+                        >
+                          {focus}
+                        </Button>
+                      ))}
+                    </div>
+                  )}
+
+                  <Label className="w-fit">
+                    <Checkbox
+                      checked={activeDay.isRestDay}
+                      onCheckedChange={(checked) =>
+                        changeRestDay(activeDay, checked === true)
+                      }
+                    />
+                    Rest day
+                  </Label>
 
                   {activeDay.isRestDay ? (
                     <div className="rounded-lg border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
@@ -604,10 +769,10 @@ export function WorkoutBuilder({ initialPlan }: WorkoutBuilderProps) {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Badge variant="secondary">
-                    {countTrainingDays(draft)} training days
+                    {plural(trainingDays.length, "training day")}
                   </Badge>
                   <Badge variant="secondary">
-                    {countExercises(draft)} exercises
+                    {plural(countExercises(draft), "exercise")}
                   </Badge>
                   <Badge variant="secondary">
                     {draft.assignedClientIds.length} assigned
@@ -635,7 +800,7 @@ export function WorkoutBuilder({ initialPlan }: WorkoutBuilderProps) {
                       <Badge variant="secondary">Rest</Badge>
                     ) : (
                       <Badge variant="secondary">
-                        {day.exercises.length} exercises
+                        {plural(day.exercises.length, "exercise")}
                       </Badge>
                     )}
                   </div>
@@ -695,8 +860,9 @@ export function WorkoutBuilder({ initialPlan }: WorkoutBuilderProps) {
             ...day,
             exercises: [...day.exercises, createExerciseFromLibrary(exercise)],
           }))
-          toast.success(`Added ${exercise.name}`)
         }}
+        dayName={activeDay?.name.trim() || "this day"}
+        inDay={activeDay?.exercises.map((item) => item.libraryExerciseId) ?? []}
       />
 
       <ExerciseEditDialog
@@ -717,6 +883,39 @@ export function WorkoutBuilder({ initialPlan }: WorkoutBuilderProps) {
         }}
       />
 
+      <Dialog
+        open={confirmation !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmation(null)
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{confirmation?.title}</DialogTitle>
+            <DialogDescription>
+              This removes the exercises in{" "}
+              {confirmation?.lost
+                .map((day) => `${day.name} (${plural(day.exercises.length, "exercise")})`)
+                .join(", ")}
+              .
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmation(null)}>
+              Keep them
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                confirmation?.confirm()
+                setConfirmation(null)
+              }}
+            >
+              Remove
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

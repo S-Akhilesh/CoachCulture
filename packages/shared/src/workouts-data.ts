@@ -232,29 +232,13 @@ export function createEmptyDraft(): WorkoutPlanDraft {
     description: "",
     daysPerWeek: 3,
     status: "draft",
-    days: [
-      {
-        id: "day-temp-1",
-        name: "Day 1",
-        focus: "Upper Body",
-        isRestDay: false,
-        exercises: [],
-      },
-      {
-        id: "day-temp-2",
-        name: "Day 2",
-        focus: "Lower Body",
-        isRestDay: false,
-        exercises: [],
-      },
-      {
-        id: "day-temp-3",
-        name: "Day 3",
-        focus: "Rest / Recovery",
-        isRestDay: true,
-        exercises: [],
-      },
-    ],
+    days: [1, 2, 3].map((number) => ({
+      id: `day-temp-${number}`,
+      name: `Day ${number}`,
+      focus: "Full Body",
+      isRestDay: false,
+      exercises: [],
+    })),
     assignedClientIds: [],
   }
 }
