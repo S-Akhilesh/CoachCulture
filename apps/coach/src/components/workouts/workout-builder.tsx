@@ -405,7 +405,7 @@ export function WorkoutBuilder({ initialPlan }: WorkoutBuilderProps) {
                 <p className="text-xs text-muted-foreground">
                   Pick one to start from, then type your own for any day.
                 </p>
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid gap-2 sm:grid-cols-2 sm:gap-x-6">
                   {trainingDays.map((day, index) => (
                     <div key={day.id} className="flex items-center gap-3">
                       <Label
