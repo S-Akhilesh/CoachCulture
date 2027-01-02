@@ -6,7 +6,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap;
 CREATE SCHEMA IF NOT EXISTS tests;
 GRANT USAGE ON SCHEMA tests TO authenticated;
 
-SELECT plan(33);
+SELECT plan(44);
 
 CREATE TABLE tests.ids (key text PRIMARY KEY, id uuid NOT NULL);
 GRANT SELECT, INSERT ON tests.ids TO authenticated;
@@ -68,6 +68,11 @@ RETURNS jsonb LANGUAGE sql AS $$
 $$;
 CREATE FUNCTION tests.visit(p_username text) RETURNS text LANGUAGE sql AS $$
   SELECT public.get_public_portfolio(p_username) ->> 'username'
+$$;
+CREATE FUNCTION tests.featured() RETURNS text LANGUAGE sql AS $$
+  SELECT coalesce(array_agg(card ->> 'username'), '{}')::text
+  FROM jsonb_array_elements(public.get_featured_portfolios()) card
+  WHERE card ->> 'username' LIKE 'page-%'
 $$;
 GRANT USAGE ON SCHEMA tests TO anon;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA tests TO anon, authenticated;
@@ -156,6 +161,45 @@ SELECT public.admin_set_portfolio_hidden(tests.id('coach'), false);
 SELECT is(tests.visit('page-two'), 'page-two', 'an admin does');
 SELECT public.admin_set_coach_status(tests.id('coach'), 'suspended', 'Test');
 SELECT is(tests.visit('page-two'), NULL, 'a suspended coach has no page');
+RESET ROLE;
+
+-- The home page
+SELECT tests.login('coach', 'aal2');
+SELECT throws_ok($$SELECT public.admin_set_portfolio_featured(tests.id('coach'), true)$$,
+  '42501', NULL, 'a coach cannot put themselves on the home page');
+RESET ROLE;
+SELECT tests.login('admin', 'aal2');
+SELECT throws_ok($$SELECT public.admin_set_portfolio_featured(tests.id('coach'), true)$$,
+  '55000', NULL, 'only a page visitors can open goes on the home page');
+SELECT public.admin_set_coach_status(tests.id('coach'), 'approved', 'Test');
+SELECT is(tests.featured(), '{}', 'nobody is there unless chosen');
+SELECT public.admin_set_portfolio_featured(tests.id('coach'), true);
+SELECT throws_ok($$SELECT public.admin_set_portfolio_featured(tests.id('coach'), true)$$,
+  '55000', NULL, 'choosing twice changes nothing');
+SELECT results_eq($$SELECT username, featured FROM public.admin_list_portfolios('live', '@page.test') ORDER BY 1$$,
+  $$VALUES ('page-draft', false), ('page-two', true)$$, 'the list says who is there');
+RESET ROLE;
+SET LOCAL ROLE anon;
+SELECT is(
+  (SELECT array_agg(key ORDER BY key) FROM jsonb_object_keys((SELECT card
+    FROM jsonb_array_elements(public.get_featured_portfolios()) card
+    WHERE card ->> 'username' = 'page-two')) key),
+  ARRAY['city', 'headline', 'name', 'photo', 'training', 'username'],
+  'visitors get only what the card shows');
+RESET ROLE;
+SELECT tests.login('coach');
+SELECT public.save_coach_portfolio(tests.page('page-two'), false);
+SELECT is(tests.featured(), '{}', 'an unpublished page leaves the home page');
+SELECT public.save_coach_portfolio(tests.page('page-two'), true);
+SELECT is(tests.featured(), '{page-two}', 'and returns with the page');
+RESET ROLE;
+SELECT tests.login('admin', 'aal2');
+SELECT public.admin_set_portfolio_hidden(tests.id('coach'), true, 'Test');
+SELECT is(tests.featured(), '{}', 'so does a hidden one');
+SELECT public.admin_set_portfolio_hidden(tests.id('coach'), false);
+SELECT public.admin_set_portfolio_featured(tests.id('coach'), false);
+SELECT is(tests.featured(), '{}', 'an admin takes them off');
+SELECT is(tests.visit('page-two'), 'page-two', 'and their page stays up');
 RESET ROLE;
 
 SELECT * FROM finish();

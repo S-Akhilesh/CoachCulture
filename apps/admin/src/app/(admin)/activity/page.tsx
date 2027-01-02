@@ -49,6 +49,10 @@ function describe(entry: Entry) {
       return <>hid the portfolio of {target}</>
     case "show_portfolio":
       return <>showed the portfolio of {target} again</>
+    case "feature_portfolio":
+      return <>put {target} on the home page</>
+    case "unfeature_portfolio":
+      return <>took {target} off the home page</>
     default:
       return (
         <>

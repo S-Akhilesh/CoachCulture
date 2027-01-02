@@ -83,6 +83,12 @@ export type PortfolioContent = {
 /** The same content as visitors get it, with pictures as full addresses. */
 export type PublicPortfolio = PortfolioContent
 
+/** What the landing site's home page shows of a coach. */
+export type FeaturedCoach = Pick<
+  PortfolioContent,
+  "username" | "name" | "headline" | "city" | "training" | "photo"
+>
+
 type Parsed = { ok: true; value: PortfolioContent } | { ok: false; error: string }
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "")
@@ -255,11 +261,14 @@ export function parsePortfolio(input: unknown, publish: boolean): Parsed {
 }
 
 /** Swaps picture paths for the addresses visitors load them from. */
+export function portfolioPictureUrl(path: string, supabaseUrl: string) {
+  return `${supabaseUrl.replace(/\/$/, "")}/storage/v1/object/public/portfolio/${path}`
+}
+
 export function withPictureUrls(content: PortfolioContent, supabaseUrl: string): PublicPortfolio {
-  const base = `${supabaseUrl.replace(/\/$/, "")}/storage/v1/object/public/portfolio/`
   return {
     ...content,
-    photo: content.photo && base + content.photo,
-    gallery: content.gallery.map((path) => base + path),
+    photo: content.photo && portfolioPictureUrl(content.photo, supabaseUrl),
+    gallery: content.gallery.map((path) => portfolioPictureUrl(path, supabaseUrl)),
   }
 }

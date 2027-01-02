@@ -1677,13 +1677,19 @@ export type Database = {
           matches: number
           name: string
           updated_at: string
+          featured: boolean
           username: string
         }[]
+      }
+      admin_set_portfolio_featured: {
+        Args: { p_coach_id: string; p_featured: boolean }
+        Returns: undefined
       }
       admin_set_portfolio_hidden: {
         Args: { p_coach_id: string; p_hidden: boolean; p_reason?: string }
         Returns: undefined
       }
+      get_featured_portfolios: { Args: Record<PropertyKey, never>; Returns: Json }
       get_own_portfolio: { Args: Record<PropertyKey, never>; Returns: Json }
       get_public_portfolio: { Args: { p_username: string }; Returns: Json }
       list_conversations: {

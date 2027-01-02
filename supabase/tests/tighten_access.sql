@@ -90,11 +90,11 @@ SELECT is_empty(
       AND has_table_privilege('anon', c.oid, 'SELECT, INSERT, UPDATE, DELETE, TRUNCATE')$$,
   'a visitor has no access to any table');
 SELECT is(
-  (SELECT string_agg(p.proname::text, ', ') FROM pg_proc p
+  (SELECT string_agg(p.proname::text, ', ' ORDER BY p.proname) FROM pg_proc p
     WHERE p.pronamespace = 'public'::regnamespace AND has_function_privilege('anon', p.oid, 'EXECUTE')
       AND NOT EXISTS (SELECT 1 FROM pg_depend d
         WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid AND d.deptype = 'e')),
-  'get_public_portfolio', 'and can only open public coach pages');
+  'get_featured_portfolios, get_public_portfolio', 'and can only open public coach pages');
 SET LOCAL ROLE anon;
 SELECT lives_ok($$SELECT public.get_public_portfolio('nobody-here')$$, 'which still work');
 SELECT throws_ok($$SELECT 1 FROM public.profiles$$, '42501', NULL, 'reading people is refused');

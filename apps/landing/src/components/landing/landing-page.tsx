@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import Link from "next/link"
 import {
   ArrowRight,
@@ -17,6 +18,7 @@ import { Button } from "@formfit/ui/button"
 
 import { BrandMark } from "@/components/brand-mark"
 import { Demo } from "@/components/landing/demo"
+import { FeaturedCoaches } from "@/components/landing/featured-coaches"
 import { SiteHeader } from "@/components/landing/site-header"
 
 const audiences = [
@@ -117,6 +119,10 @@ export function LandingPage({
             </ul>
           </div>
         </section>
+
+        <Suspense fallback={null}>
+          <FeaturedCoaches />
+        </Suspense>
 
         <section className="border-y border-border bg-muted/40 px-4 py-14 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-5xl">

@@ -169,6 +169,26 @@ export async function setPortfolioHidden(
   return { ok: true }
 }
 
+/** On or off the landing site's home page. */
+export async function setPortfolioFeatured(coachId: string, featured: boolean): Promise<Result> {
+  if (!isId(coachId) || typeof featured !== "boolean") return STALE
+
+  const supabase = await createClient()
+  const { error } = await supabase.rpc("admin_set_portfolio_featured", {
+    p_coach_id: coachId,
+    p_featured: featured,
+  })
+  if (error?.code === "54000") {
+    return { ok: false, error: "The home page already shows 6 coaches. Take one off first." }
+  }
+  if (error) {
+    return adminError("feature portfolio", error, "This page has already changed. Refresh the list.")
+  }
+
+  revalidatePath("/", "layout")
+  return { ok: true }
+}
+
 /** Where people's pictures are, each in a folder named after their id. */
 const PICTURE_BUCKETS = ["progress-photos", "portfolio"]
 
