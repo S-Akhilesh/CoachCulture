@@ -6,7 +6,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap;
 CREATE SCHEMA IF NOT EXISTS tests;
 GRANT USAGE ON SCHEMA tests TO authenticated;
 
-SELECT plan(40);
+SELECT plan(46);
 
 CREATE TABLE tests.ids (key text PRIMARY KEY, id uuid NOT NULL);
 GRANT SELECT, INSERT ON tests.ids TO authenticated;
@@ -93,6 +93,12 @@ SELECT throws_ok(
 SELECT throws_ok(
   $$INSERT INTO public.platform_admins (user_id) VALUES (tests.id('coach'))$$,
   '42501', NULL, 'nobody can make themselves an admin');
+SELECT throws_ok($$SELECT public.save_heard_from('a bot')$$,
+  '23514', NULL, 'how they heard about us is one of the choices');
+SELECT public.save_heard_from('other', '  A gym poster ');
+SELECT public.save_heard_from('instagram');
+SELECT results_eq($$SELECT heard_from, heard_from_detail, status::text FROM public.coach_access$$,
+  $$VALUES ('other', 'A gym poster', 'pending')$$, 'a waiting coach answers once, and nothing else changes');
 RESET ROLE;
 
 -- An admin with only a password
@@ -104,6 +110,8 @@ SELECT throws_ok($$SELECT * FROM public.admin_count_coaches()$$,
   '42501', NULL, 'no counts without a code');
 SELECT throws_ok($$SELECT * FROM public.admin_list_actions()$$,
   '42501', NULL, 'no log without a code');
+SELECT throws_ok($$SELECT * FROM public.admin_heard_from()$$,
+  '42501', NULL, 'no answers without a code');
 SELECT throws_ok($$SELECT public.admin_set_coach_status(tests.id('coach'), 'approved')$$,
   '42501', NULL, 'no approving without a code');
 RESET ROLE;
@@ -114,6 +122,11 @@ SELECT ok(public.is_admin(), 'password and code give admin access');
 SELECT results_eq(
   $$SELECT email, status::text, matches FROM public.admin_list_coaches('pending', 'COACH@admin')$$,
   $$VALUES ('coach@admin.test', 'pending', 1::bigint)$$, 'an admin finds the pending coach');
+SELECT results_eq($$SELECT heard_from, heard_from_detail FROM public.admin_list_coaches('pending', 'coach@admin')$$,
+  $$VALUES ('other', 'A gym poster')$$, 'with how they heard about us');
+SELECT ok((SELECT total >= 1 FROM public.admin_heard_from() WHERE source = 'other'), 'which is counted');
+SELECT is((SELECT count(*) FROM public.admin_heard_from()),
+  (SELECT count(DISTINCT source) FROM public.admin_heard_from()), 'one row for each answer');
 SELECT is_empty($$SELECT 1 FROM public.admin_list_coaches('pending', 'coach@admin', 25, 0, true)$$,
   'but not among those who have signed in');
 SELECT isnt_empty($$SELECT 1 FROM public.admin_list_coaches('pending', 'coach@admin', 25, 0, false)$$,

@@ -132,6 +132,8 @@ Every new coach gets a `coach_access` row with status `pending`. Until an admin 
 
 **Admins get an email** when a coach is waiting. It goes to everyone in `platform_admins` the first time the coach reaches `/approval`, which takes a confirmed email or a Google account (`tellAdminsAboutCoach` in the coach app). `coach_access.admins_emailed_at` makes sure it's sent once; if no email could be sent it's cleared, and the coach's next visit tries again. Apply `20270108120000_coach_request_emails.sql` before deploying this.
 
+**New coaches are asked how they heard about us** on the same page, once, and can skip it. `save_heard_from` stores it in `coach_access`; admins see it per coach and as totals on the overview. Keep the choices in `packages/shared/src/heard-from.ts` and the migration in step. Apply `20270112120000_heard_from.sql` before deploying the coach and admin apps.
+
 Apply `20261229120000_admin_and_coach_approval.sql` **before** deploying the apps: they read `coach_access` on every request. Coaches who exist at that point are approved by the migration.
 
 ## Admin portal

@@ -1,6 +1,7 @@
 import { Suspense } from "react"
 import Link from "next/link"
 
+import { heardFromLabel } from "@formfit/shared/heard-from"
 import { createClient } from "@formfit/shared/supabase/server"
 
 import { listHref } from "@/components/list-filter"
@@ -27,12 +28,14 @@ async function Overview() {
   await requireAdminPage()
 
   const supabase = await createClient()
-  const [totals, quiet] = await Promise.all([
+  const [totals, quiet, heard] = await Promise.all([
     supabase.rpc("admin_overview").single(),
     supabase.rpc("admin_quiet_coaches"),
+    supabase.rpc("admin_heard_from"),
   ])
   if (totals.error) throw new Error(totals.error.message)
   if (quiet.error) throw new Error(quiet.error.message)
+  if (heard.error) throw new Error(heard.error.message)
   const total = totals.data
 
   return (
@@ -69,6 +72,27 @@ async function Overview() {
         {countOf(total.coaches_new, "coach", "coaches")} and {countOf(total.clients_new, "client")}{" "}
         signed up.
       </p>
+
+      <section className="space-y-3 pt-2">
+        <div>
+          <h2 className="font-semibold">How coaches found us</h2>
+          <p className="text-sm text-muted-foreground">
+            What new coaches say while they wait for approval. They can skip it.
+          </p>
+        </div>
+        {heard.data.length === 0 ? (
+          <EmptyList>No answers yet.</EmptyList>
+        ) : (
+          <List>
+            {heard.data.map(({ source, total }) => (
+              <li key={source} className="flex justify-between gap-4 px-4 py-3 text-sm">
+                <span>{heardFromLabel(source)}</span>
+                <span className="font-medium tabular-nums">{countOf(total, "coach", "coaches")}</span>
+              </li>
+            ))}
+          </List>
+        )}
+      </section>
 
       <section className="space-y-3 pt-2">
         <div>

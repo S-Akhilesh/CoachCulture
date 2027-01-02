@@ -160,6 +160,8 @@ export type Database = {
           admins_emailed_at: string | null
           coach_id: string
           created_at: string
+          heard_from: string | null
+          heard_from_detail: string
           status: Database["public"]["Enums"]["coach_access_status"]
           updated_at: string
         }
@@ -167,6 +169,8 @@ export type Database = {
           admins_emailed_at?: string | null
           coach_id: string
           created_at?: string
+          heard_from?: string | null
+          heard_from_detail?: string
           status?: Database["public"]["Enums"]["coach_access_status"]
           updated_at?: string
         }
@@ -174,6 +178,8 @@ export type Database = {
           admins_emailed_at?: string | null
           coach_id?: string
           created_at?: string
+          heard_from?: string | null
+          heard_from_detail?: string
           status?: Database["public"]["Enums"]["coach_access_status"]
           updated_at?: string
         }
@@ -1822,6 +1828,14 @@ export type Database = {
           to_coach_name: string | null
         }[]
       }
+      admin_heard_from: {
+        Args: never
+        Returns: { source: string; total: number }[]
+      }
+      save_heard_from: {
+        Args: { p_detail?: string; p_source: string }
+        Returns: undefined
+      }
       admin_list_coaches: {
         Args: {
           p_limit?: number
@@ -1835,6 +1849,8 @@ export type Database = {
           email: string
           email_confirmed: boolean
           full_name: string
+          heard_from: string | null
+          heard_from_detail: string
           id: string
           joined_at: string
           last_sign_in_at: string | null

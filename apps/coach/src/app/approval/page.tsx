@@ -1,9 +1,12 @@
 import { redirect } from "next/navigation"
 import { after, connection } from "next/server"
 
+import { reportError } from "@formfit/shared/monitoring/server"
 import { getAuthenticatedProfile, isApprovedCoach } from "@formfit/shared/supabase/auth"
+import { createClient } from "@formfit/shared/supabase/server"
 
 import { AuthShell } from "@/components/auth/auth-shell"
+import { HeardFromQuestion } from "@/components/auth/heard-from-question"
 import { SignOutButton } from "@/components/auth/sign-out-button"
 import { tellAdminsAboutCoach } from "@/lib/coach-request"
 
@@ -28,6 +31,18 @@ const messages = {
   },
 }
 
+async function hasAnswered(coachId: string) {
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from("coach_access")
+    .select("heard_from")
+    .eq("coach_id", coachId)
+    .maybeSingle()
+  // Not worth bothering anyone about: the question just isn't shown.
+  if (error) reportError("check how a coach heard about us", error)
+  return !data || data.heard_from !== null
+}
+
 export default async function ApprovalPage() {
   await connection()
   const session = await getAuthenticatedProfile()
@@ -41,10 +56,16 @@ export default async function ApprovalPage() {
     const { id, full_name: name, email } = session.profile
     after(() => tellAdminsAboutCoach({ id, name, email }))
   }
+  const ask = status === "pending" && !(await hasAnswered(session.profile.id))
   const message = messages[status && status !== "approved" ? status : "pending"]
 
   return (
     <AuthShell title={message.title} description={message.description}>
+      {ask ? (
+        <div className="mb-6 border-b border-border pb-6">
+          <HeardFromQuestion />
+        </div>
+      ) : null}
       <p className="text-center text-sm text-muted-foreground">
         Signed in as <span className="break-all text-foreground">{session.profile.email}</span>
       </p>

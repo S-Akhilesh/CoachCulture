@@ -71,6 +71,7 @@ export default function PrivacyPage() {
             Your client list, invitations, plans, notes, messages with clients, and the exercises, foods and video
             links you add.
           </li>
+          <li>How you heard about us, if you tell us.</li>
           <li>
             What you put in your portfolio, such as your photos, bio, city, qualifications,
             prices, WhatsApp number and Instagram name.{" "}

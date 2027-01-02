@@ -3,6 +3,6 @@ export const LEGAL = {
   operator: "CoachCulture",
   contactEmail: "toakhilesh48@gmail.com",
   /** Change these whenever the wording changes. */
-  updated: "30 December 2026",
+  updated: "2 January 2027",
   termsUpdated: "30 December 2026",
 }
