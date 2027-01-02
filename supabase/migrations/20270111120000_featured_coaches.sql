@@ -35,6 +35,8 @@ AS $$
     'headline', f.headline,
     'city', f.city,
     'training', f.training,
+    'yearsExperience', f.years_experience,
+    'specialities', f.specialities[1:3],
     'photo', f.photo
   ) ORDER BY f.featured_at, f.coach_id), '[]')
   FROM (

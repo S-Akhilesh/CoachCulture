@@ -346,7 +346,13 @@ test("an admin hides a coach's page and shows it again", async ({ page, studio, 
 test("an admin chooses who the home page shows", async ({ page, studio }) => {
   // Names are the same for every test's coach, so this one gets its own.
   const name = `Asha ${studio.coach.id.slice(0, 8)}`
-  const username = await studio.savePortfolio({ name, city: "Bengaluru", training: "both" })
+  const username = await studio.savePortfolio({
+    name,
+    city: "Bengaluru",
+    training: "both",
+    yearsExperience: 8,
+    specialities: ["Fat loss", "Strength", "Yoga", "Running"],
+  })
   const visitor = await page.context().newPage()
   const card = visitor.getByRole("link", { name })
   await visitor.goto(landingSite)
@@ -365,7 +371,8 @@ test("an admin chooses who the home page shows", async ({ page, studio }) => {
   await visitor.reload()
   await expect(visitor.getByRole("region", { name: "Meet our coaches" })).toBeVisible()
   await expect(card).toContainText("Strength coach for beginners")
-  await expect(card).toContainText("Bengaluru · Online and in person")
+  await expect(card).toContainText("Bengaluru · Online and in person · 8 years")
+  await expect(card.getByRole("listitem")).toHaveText(["Fat loss", "Strength", "Yoga"])
   await card.click()
   await expect(visitor).toHaveURL(`${landingSite}/${username}`)
   await expect(visitor.getByRole("heading", { level: 1, name })).toBeVisible()

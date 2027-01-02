@@ -86,7 +86,14 @@ export type PublicPortfolio = PortfolioContent
 /** What the landing site's home page shows of a coach. */
 export type FeaturedCoach = Pick<
   PortfolioContent,
-  "username" | "name" | "headline" | "city" | "training" | "photo"
+  | "username"
+  | "name"
+  | "headline"
+  | "city"
+  | "training"
+  | "yearsExperience"
+  | "specialities"
+  | "photo"
 >
 
 type Parsed = { ok: true; value: PortfolioContent } | { ok: false; error: string }

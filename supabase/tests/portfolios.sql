@@ -184,7 +184,7 @@ SELECT is(
   (SELECT array_agg(key ORDER BY key) FROM jsonb_object_keys((SELECT card
     FROM jsonb_array_elements(public.get_featured_portfolios()) card
     WHERE card ->> 'username' = 'page-two')) key),
-  ARRAY['city', 'headline', 'name', 'photo', 'training', 'username'],
+  ARRAY['city', 'headline', 'name', 'photo', 'specialities', 'training', 'username', 'yearsExperience'],
   'visitors get only what the card shows');
 RESET ROLE;
 SELECT tests.login('coach');

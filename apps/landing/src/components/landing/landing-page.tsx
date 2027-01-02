@@ -121,7 +121,7 @@ export function LandingPage({
         </section>
 
         <Suspense fallback={null}>
-          <FeaturedCoaches />
+          <FeaturedCoaches signupUrl={signupUrl} />
         </Suspense>
 
         <section className="border-y border-border bg-muted/40 px-4 py-14 sm:px-6 lg:px-8">

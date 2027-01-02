@@ -47,7 +47,7 @@ export function PortfolioFeatureButton({
         description={
           featured
             ? "Their own page stays up."
-            : "Visitors to the CoachCulture home page will see their photo, name, headline and city, with a link to their page."
+            : "Visitors to the CoachCulture home page will see their photo, name, headline, city, experience and specialities, with a link to their page."
         }
         confirmLabel={featured ? "Take off" : "Show coach"}
         disabled={!featured && !agreed}
