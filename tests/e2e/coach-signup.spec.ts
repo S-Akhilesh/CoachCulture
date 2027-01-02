@@ -87,6 +87,33 @@ test("a coach signs up, confirms their email, and works once approved", async ({
   await expect(page.getByText(studio.client.email)).toHaveCount(0)
 })
 
+test("a waiting coach says how they heard about us", async ({ page, studio }) => {
+  const answer = async (id: string) =>
+    check(
+      await studio.admin.from("coach_access").select("heard_from, heard_from_detail").eq("coach_id", id)
+    )[0]
+  const question = page.getByRole("heading", { name: "How did you hear about us?" })
+
+  const coach = await studio.addCoach("pending")
+  await signIn(page, coach, coachApp)
+  await page.getByRole("button", { name: "Instagram" }).click()
+  await expect(page.getByText("Thanks, that helps us a lot.")).toBeVisible()
+  expect(await answer(coach.id)).toEqual({ heard_from: "instagram", heard_from_detail: "" })
+  // Asked once.
+  await page.reload()
+  await expect(page.getByRole("heading", { name: "Waiting for approval" })).toBeVisible()
+  await expect(question).toHaveCount(0)
+
+  await page.getByRole("button", { name: "Sign out" }).click()
+  const other = await studio.addCoach("pending")
+  await signIn(page, other, coachApp)
+  await page.getByRole("button", { name: "Something else" }).click()
+  await page.getByLabel("Where did you hear about us?").fill("  A gym poster ")
+  await page.getByRole("button", { name: "Send" }).click()
+  await expect(page.getByText("Thanks, that helps us a lot.")).toBeVisible()
+  expect(await answer(other.id)).toEqual({ heard_from: "other", heard_from_detail: "A gym poster" })
+})
+
 test("one admin's address failing doesn't stop the others", async ({ page, studio }) => {
   const coach = await studio.addCoach("pending")
   const sentAt = async () =>

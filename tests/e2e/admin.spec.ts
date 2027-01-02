@@ -83,8 +83,12 @@ test("an admin approves, suspends and reactivates a coach", async ({ page, studi
   const coachPage = await (await browser.newContext()).newPage()
   await signIn(coachPage, coach, coachApp)
   await expect(coachPage.getByRole("heading", { name: "Waiting for approval" })).toBeVisible()
+  await coachPage.getByRole("button", { name: "A friend" }).click()
+  await expect(coachPage.getByText("Thanks, that helps us a lot.")).toBeVisible()
 
   await setUpAdmin(page, studio)
+  await expect(page.getByRole("heading", { name: "How coaches found us" })).toBeVisible()
+  await expect(page.getByRole("listitem").filter({ hasText: /^A friend\d+ coach/ })).toBeVisible()
   await page.getByRole("link", { name: "Coaches", exact: true }).click()
   const find = async (tab: RegExp) => {
     // The overview has links with the same names, and can still be on screen.
@@ -97,6 +101,7 @@ test("an admin approves, suspends and reactivates a coach", async ({ page, studi
   }
 
   await find(/^Waiting/)
+  await expect(page.getByText("Heard about us: A friend")).toBeVisible()
   await page.getByRole("button", { name: /^Approve/ }).click()
   await expect(page.getByText("No coaches here match")).toBeVisible()
   await expect(page.getByText(/ approved$/)).toBeVisible()

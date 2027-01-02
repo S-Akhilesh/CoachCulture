@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 
+import { heardFromLabel } from "@formfit/shared/heard-from"
 import { createClient } from "@formfit/shared/supabase/server"
 import { Badge } from "@formfit/ui/badge"
 
@@ -111,6 +112,11 @@ async function CoachList({ searchParams }: { searchParams: Promise<Search> }) {
                     {status === "pending" || status === "rejected"
                       ? null
                       : ` · ${countOf(coach.active_clients, "active client")} · ${countOf(coach.plans, "plan")}`}
+                    {coach.heard_from ? (
+                      <span className="mt-0.5 block break-words">
+                        Heard about us: {heardFromLabel(coach.heard_from, coach.heard_from_detail)}
+                      </span>
+                    ) : null}
                   </>
                 }
               >
