@@ -78,7 +78,8 @@ export function LibraryPicker({
         <div
           key={detail ? "detail" : "list"}
           ref={scrollRef}
-          onScroll={(event) => {
+          // Not onScroll: it can come after the tap that leaves the list.
+          onClickCapture={(event) => {
             if (!detail) listPosition.current = event.currentTarget.scrollTop
           }}
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4"

@@ -113,9 +113,13 @@ test("a coach adds several foods at once", async ({ page, studio }) => {
   await expect(page.getByText(/^2 added to /)).toBeVisible()
   await shot(page, "foods")
 
-  // Adding one from further down doesn't jump back to the top.
+  // Adding one from further down doesn't jump back to the top, even when it's
+  // tapped before the browser has reported the scroll.
   const last = page.getByRole("button", { name: "Select", exact: true }).last()
-  await last.click()
+  await last.evaluate((button: HTMLElement) => {
+    button.scrollIntoView()
+    button.click()
+  })
   await press(page, "Add food")
   await expect(last).toBeInViewport()
   await press(page, "Done")
