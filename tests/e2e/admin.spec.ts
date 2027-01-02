@@ -8,6 +8,7 @@ import { check, emailedLink, expect, photo, signIn, test, type Studio } from "./
 const adminApp = "http://localhost:3003"
 const coachApp = "http://localhost:3000"
 const clientApp = "http://localhost:3001"
+const landingSite = "http://localhost:3002"
 
 /** What an authenticator app would show for this key right now. */
 function authenticatorCode(secret: string) {
@@ -340,6 +341,51 @@ test("an admin hides a coach's page and shows it again", async ({ page, studio, 
   await page.getByRole("dialog").getByRole("button", { name: "Show page" }).click()
   await expect(page.getByText("No portfolios here match")).toBeVisible()
   expect((await request.get(url)).status()).toBe(200)
+})
+
+test("an admin chooses who the home page shows", async ({ page, studio }) => {
+  // Names are the same for every test's coach, so this one gets its own.
+  const name = `Asha ${studio.coach.id.slice(0, 8)}`
+  const username = await studio.savePortfolio({
+    name,
+    city: "Bengaluru",
+    training: "both",
+    yearsExperience: 8,
+    specialities: ["Fat loss", "Strength", "Yoga", "Running"],
+  })
+  const visitor = await page.context().newPage()
+  const card = visitor.getByRole("link", { name })
+  await visitor.goto(landingSite)
+  await expect(visitor.getByRole("heading", { name: "Also included" })).toBeVisible()
+  await expect(card).toHaveCount(0)
+
+  await setUpAdmin(page, studio)
+  const row = await search(page, "/portfolios", "Search portfolios", studio.coach.email)
+  await row.getByRole("button", { name: /^Show on home page/ }).click()
+  const confirm = page.getByRole("dialog").getByRole("button", { name: "Show coach" })
+  await expect(confirm).toBeDisabled()
+  await page.getByRole("checkbox", { name: /The coach said yes/ }).click()
+  await confirm.click()
+  await expect(row.getByText("On home page", { exact: true })).toBeVisible()
+
+  await visitor.reload()
+  await expect(visitor.getByRole("region", { name: "Meet our coaches" })).toBeVisible()
+  await expect(card).toContainText("Strength coach for beginners")
+  await expect(card).toContainText("Bengaluru · Online and in person · 8 years")
+  await expect(card.getByRole("listitem")).toHaveText(["Fat loss", "Strength", "Yoga"])
+  await card.click()
+  await expect(visitor).toHaveURL(`${landingSite}/${username}`)
+  await expect(visitor.getByRole("heading", { level: 1, name })).toBeVisible()
+
+  await row.getByRole("button", { name: /^Take off home page/ }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "Take off" }).click()
+  await expect(row.getByRole("button", { name: /^Show on home page/ })).toBeVisible()
+  await visitor.goto(landingSite)
+  await expect(visitor.getByRole("heading", { name: "Also included" })).toBeVisible()
+  await expect(card).toHaveCount(0)
+
+  await page.goto(`${adminApp}/activity`)
+  await expect(page.getByText(/took .* off the home page/).first()).toBeVisible()
 })
 
 /** A finished workout and an eaten meal from the client's current plans. */

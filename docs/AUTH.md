@@ -166,6 +166,7 @@ They should sign in and link their authenticator app straight away: until they d
 A published portfolio is public at `<landing site>/<username>`. The tables have no direct access: coaches save through `save_coach_portfolio`, and visitors get only what `get_public_portfolio` returns, which is nothing if the page is unpublished, hidden by an admin, or its coach isn't approved.
 
 - The landing site has no database access. It reads `GET /api/portfolio/<username>` on the coach app, which is public on purpose.
+- Admins choose up to 6 coaches for the landing home page (`admin_set_portfolio_featured`), after asking the coach: the terms promise that. `get_featured_portfolios`, read through `GET /api/portfolio`, returns only what the cards show, and leaves out any page that isn't public at that moment. Apply `20270111120000_featured_coaches.sql` before deploying the apps.
 - Once a page has been public, its old usernames keep leading to it. A coach can have 5. Reserved names are listed in both the migration and `packages/shared/src/portfolio.ts`; add new top-level pages to both.
 - Photos are in the public `portfolio` storage bucket. Browsers shrink them first, which also removes their location, and only the coach app's server can upload.
 - `NEXT_PUBLIC_LANDING_APP_URL` for the coach and admin apps is in their `.env.production`. Change it with the domain.
@@ -309,7 +310,7 @@ Anyone signed in can call the database without going through the apps, so these 
 
 - Coaches can't link clients or make invitations. Server code does both. They can edit a linked client's goal, start date and status, and cancel a pending invitation.
 - An account without an active coach can't store progress, workouts or meals.
-- Visitors who aren't signed in can't use any table, and only one function: `get_public_portfolio`. New tables and functions start closed to them, so grant access on purpose if a public page needs it.
+- Visitors who aren't signed in can't use any table, and only two functions: `get_public_portfolio` and `get_featured_portfolios`. New tables and functions start closed to them, so grant access on purpose if a public page needs it.
 
 ## Rate limits
 
